@@ -100,4 +100,4 @@
 - [x] 9.3 프론트 검사 — 검증: `cd frontend && npx tsc --noEmit`, `npx expo lint`
 - [x] 9.4 **docs 반영**: design ④의 문서 전부 수정 — 검증: `python3 scripts/harness/docs-check.py`
 - [x] 9.5 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신
-- [ ] 9.6 병합 뒤 main에서 known-issues TODO-8·42 해결 처리, 진행 중 작업 행 삭제, 노션 카드 완료 처리
+- [x] 9.6 병합 뒤 main에서 known-issues TODO-8·42 해결 처리, 진행 중 작업 행 삭제, 노션 카드 완료 처리
