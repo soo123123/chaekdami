@@ -1,4 +1,4 @@
-> 상태: in-progress (구현·docs 완료, PR 전) · 작성: 2026-11-29 · 기준: feature/018-single-device-login@354c673 · 담당: BE3
+> 상태: done (PR 69, 2026-11-29) · 작성: 2026-11-29 · 기준: feature/018-single-device-login@354c673 · 담당: BE3
 > 요구사항: [requirements.md](./requirements.md) · 설계: [design.md](./design.md)
 
 # 018 · 단일 기기 로그인과 재발급 응답 끊김 허용 — Tasks
@@ -33,4 +33,4 @@
 - [x] 9.1 전체 테스트 — 검증: `cd backend && ./gradlew test`
 - [x] 9.2 계약 검사 — 검증: `python3 scripts/harness/contract-check.py`
 - [x] 9.3 **docs 반영**: design ④의 문서 전부 수정 — 검증: `python3 scripts/harness/docs-check.py`
-- [ ] 9.4 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신
+- [x] 9.4 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신
