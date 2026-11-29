@@ -71,7 +71,7 @@
 | 규칙 | 값 | 코드 위치 | 상태 |
 |---|---|---|---|
 | 실패: 책 페이지 아님 | AI가 "책 페이지가 아니다"라고 **확실히** 판단한 경우만 (판단 못 하면 통과) | `CertificationVerifier.verify` | ✅ |
-| 실패: 같은 사진 재사용 | 내 최근 인증 50건과 글자 3글자 조각이 90% 이상 겹치면 | `CertificationVerifier.DUPLICATE_SIMILARITY`, `CertificationService` | ✅ |
+| 실패: 같은 사진 재사용 | 세션에 연결된 내 `PASSED` 인증 최근 50건과 글자 3글자 조각이 90% 이상 겹치면. 세션에 쓰지 않은 인증과 `FAILED`·`UNVERIFIED` 인증은 비교하지 않는다 ([스펙 017](../../specs/017-certification-duplicate-linked/)) | `CertificationVerifier.DUPLICATE_SIMILARITY`, `CertificationService`, `CertificationRepository` | ✅ |
 | 확인 불가: 글자 부족 | 읽은 글자(정규화 후)가 20자 미만 | `CertificationVerifier.MIN_TEXT_LENGTH` | ✅ |
 | 확인 불가: 쪽 번호 범위 밖 | 읽은 범위 ±3쪽 밖. `startPage`·`endPage`를 둘 다 보냈을 때만 비교, 쪽 번호를 못 찾으면 통과. **앱은 범위를 보내지 않으므로** 앱 인증에서는 비교하지 않는다 | `CertificationVerifier.PAGE_MARGIN` | ✅ |
 | 문장 확인 | 문장의 3글자 조각 60% 이상이 사진에 있으면 찾은 것. 판정에는 영향 없음 | `CertificationVerifier.SENTENCE_MATCH` | ✅ |
