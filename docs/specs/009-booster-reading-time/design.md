@@ -75,7 +75,7 @@
 | `frontend/src/features/fe2/components/BoosterFloatingWidget.tsx` | (FE2 확인 필요) 남은 시간, 읽는 동안 줄어드는 표시 |
 | `frontend/src/features/fe2/screens/ShopScreen.tsx` | (FE2 확인 필요) 안내 문구 |
 | `frontend/src/features/fe2/screens/RewardScreen.tsx` | (FE2 확인 필요) 안내 문구 |
-| `frontend/src/features/fe1/hooks/reading/useReadingTimer.ts` | (FE1 확인 필요) 읽은 시간·일시정지 상태를 위젯에 알림 |
+| `frontend/src/features/fe1/hooks/reading/useReadingTimer.ts` | (FE1) 독서 화면의 타이머 상태(쌓인 시간·실행 시작 시각)를 앱 전역에 알림. 독서 화면을 떠나면 비움. 위젯은 `useReadingTimerState()`로 읽고 `readingElapsedSeconds()`로 읽은 초를 계산 |
 
 - 병합 순서: `RewardService.java`를 ISSUE-BUG-9(`fix/be2-reward-status`)도 고쳤다. 그 브랜치가 먼저 병합된 뒤 main을 받아 구현한다.
 
@@ -88,7 +88,7 @@
 
 ## ⑤ 남은 질문 (❓)
 
-- ❓ (FE1) 위젯이 독서 타이머의 읽은 시간과 일시정지 상태를 알 수 있게 하는 작업을 FE1이 하나, FE2가 하나?
+- ✅ (FE1) 위젯이 독서 타이머의 읽은 시간과 일시정지 상태를 알 수 있게 하는 작업을 FE1이 하나, FE2가 하나? → 타이머 상태 공유는 FE1, 위젯 표시는 FE2 (2026-11-29). 독서 화면을 떠나면 상태를 비우고, 끝난 뒤 보상 전까지의 위젯 표시는 FE2가 정한다
 - ❓ (FE2) 앱 수정(팀 회의 결정)을 서버와 같은 때에 병합하나?
 - ❓ (FE2) 응답 필드 이름 `boosterRemainingSeconds`(초)로 괜찮나?
 
@@ -98,4 +98,4 @@
 
 | 날짜 | 바뀐 내용 | 이유 | 결정 |
 |---|---|---|---|
-| | | | |
+| 2026-11-29 | ③ `useReadingTimer.ts` 변경 내용 구체화, ⑤ FE1 질문 답, tasks 3.2를 FE1·FE2로 나눔 | FE1 질문 답 | FE1 (FE2 요청) |
