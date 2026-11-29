@@ -60,6 +60,8 @@
 | `expBuffActive` | 남은 부스터 시간이 있으면 `true` |
 | `boosterRemainingSeconds` | 남은 부스터 시간(초). 책을 읽는 동안에만 줄고, 독서 완료 보상을 받을 때 값이 바뀐다. 없으면 0 |
 
+응답 시각에 시간대를 표기하지 않는 것은 그대로 두기로 했다 (2026-11-28 결정). 서버와 기기 시간대가 다르면 위젯 남은 시간이 틀릴 수 있다.
+
 ## POST /api/rewards/reading-sessions/{readingSessionId}
 
 독서 완료 화면에 들어올 때 부른다. `readingSessionId`는 `POST /api/reading-sessions` 응답의 `id`다 (`readingRecordId` 아님).

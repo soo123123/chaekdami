@@ -5,6 +5,7 @@ import com.chaekdami.user.application.command.ChangePasswordCommand;
 import com.chaekdami.user.application.command.LoginCommand;
 import com.chaekdami.user.application.exception.DuplicateNicknameException;
 import com.chaekdami.user.application.exception.UnauthorizedException;
+import com.chaekdami.user.application.result.IssuedTokens;
 import com.chaekdami.user.domain.Role;
 import com.chaekdami.user.domain.User;
 import com.chaekdami.user.infrastructure.UserRepository;
@@ -104,7 +105,10 @@ class ChangeNicknameTest {
 
     @Test
     void changesTheNicknameAndKeepsTheLogin() throws Exception {
-        String refreshToken = userService.login(new LoginCommand(EMAIL, PASSWORD, "127.0.0.1")).refreshToken();
+        IssuedTokens issued = userService.login(new LoginCommand(EMAIL, PASSWORD, "127.0.0.1"));
+        String refreshToken = issued.refreshToken();
+        // 로그인하면 이전 Access Token이 끊기므로(스펙 018) 로그인으로 받은 토큰을 쓴다.
+        accessToken = issued.accessToken();
 
         request("  새Nick1  ").andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(userId))

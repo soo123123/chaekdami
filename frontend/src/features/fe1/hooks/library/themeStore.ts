@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { onTokensCleared } from '@/utils/tokenStorage';
 
 /**
  * 현재 적용된 서재 테마를 화면들끼리 바로 공유하는 작은 저장소.
@@ -17,6 +18,9 @@ export function setAppliedThemeId(themeId: string | null) {
   appliedThemeId = themeId;
   listeners.forEach(listener => listener());
 }
+
+// 로그아웃·탈퇴·세션 만료 때 비운다. 다음 계정의 서재에 앞 계정의 테마가 잠깐 보이지 않게 (ISSUE-DATA-4)
+onTokensCleared(() => setAppliedThemeId(null));
 
 function subscribe(listener: () => void) {
   listeners.add(listener);

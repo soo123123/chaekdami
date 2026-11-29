@@ -1,6 +1,7 @@
 package com.chaekdami.reading.application;
 
 import com.chaekdami.reading.domain.Certification;
+import com.chaekdami.reading.domain.CertificationStatus;
 import com.chaekdami.reading.domain.ReadingRecord;
 import com.chaekdami.reading.infrastructure.CertificationRepository;
 import com.chaekdami.reading.infrastructure.ReadingRecordRepository;
@@ -66,7 +67,9 @@ public class CertificationService {
     private CertificationResponse verifyAndSave(Long userId, Long recordId, PageExtraction extraction,
                                                 Integer from, Integer to, String sentence) {
         ReadingRecord record = requireRecord(userId, recordId);
-        List<String> previous = certificationRepository.findTop50ByUserIdOrderByIdDesc(userId).stream()
+        List<String> previous = certificationRepository
+                .findTop50ByUserIdAndStatusAndReadingSessionIdIsNotNullOrderByIdDesc(userId, CertificationStatus.PASSED)
+                .stream()
                 .map(Certification::getNormalizedText)
                 .toList();
 
