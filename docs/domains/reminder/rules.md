@@ -16,6 +16,8 @@
 | 6 | 주간 마무리 | 일 18:00 | 항상. 달성하면 축하, 아니면 독려 | 책다듬이가 {닉네임}님을 찾고 있어요 / 이번 주 H시간 M분 읽었어요. 목표 달성! … 또는 이번 주 목표까지 N분 남았어요. … |
 | 7 | 미접속 | 20:00 | 2·4·6일째 미접속 | 단계별 문구 (아래) |
 
+> ⚠️ [ISSUE-BUG-38](../../known-issues.md#issue-bug-38) — iOS 시뮬레이터에서 제목 이모지가 `?` 상자로 보임 (실기기 확인 필요)
+
 | 규칙 | 값 | 코드 위치 |
 |---|---|---|
 | 제목 | 문구가 25자(공백 포함) 이하면 제목으로만, 길면 "책다듬이가 {닉네임}님을 찾고 있어요" + 본문 | `reminderMessages.toContent` |
@@ -53,6 +55,8 @@
 | 토큰 삭제 (로그아웃·탈퇴·세션 만료·재발급 실패) | 우리 알림 모두 취소 | `tokenStorage.onTokensCleared` → `ReminderSync` |
 | 조회 실패·오프라인 | 기존 예약 유지 | `reminderScheduler` |
 | 권한 없음 | 예약하지 않음. 설정 화면에 안내 | `reminderScheduler`, `NotificationSettingsScreen` |
+
+> ⚠️ [ISSUE-BUG-37](../../known-issues.md#issue-bug-37) — 아직 권한을 묻지 않은 상태에도 "꺼져 있어요"로 안내
 
 - 우리 알림만 identifier `reminder:`로 골라 지운다
 - 다시 예약이 겹치면 진행 중인 것이 끝난 뒤 한 번만 더 실행한다
