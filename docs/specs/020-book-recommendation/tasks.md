@@ -1,4 +1,4 @@
-> 상태: draft · 작성: 2026-11-29 · 기준: main@6ae1319 · 담당: BE1
+> 상태: approved · 작성: 2026-11-29 · 기준: main@6ae1319 · 담당: BE1
 > 요구사항: [requirements.md](./requirements.md) · 설계: [design.md](./design.md)
 
 # 020 · book-recommendation — Tasks
@@ -26,7 +26,7 @@
 - [ ] 2.4 `GET /api/books/recommendations`, 응답 DTO, `backend/http/` 예시 — R2.2, R3.1
       검증: `./gradlew test`, 서버를 켜고 http 예시로 200 응답 확인 (mock, gemini 각각)
 
-## 3. 앱 (FE1)
+## 3. 앱 (FE1 화면, BE1이 구현 — FE1 동의 2026-11-29)
 
 - [ ] 3.1 `readingApi.getBookRecommendations`, 타입, `useBookRecommendations` — R3.2
       검증: `cd frontend && npx tsc --noEmit`, `python3 scripts/harness/contract-check.py`

@@ -1,4 +1,4 @@
-> 상태: draft · 작성: 2026-11-29 · 기준: main@6ae1319 · 담당: BE1 · 승인: BE1, FE1
+> 상태: approved · 작성: 2026-11-29 · 기준: main@6ae1319 · 담당: BE1 · 승인: BE1, FE1 (2026-11-29)
 > 요구사항: [requirements.md](./requirements.md)
 
 # 020 · book-recommendation — Design
@@ -43,7 +43,7 @@
 | 다시 시도 | 없음 | 실패하면 빈 목록으로 끝낸다 (R3.1). 사용 한도 초과(429)도 같다 |
 | 결과 정리 | 이유가 60자를 넘으면 자르고, JSON을 읽지 못하면 빈 목록 | R1.4, R3.1 |
 
-**화면 (FE1)**
+**화면 (FE1 화면, BE1이 구현 — FE1 동의)**
 
 - `BookSearchScreen`에서 검색어가 비어 있을 때, `RecentSearchList` 바로 아래에 `RecommendedBookList`를 둔다 (R4.1).
 - 화면에 들어오면 한 번 요청한다. 불러오는 동안에는 작은 로딩 표시만 하고, 실패하거나 빈 목록이면 영역 전체를 숨긴다 (R3.2, R4.3).
