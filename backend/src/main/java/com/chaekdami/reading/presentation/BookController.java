@@ -1,9 +1,11 @@
 package com.chaekdami.reading.presentation;
 
+import com.chaekdami.reading.application.BookRecommendationService;
 import com.chaekdami.reading.application.BookSearchService;
 import com.chaekdami.reading.application.BookService;
 import com.chaekdami.reading.domain.ReadingStatus;
 import com.chaekdami.reading.presentation.dto.request.CreateBookRequest;
+import com.chaekdami.reading.presentation.dto.response.BookRecommendationResponse;
 import com.chaekdami.reading.presentation.dto.response.BookResponse;
 import com.chaekdami.reading.presentation.dto.response.BookSearchDetailResponse;
 import com.chaekdami.reading.presentation.dto.response.BookSearchResponse;
@@ -23,6 +25,7 @@ public class BookController {
 
     private final BookSearchService bookSearchService;
     private final BookService bookService;
+    private final BookRecommendationService bookRecommendationService;
 
     // ① 도서 검색 — GET /api/books/search?query=...&category=BOOK&sort=RELATION&page=1&pageSize=20
     @GetMapping("/search")
@@ -39,6 +42,13 @@ public class BookController {
     @GetMapping("/search/{itemId}")
     public BookSearchDetailResponse getSearchDetail(@PathVariable Long itemId) {
         return bookSearchService.getDetail(itemId);
+    }
+
+    // 내 서재 기반 추천 도서 최대 3권 (스펙 020) — GET /api/books/recommendations
+    // 추천이 없거나 AI·YES24가 실패해도 200 + 빈 items
+    @GetMapping("/recommendations")
+    public BookRecommendationResponse getRecommendations(@RequestHeader(USER_ID_HEADER) Long userId) {
+        return bookRecommendationService.recommend(userId);
     }
 
     // ③ 내 서재에 책 등록 (YES24 책, 수동 책 공통) — POST /api/books
