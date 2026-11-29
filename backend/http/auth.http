@@ -234,11 +234,33 @@ Content-Type: application/json
 
 > {%
   client.global.set("previousRefreshToken", client.global.get("refreshToken"));
+  client.global.set("lostRefreshToken", response.body.refreshToken);
   client.global.set("accessToken", response.body.accessToken);
   client.global.set("refreshToken", response.body.refreshToken);
 %}
 
-### 22. 이미 쓴 Refresh Token 재사용 — 401, 해당 사용자 토큰 전부 폐기
+### 22. 응답이 끊긴 것처럼 이전 토큰으로 다시 재발급 — 200 (21번 뒤 3분 안, 첫 번째만. 스펙 018)
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{previousRefreshToken}}"
+}
+
+> {%
+  client.global.set("accessToken", response.body.accessToken);
+  client.global.set("refreshToken", response.body.refreshToken);
+%}
+
+### 22-1. 21번에서 받은 토큰 — 401 (22번에서 지워짐, 다른 세션은 유지)
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{lostRefreshToken}}"
+}
+
+### 22-2. 이전 토큰 두 번째 재사용 — 401, 해당 사용자 토큰 전부 폐기 (3분이 지나도 같음)
 POST {{baseUrl}}/api/auth/refresh
 Content-Type: application/json
 
@@ -267,6 +289,34 @@ Content-Type: application/json
   client.global.set("accessToken", response.body.accessToken);
   client.global.set("refreshToken", response.body.refreshToken);
 %}
+
+### 24-1. 다른 기기에서 로그인 — 일반 회원은 24번 세션이 끊김 (스펙 018)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+> {%
+  client.global.set("oldAccessToken", client.global.get("accessToken"));
+  client.global.set("oldRefreshToken", client.global.get("refreshToken"));
+  client.global.set("accessToken", response.body.accessToken);
+  client.global.set("refreshToken", response.body.refreshToken);
+%}
+
+### 24-2. 기존 기기의 Access Token — 401
+GET {{baseUrl}}/api/me
+Authorization: Bearer {{oldAccessToken}}
+
+### 24-3. 기존 기기의 Refresh Token — 401
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{oldRefreshToken}}"
+}
 
 ### 25. 로그아웃 — 204
 POST {{baseUrl}}/api/auth/logout

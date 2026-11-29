@@ -39,11 +39,13 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 @Service
 @RequiredArgsConstructor
@@ -53,6 +55,8 @@ public class UserService {
     private static final String DUMMY_PASSWORD_HASH = new BCryptPasswordEncoder().encode("timing-safe-dummy");
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private static final long PASSWORD_RESET_TOKEN_MINUTES = 15;
+    /** 재발급 응답이 끊겨 교체된 토큰이 다시 와도 허용하는 시간 (ASK-13, 스펙 018). */
+    static final Duration REFRESH_GRACE = Duration.ofMinutes(3);
 
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
@@ -138,31 +142,52 @@ public class UserService {
         if (user.isSuspendedAt(LocalDateTime.now())) {
             throw new AccountSuspendedException(user.getSuspendedUntil());
         }
+        // 단일 기기 로그인: 일반 회원은 다른 기기의 세션을 끊는다. 관리자는 여러 기기를 허용한다.
+        if (user.getRole() != Role.ADMIN) {
+            invalidateSessions(user);
+        }
         return issueTokens(user);
     }
 
     /**
      * 폐기 표시가 남은 토큰은 재발급으로 교체된 것뿐이다. 다시 오면 도난으로 보고 모두 무효화한다.
+     * 다만 교체된 지 {@link #REFRESH_GRACE} 안이고 그때 내준 토큰이 아직 쓰이지 않았으면
+     * 응답이 끊긴 것으로 보고 한 번만 다시 발급한다 (그때 내준 토큰은 지운다).
      * 로그아웃·일괄 무효화된 토큰은 지워지므로 401만 낸다.
      */
     @Transactional(noRollbackFor = UnauthorizedException.class)
     public IssuedTokens refresh(String rawRefreshToken) {
         String tokenHash = sha256(rawRefreshToken);
         // 잠근 뒤에 토큰을 읽어야 기다리는 동안 지워진 토큰을 알 수 있다.
+        // 같은 회원의 재발급은 이 잠금으로 한 줄로 처리돼 허용도 한 번만 일어난다.
         lockOwner(tokenHash).orElseThrow(UnauthorizedException::new);
         RefreshToken stored = refreshTokenRepository.findByTokenHash(tokenHash)
                 .orElseThrow(UnauthorizedException::new);
+        LocalDateTime now = LocalDateTime.now();
         if (stored.isRevoked()) {
+            Optional<RefreshToken> unusedReplacement = findUnusedReplacement(stored, now);
+            if (unusedReplacement.isPresent()) {
+                refreshTokenRepository.delete(unusedReplacement.get());
+                return issueTokens(stored.getUser(), saved -> stored.useGrace(saved.getId(), now));
+            }
             // 예외를 던져도 버전 증가와 Refresh 삭제는 커밋된다.
             invalidateSessions(stored.getUser());
             throw new UnauthorizedException();
         }
-        if (stored.isExpired(LocalDateTime.now())) {
+        if (stored.isExpired(now)) {
             throw new UnauthorizedException();
         }
 
-        stored.revoke(LocalDateTime.now());
-        return issueTokens(stored.getUser());
+        return issueTokens(stored.getUser(), saved -> stored.replaceWith(saved.getId(), now));
+    }
+
+    /** 교체할 때 내준 토큰이 재발급에 쓰였거나 지워졌으면 앱이 응답을 받은 것이라 허용하지 않는다. */
+    private Optional<RefreshToken> findUnusedReplacement(RefreshToken stored, LocalDateTime now) {
+        if (!stored.canUseGrace(now, REFRESH_GRACE)) {
+            return Optional.empty();
+        }
+        return refreshTokenRepository.findById(stored.getReplacedById())
+                .filter(replacement -> !replacement.isRevoked());
     }
 
     @Transactional
@@ -353,17 +378,18 @@ public class UserService {
     }
 
     private IssuedTokens issueTokens(User user) {
-        String accessToken = jwtTokenProvider.createAccessToken(
-                user.getId(), user.getRole().name(), user.getTokenVersion());
-        String refreshToken = newRefreshToken(user);
-        return IssuedTokens.bearer(accessToken, refreshToken);
+        return issueTokens(user, saved -> {
+        });
     }
 
-    private String newRefreshToken(User user) {
+    /** {@code onSaved}는 새 Refresh Token이 저장된 뒤 그 행을 받는다 (교체 기록용). */
+    private IssuedTokens issueTokens(User user, Consumer<RefreshToken> onSaved) {
+        String accessToken = jwtTokenProvider.createAccessToken(
+                user.getId(), user.getRole().name(), user.getTokenVersion());
         String rawToken = newRawToken();
         LocalDateTime expiresAt = LocalDateTime.now().plusSeconds(refreshTokenValidityInSeconds);
-        refreshTokenRepository.save(new RefreshToken(user, sha256(rawToken), expiresAt));
-        return rawToken;
+        onSaved.accept(refreshTokenRepository.save(new RefreshToken(user, sha256(rawToken), expiresAt)));
+        return IssuedTokens.bearer(accessToken, rawToken);
     }
 
     private static String newRawToken() {

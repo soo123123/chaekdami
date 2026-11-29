@@ -18,6 +18,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
@@ -111,7 +112,7 @@ class RefreshTokenReuseTest {
     void reusingARotatedTokenEndsEverySessionOnce() {
         String stolen = login(PASSWORD);
         String rotated = userService.refresh(stolen).refreshToken();
-        String other = login(PASSWORD);
+        passGraceWindow();
         long before = version();
 
         assertThrows(UnauthorizedException.class, () -> userService.refresh(stolen));
@@ -119,7 +120,6 @@ class RefreshTokenReuseTest {
         assertEquals(before + 1, version());
         assertEquals(0, tokenCount());
         assertRejectedWithoutSideEffect(rotated);
-        assertRejectedWithoutSideEffect(other);
 
         String fresh = login(PASSWORD);
         assertRejectedWithoutSideEffect(stolen);
@@ -131,6 +131,7 @@ class RefreshTokenReuseTest {
         String rotated = login(PASSWORD);
         userService.refresh(rotated);
         userService.logout(rotated);
+        passGraceWindow();
         long before = version();
 
         assertThrows(UnauthorizedException.class, () -> userService.refresh(rotated));
@@ -214,6 +215,12 @@ class RefreshTokenReuseTest {
 
     private String login(String password) {
         return userService.login(new LoginCommand(EMAIL, password, "127.0.0.1")).refreshToken();
+    }
+
+    /** 교체된 토큰의 재발급 허용 시간(스펙 018)이 지난 것으로 만든다. */
+    private void passGraceWindow() {
+        jdbc.update("update refresh_tokens set revoked_at = ? where revoked_at is not null",
+                LocalDateTime.now().minus(UserService.REFRESH_GRACE).minusSeconds(1));
     }
 
     private long version() {
