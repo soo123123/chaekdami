@@ -1,4 +1,4 @@
-> 상태: approved · 작성: 2026-11-28 · 기준: main@531cb3e · 담당: BE3 · 승인: BE3 (2026-11-28)
+> 상태: done (BE3 승인 2026-11-28, 완료 2026-11-29) · 작성: 2026-11-28 · 기준: main@531cb3e · 담당: BE3 · 승인: BE3 (2026-11-28)
 > 요구사항: [requirements.md](./requirements.md)
 
 # 014 · reading-reminder — Design

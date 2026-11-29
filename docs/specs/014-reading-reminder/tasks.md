@@ -1,4 +1,4 @@
-> 상태: in-progress · 작성: 2026-11-28 · 기준: main@531cb3e · 담당: BE3
+> 상태: done (2026-11-29) · 작성: 2026-11-28 · 기준: main@531cb3e · 담당: BE3
 > 요구사항: [requirements.md](./requirements.md) · 설계: [design.md](./design.md)
 
 # 014 · reading-reminder — Tasks
@@ -89,6 +89,9 @@
 - 5.2: 계획 함수로 7번 2·4·6일째, 3번 8·14·30일째(모두 20:00), 단계 문구 순서, 30일째 뒤 없음, 2일째부터 매일 알림 없음 확인. 하루=60초면 2.5~30.5분 뒤에 울림. 기기에서 30분 기다리는 확인은 하지 않음
 - 테스트 중 `GET /api/rewards`·`/api/me/reminder-status`가 가끔 409(`CONCURRENCY_001`, 보상 계정 잠금 3초 초과). 팀 DB에서 다른 연결이 잠금을 쥔 채 "idle in transaction"으로 100초 넘게 멈춘 것을 확인. 이 PC 서버의 요청은 아니었음
 - 9.3: 새 파일·수정 파일의 린트 오류 0. 저장소 전체 린트에는 원래 있던 오류가 남아 있음
+- main 병합 (2026-11-29): 충돌 6개 정리 (FE1 독서 기록 보관·FE2 세션 번호 토큰 관리와 알림 연결). main에서 추가된 `notification-icon.png`를 `expo-notifications` 설정(아이콘·색 `#FFF3DE`)에 연결. 병합 뒤 백엔드 테스트 457개, 타입 검사, 계약 검사 통과
+- 개발 빌드 Android (2026-11-29): `expo run:android`로 에뮬레이터에 설치해 알림이 잘 작동하는 것을 사용자가 확인. 생성된 Android 프로젝트에 알림 아이콘·색이 들어간 것 확인. iOS 개발 빌드는 Mac이 없어 확인하지 않음
+- 검사에서 찾아 고침: 예약 도중 로그아웃하면 취소 뒤에 예약이 남을 수 있던 문제(예약 전후 세션 번호 비교), 예약 도중 독서를 시작하면 오늘 알림이 되살아날 수 있던 문제(끝난 뒤 한 번 더 예약). 타입 검사·린트 통과, 기기 재확인은 하지 않음
 
 ## 9. 마무리
 
@@ -96,5 +99,5 @@
 - [x] 9.2 계약 검사 — 검증: `python3 scripts/harness/contract-check.py`
 - [x] 9.3 프론트 검사 — 검증: `cd frontend && npx tsc --noEmit`, `npx expo lint`
 - [x] 9.4 **docs 반영**: design ④의 문서 전부 수정 — 검증: `python3 scripts/harness/docs-check.py`
-- [ ] 9.5 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신
+- [x] 9.5 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신
 - [ ] 9.6 병합 뒤 main에서 known-issues TODO-8·42 해결 처리, 진행 중 작업 행 삭제, 노션 카드 완료 처리
