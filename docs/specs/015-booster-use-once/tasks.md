@@ -1,4 +1,4 @@
-> 상태: approved (구현 전) · 작성: 2026-11-25 · 기준: main@9e4a7c5 · 담당: BE2 (+FE2)
+> 상태: in-progress · 작성: 2026-11-25 · 기준: main@9e4a7c5 · 담당: BE2 (+FE2)
 > 요구사항: [requirements.md](./requirements.md) · 설계: [design.md](./design.md)
 
 # 015 · 부스터 사용 중복 방지 — Tasks
@@ -12,18 +12,20 @@
 
 - [x] 1.1 설계 승인 (BE2, FE2)
       검증: design 상태 줄
-- [ ] 1.2 스펙 009가 main에 병합됐는지 확인하고 main 반영
+- [x] 1.2 009 브랜치를 받아 그 위에서 구현 (design 변경 기록 2026-11-29). 009는 아직 main 병합 전
+      검증: `git merge-base --is-ancestor origin/feature/009-booster-reading-time HEAD`
+- [ ] 1.3 PR 59가 main에 병합된 뒤 main을 받고 015 PR 병합
       검증: `git merge-base --is-ancestor origin/feature/009-booster-reading-time origin/main`
 
 ## 2. 서버 (BE2)
 
-- [ ] 2.1 고치기 전에 응답이 끊긴 뒤 재시도하는 상황을 H2로 재현 — R1.2
+- [x] 2.1 고치기 전에 응답이 끊긴 뒤 재시도하는 상황을 H2로 재현 — R1.2
       검증: `BoosterUseConcurrencyTest`가 고치기 전 코드에서 실패
-- [ ] 2.2 `REWARD_008` 추가, `BoosterService.use(userId, ownedBoosters)`의 음수 검사와 개수 비교 — R1.1~R1.8
+- [x] 2.2 `REWARD_008` 추가, `BoosterService.use(userId, ownedBoosters)`의 음수 검사와 개수 비교 — R1.1~R1.8
       검증: `BoosterServiceTest`
-- [ ] 2.3 `BoosterUseRequest`와 컨트롤러의 선택 본문 — R1.6~R1.8
-      검증: `BoosterControllerTest` (본문 없음, `null`, 값 있음, 음수, 숫자 아님)
-- [ ] 2.4 동시 요청과 재시도 테스트 — R1.2~R1.4
+- [x] 2.3 `BoosterUseRequest`와 컨트롤러의 선택 본문 — R1.6~R1.8
+      검증: `BoosterControllerTest` (본문 없음, `null`, 값 있음, 음수, JSON 정수 아님)
+- [x] 2.4 동시 요청과 재시도 테스트 — R1.2~R1.4
       검증: `BoosterUseConcurrencyTest`, 개수 비교를 빼면 실패하는지 확인
 
 ## 3. 앱 (FE2)
@@ -37,10 +39,10 @@ PR 55 (`fix/fe2-booster-retry`)에서 진행. 병합되면 체크한다. 실제 
 
 ## 9. 마무리
 
-- [ ] 9.1 전체 테스트 — 검증: `cd backend && ./gradlew test`
-- [ ] 9.2 계약 검사 — 검증: `python3 scripts/harness/contract-check.py`
+- [x] 9.1 전체 테스트 — 검증: `cd backend && ./gradlew test` (2026-11-29 009 위에서 Java 21·H2로 직접 실행 476/476, 앱 실행 테스트 포함)
+- [x] 9.2 계약 검사 — 검증: `python3 scripts/harness/contract-check.py`
 - [ ] 9.3 실제 PostgreSQL에서 동시 요청 확인 — R1.3
 - [x] 9.4 FE2에게 필드 이름과 에러 코드 확인
       검증: FE2 답변
-- [ ] 9.5 **docs 반영**: design ④의 문서 전부 수정 — 검증: `python3 scripts/harness/docs-check.py`
+- [x] 9.5 **docs 반영** (reward api·rules. known-issues 해결 처리는 병합 뒤): design ④의 문서 전부 수정 — 검증: `python3 scripts/harness/docs-check.py`
 - [ ] 9.6 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신

@@ -2,15 +2,17 @@ package com.chaekdami.reward.presentation;
 
 import com.chaekdami.reward.application.BoosterService;
 import com.chaekdami.reward.application.BoosterUseResult;
+import com.chaekdami.reward.presentation.dto.BoosterUseRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 경험치 부스터 사용 API. 보유한 부스터 1개를 써서 30분 동안 독서 경험치를 2배로 만든다.
- * 부스터가 없으면 400 REWARD_006.
+ * 부스터가 없으면 400 REWARD_006. 보낸 보유 개수가 서버와 다르면 409 REWARD_008 (스펙 015).
  */
 @RestController
 @RequestMapping("/api/rewards/boosters")
@@ -20,7 +22,8 @@ public class BoosterController {
     private final BoosterService boosterService;
 
     @PostMapping("/use")
-    public BoosterUseResult use(@RequestHeader("X-User-Id") Long userId) {
-        return boosterService.use(userId);
+    public BoosterUseResult use(@RequestHeader("X-User-Id") Long userId,
+                                @RequestBody(required = false) BoosterUseRequest request) {
+        return boosterService.use(userId, request == null ? null : request.ownedBoosters());
     }
 }
