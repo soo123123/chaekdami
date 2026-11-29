@@ -59,7 +59,7 @@
 | <a id="issue-bug-28"></a>ISSUE-BUG-28 | BE1·BE3 | 낮음 | 진행 중 | 책 저장의 모든 무결성 오류를 "이미 서재에 있는 책입니다" 409로 바꾼다 | 너무 긴 입력도 중복으로 안내될 수 있다 (리뷰 ISBN 길이도 확인 필요) | `BookService` | — | — | BE3 리뷰 쪽 완료 (PR #29). BE1 `BookService`는 시작 전 |
 | <a id="issue-bug-33"></a>ISSUE-BUG-33 | BE2 (+FE2) | 중간 | 진행 중 (스펙 015) | 부스터 사용(`POST /api/rewards/boosters/use`)에 같은 요청을 한 번만 처리하는 장치가 없다. 앱은 실패하면 보유 수량을 다시 조회한다 (PR 46) | 서버는 처리했는데 응답만 끊기면 실패로 보여, 다시 누르면 부스터가 하나 더 쓰일 수 있다 (코드로 확인, 재현하지 않음). 비슷한 문제: ISSUE-BUG-3 | `BoosterService`, 앱 `HomeScreen` | — | 설계 FE2 승인. 앱은 main에 병합됨 (PR 55, 2026-11-28): `ownedBoosters` 전송과 실패 뒤 안내. 서버는 스펙 009 병합 뒤 구현. 서버까지 병합돼야 해결 |
 | <a id="issue-data-3"></a>ISSUE-DATA-3 | BE1 (+BE2) | 낮음 | 열림 | 책 삭제 시 보상 데이터는 그대로 둔다 | `reading_session_rewards`·`reward_transactions`가 지워진 세션 번호를 가리킨 채 남는다 (받은 경험치·재화는 유지) | `BookService.deleteBook` | [reward/data](./domains/reward/data.md#삭제) | ASK-4 |
-| <a id="issue-data-4"></a>ISSUE-DATA-4 | 프론트 공통 | 중간 | 열림 | 로그아웃 때 토큰만 지운다. 서재 테마 저장에 사용자 구분이 없다 | 같은 기기의 다음 사용자에게 이전 테마 등이 남을 수 있다 (최근 검색어, 뒤로 가기 화면은 확인 필요) | 앱 `MyPageScreen`, `readingApi.ts` | — | 서재 테마는 PR 64(2026-11-29 병합)로 계정별 저장으로 바꿈(FE1). 로그아웃 처리는 그대로 |
+| <a id="issue-data-4"></a>ISSUE-DATA-4 | 프론트 공통 | 중간 | 진행 중 | 로그아웃 때 토큰만 지운다. 서재 테마 저장에 사용자 구분이 없다 | 같은 기기의 다음 사용자에게 이전 테마 등이 남을 수 있다 (최근 검색어, 뒤로 가기 화면은 확인 필요) | 앱 `MyPageScreen`, `readingApi.ts` | — | 서재 테마는 PR 64(2026-11-29 병합)로 계정별 저장으로 바꿈(FE1). FE1 몫(2026-11-29, `fix/fe1-logout-state`, 병합 전): 토큰이 지워질 때(`onTokensCleared`) 메모리의 최근 검색어와 적용 중인 테마를 비움. 남은 것: 로그아웃·로그인이 `router.replace`만 써서 앞 계정의 화면 기록이 남아 뒤로 가기로 돌아갈 수 있음(코드로 추정, 재현하지 않음. FE2 `MyPageScreen`·`LoginScreen`, 공통 `apiClient`) — FE2 확인 필요 |
 | <a id="issue-limit-1"></a>ISSUE-LIMIT-1 | BE1 | 중간 | 열림 | 서버는 독서 시간이 3분~2시간인지만 검증한다 | 앱 종료 화면은 측정 시간 이내로 막지만, 측정값이 없을 때나 API를 직접 부를 때는 실제보다 긴 시간이 저장될 수 있다 (쪽수·겹치는 세션은 ISSUE-SEC-3) | `ReadingSession.of` | [reading/rules](./domains/reading/rules.md#3-독서-세션) | — |
 | <a id="issue-limit-3"></a>ISSUE-LIMIT-3 | BE1 | 낮음 | 열림 | 세션 목록 응답의 `status`·`currentPage`·`progressRate`는 회차에서 읽는다 | 저장 당시 값이 아니라 회차의 현재 값이 나온다 | `ReadingSessionResponse` | [reading/api](./domains/reading/api.md#get-apireading-recordsidsessions) | — |
 | <a id="issue-limit-4"></a>ISSUE-LIMIT-4 | FE2 (+FE1, BE2) | 높음 | 열림 | 독서 보상 요청은 독서 완료 화면에서만 보낸다 (스펙 001의 알려진 제한) | 실패한 채 나가거나 앱이 꺼지면 보상과 D-day 읽은 날을 놓친다. 서버 정산 기능 필요 | 앱 `useReadingComplete`, 서버 보상 | — | — |
@@ -120,7 +120,7 @@
 | <a id="ask-3"></a>ASK-3 | BE1 · BE3 | 목록 페이지 번호를 통일하나? (review는 0부터, 도서 검색은 1부터) | [review/rules](./domains/review/rules.md#6-공통) |
 | <a id="ask-4"></a>ASK-4 | BE1 · BE2 | 책을 삭제하면 보상 내역도 지우나? | ISSUE-DATA-3 |
 | <a id="ask-8"></a>ASK-8 | BE2 · 기획 | 랜덤박스 확률표와 칭호·히든 칭호 획득 조건 | TODO-28, TODO-29 |
-| <a id="ask-22"></a>ASK-22 | FE1 · BE1 · 기획 | 독서 목표의 "목표 페이지"는 무엇인가? 앱 등록 화면은 "n쪽까지"(현재 쪽보다 크고 전체 쪽 이하)로 받는데, 서버 `goalPage`는 "하루 목표 페이지"(1 이상)로 정의돼 있다 | TODO-32, 앱 `ReadingGoalSetting`, `ReadingRecord.changeGoal` |
+| <a id="ask-22"></a>ASK-22 | FE1 · BE1 · 기획 | 독서 목표의 "목표 페이지"는 무엇인가? 앱 등록 화면은 "n쪽까지"(현재 쪽보다 크고 전체 쪽 이하)로 받는데, 서버 `goalPage`는 "하루 목표 페이지"(1 이상)로 정의돼 있다. FE1 제안(2026-11-29): 앱의 "n쪽까지"로 맞추고 서버는 주석·docs·검증(현재 쪽보다 크고 전체 쪽 이하)만 고친다. 서버는 이 값으로 계산하지 않아 지금 틀린 결과는 없음. 기획 의도·BE1 답 대기 | TODO-32, 앱 `ReadingGoalSetting`, `ReadingRecord.changeGoal` |
 
 ## 4. 해결됨
 
