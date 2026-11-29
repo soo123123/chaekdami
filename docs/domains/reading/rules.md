@@ -71,7 +71,7 @@
 | 규칙 | 값 | 코드 위치 | 상태 |
 |---|---|---|---|
 | 실패: 책 페이지 아님 | AI가 "책 페이지가 아니다"라고 **확실히** 판단한 경우만 (판단 못 하면 통과) | `CertificationVerifier.verify` | ✅ |
-| 실패: 같은 사진 재사용 | 내 최근 인증 50건과 글자 3글자 조각이 90% 이상 겹치면 | `CertificationVerifier.DUPLICATE_SIMILARITY`, `CertificationService` | ✅ |
+| 실패: 같은 사진 재사용 | 세션에 연결된 내 `PASSED` 인증 최근 50건과 글자 3글자 조각이 90% 이상 겹치면. 세션에 쓰지 않은 인증과 `FAILED`·`UNVERIFIED` 인증은 비교하지 않는다 ([스펙 017](../../specs/017-certification-duplicate-linked/)) | `CertificationVerifier.DUPLICATE_SIMILARITY`, `CertificationService`, `CertificationRepository` | ✅ |
 | 확인 불가: 글자 부족 | 읽은 글자(정규화 후)가 20자 미만 | `CertificationVerifier.MIN_TEXT_LENGTH` | ✅ |
 | 확인 불가: 쪽 번호 범위 밖 | 읽은 범위 ±3쪽 밖. `startPage`·`endPage`를 둘 다 보냈을 때만 비교, 쪽 번호를 못 찾으면 통과. **앱은 범위를 보내지 않으므로** 앱 인증에서는 비교하지 않는다 | `CertificationVerifier.PAGE_MARGIN` | ✅ |
 | 문장 확인 | 문장의 3글자 조각 60% 이상이 사진에 있으면 찾은 것. 판정에는 영향 없음 | `CertificationVerifier.SENTENCE_MATCH` | ✅ |
@@ -86,3 +86,19 @@
 | 세션 연결 | 세션 저장 때 `photoVerificationId`가 내 인증 + `PASSED` + 아직 안 쓰임이면 그 세션에 연결 (회차는 비교·이동하지 않음). 안 맞으면 무시하고 저장은 성공. 인증 하나는 세션 하나에만 | `ReadingSessionService.linkCertification`, `Certification.linkSession` | ✅ |
 | 보상 연결 | 세션에 연결된 인증이 `PASSED`이고 `ai_skipped`가 아니면 사진 인증 보상 대상 ([reward/rules](../reward/rules.md#2-경험치)) | `CertificationService.isPhotoCertified`, `CertificationPhotoChecker` | ✅ |
 | 앱 연결 | 사진을 붙일 때 가장 최근 회차로 `image`만 보냄. `PASSED`만 통과, `UNVERIFIED`·`FAILED`는 사진을 지우고 다시 찍게 함. 45초 기다림 | 앱 `photoVerifyApi.ts`, `useReadingEnd.ts`, `config.ts` | ✅ |
+
+## 6. 책 추천
+
+[스펙 020](../../specs/020-book-recommendation/) · API: [api.md](./api.md#get-apibooksrecommendations)
+
+| 규칙 | 값 | 코드 위치 | 상태 |
+|---|---|---|---|
+| 추천 기준 | 내 서재 최근 등록 30권의 제목·저자·읽기 상태(최근 회차). 완독 → 읽는 중 → 읽기 전 순서로 보낸다. 사용자 번호·닉네임은 보내지 않는다 | `BookRecommendationService` | ✅ |
+| 추천기 선택 | `reading.recommend.provider`(환경변수 `RECOMMEND_PROVIDER`): `gemini`면 Gemini(키·모델은 독서 인증과 같음), 기본 `mock`은 고정 후보 6권 | `GeminiBookRecommender`, `MockBookRecommender` | ✅ |
+| AI 후보 | 6권 (한국에서 구할 수 있는 책, 서재 책 제외, 같은 시리즈 최대 1권, 이유 60자). temperature 0.7, 응답 15초, 다시 시도 없음 | `GeminiBookRecommender` | ✅ |
+| 실제 책 확인 | 후보 제목으로 YES24 검색(5건). 제목이 완전히 같으면 그 책, 일부만 같으면 저자 이름도 겹쳐야 한다(어느 한쪽에 저자가 없으면 제목만). ISBN 없는 상품 제외 | `BookRecommendationService.search` | ✅ |
+| 제외 | 서재에 있는 책(같은 `item_id`·ISBN·제목)과 이미 고른 책 | `BookRecommendationService.findBooks` | ✅ |
+| 개수 | 앞에서부터 최대 3권. 못 채우면 찾은 만큼 | `BookRecommendationService.MAX_RESULTS` | ✅ |
+| 실패 | AI·YES24 실패, 답을 읽지 못함 → 빈 목록 (오류 응답 없음) | `BookRecommendationService`, `GeminiBookRecommender.parse` | ✅ |
+| 캐시 | 서버 메모리에 사용자별로. 서재 `book_id` 목록이 같으면 추천 있음 24시간·빈 결과 10분 재사용. 책을 등록·삭제하면 새로 추천. 서버를 다시 켜면 비워진다 | `BookRecommendationService` | ✅ |
+| 진단 로그 | 후보마다 뺀 이유(검색 결과 없음·안 맞음·서재에 있음)를 한 줄로 남긴다 | `BookRecommendationService.findBooks` | ✅ |

@@ -22,6 +22,7 @@ import { useBookIdParam } from '../hooks/common/useRouteParams';
 import { useReadingSession } from '../hooks/reading/useReadingSession';
 import { useReadingTimer } from '../hooks/reading/useReadingTimer';
 import { goBackOr } from '@/utils/navigation';
+import { markReadingStarted, markReadingStopped } from '@/features/reminder/reminderScheduler';
 import { clearReadingDraft, draftSeconds, loadReadingDraft, saveReadingDraft, type ReadingDraft } from '../utils/readingDraft';
 import { formatDuration } from '../utils/format';
 
@@ -47,6 +48,7 @@ export function ReadingStartScreen() {
   useEffect(() => {
     if (!book || hasStartedRef.current) return;
     hasStartedRef.current = true;
+    void markReadingStarted(); // 오늘의 독서 독려 알림을 지운다 (스펙 014 R8.3)
     // 책 정보를 다시 받아도(book이 바뀌어도) 한 번만 실행되므로 취소하지 않는다
     void loadReadingDraft().then(draft => {
       if (draft?.kind === 'timer' && draft.bookId === book.bookId) {
@@ -79,6 +81,13 @@ export function ReadingStartScreen() {
   useEffect(() => {
     if (hasReachedLimit) showToast('한 번에 최대 2시간까지 기록할 수 있어요. 독서를 종료하고 저장해주세요.');
   }, [hasReachedLimit]);
+
+  // 독서 화면을 벗어나면 독서 알림을 다시 맞춘다 (저장하지 않고 나간 경우 포함)
+  useEffect(() => {
+    return () => {
+      if (hasStartedRef.current) void markReadingStopped();
+    };
+  }, []);
 
   // 앱을 나가면(홈 화면·다른 앱으로 전환, 화면 잠금) 타이머를 일시정지한다.
   // 타이머는 시각 기준으로 계산하므로, 멈추지 않으면 앱 밖에 있던 시간까지 독서 시간에 더해진다.

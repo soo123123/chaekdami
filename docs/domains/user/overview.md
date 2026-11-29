@@ -37,11 +37,11 @@ backend/src/main/java/com/chaekdami/
 
 | 방향 | 무엇 | 방식 |
 |---|---|---|
-| 모든 도메인 → user | 현재 사용자 | review는 `CurrentUser`, reading·reward·dday는 `X-User-Id` 헤더(필터가 토큰 사용자로 채움) |
-| user → review·reward·dday·reading | 회원 탈퇴 시 데이터 삭제 | 이벤트 `UserWithdrawnEvent` (같은 트랜잭션). reading은 `ReadingCleanupListener` |
+| 모든 도메인 → user | 현재 사용자 | review·reminder는 `CurrentUser`, reading·reward·dday는 `X-User-Id` 헤더(필터가 토큰 사용자로 채움) |
+| user → review·reward·dday·reading·reminder | 회원 탈퇴 시 데이터 삭제 | 이벤트 `UserWithdrawnEvent` (같은 트랜잭션). reading은 `ReadingCleanupListener` |
 | review → user | 작성자 닉네임 | `UserNicknameReader` |
 
 ## 현재 상태
 
-- ✅ 가입, 로그인, 재발급, 로그아웃(단일·전체), 비밀번호 변경·재설정, 내 정보, 닉네임 변경 (스펙 010), 탈퇴, 로그인·재설정 요청 제한
+- ✅ 가입, 로그인, 재발급, 로그아웃(단일·전체), 비밀번호 변경·재설정, 내 정보, 닉네임 변경 (스펙 010), 탈퇴, 로그인·재설정 요청 제한, 단일 기기 로그인·재발급 응답 끊김 허용 (스펙 018)
 - ✅ 관리자 회원 목록·검색·상세, 이용 정지·해제, 역할 변경 (스펙 007)

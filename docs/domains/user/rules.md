@@ -26,9 +26,11 @@
 | Refresh Token | 90일, 원문은 응답으로만 주고 DB에는 SHA-256 해시 | `jwt.refresh-token-validity-in-seconds`, `RefreshToken` |
 | 회전 | 재발급하면 이전 Refresh Token 즉시 폐기 | `UserService.refresh` |
 | 재사용 감지 | **재발급으로 교체된** Refresh Token이 다시 오면 그 사용자의 Refresh Token 전부 삭제 + `token_version` 증가 | `UserService.refresh` |
+| 응답 끊김 허용 | 교체된 지 3분 안에 처음 다시 오고, 그때 내준 토큰이 아직 쓰이지(재발급·로그아웃) 않았으면 도난으로 보지 않고 새로 발급한다. 그때 내준 토큰은 지운다. 교체된 토큰마다 한 번만 (두 번째·3분 뒤·내준 토큰이 쓰인 뒤는 재사용 감지). 그때 내준 Access Token은 최대 15분 유효하게 남음. 스펙 [018](../../specs/018-single-device-login/) | `UserService.REFRESH_GRACE`, `RefreshToken.canUseGrace` |
+| 단일 기기 로그인 | 일반 회원(`USER`)이 로그인하면 다른 기기의 세션을 모두 끊는다 (`token_version` 증가 + Refresh Token 전부 삭제). 기존 기기는 다음 요청·재발급에서 일반 401. 관리자(`ADMIN`)는 여러 기기 허용. 로그인이 실패하면 기존 세션 유지. 스펙 [018](../../specs/018-single-device-login/) | `UserService.issueLoginTokens` |
 | 무효화된 토큰 | 로그아웃하거나 일괄 무효화된 Refresh Token은 DB에서 삭제. 다시 와도 401만 내고 다른 세션은 유지 | `UserService.logout`, `UserService.invalidateSessions` |
-| 동시 처리 | 로그인·재발급·로그아웃·일괄 무효화·탈퇴·닉네임 변경은 회원 행을 먼저 잠금. 같은 토큰으로 재발급이 겹치면 나중 요청은 재사용으로 처리 | `UserRepository.findByIdForUpdate` |
-| 즉시 무효화 | 비밀번호 변경·재설정, 전체 로그아웃, 재사용 감지 시 `token_version` 증가. 필터가 JWT 값과 DB 값을 비교해 다르면 401 | `TokenVersionChecker`, `JwtAuthenticationFilter` |
+| 동시 처리 | 로그인·재발급·로그아웃·일괄 무효화·탈퇴·닉네임 변경은 회원 행을 먼저 잠금. 같은 토큰으로 재발급이 겹치면 나중 요청은 응답 끊김 허용(한 번) 또는 재사용으로 처리 | `UserRepository.findByIdForUpdate` |
+| 즉시 무효화 | 비밀번호 변경·재설정, 전체 로그아웃, 재사용 감지, 일반 회원 로그인 시 `token_version` 증가. 필터가 JWT 값과 DB 값을 비교해 다르면 401 | `TokenVersionChecker`, `JwtAuthenticationFilter` |
 | 단일 로그아웃 | 그 Refresh Token만 삭제. Access Token은 최대 15분 유효 | `UserService.logout` |
 | 서명 키 | 환경변수 `JWT_SECRET` | `application.properties` |
 

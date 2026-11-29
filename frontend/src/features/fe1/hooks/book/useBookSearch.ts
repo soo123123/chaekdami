@@ -1,6 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { showToast } from '@/components/Toast';
 import { readingApi } from '@/features/fe1/api/readingApi';
+import { onTokensCleared } from '@/utils/tokenStorage';
 import { MAX_RECENT_SEARCHES } from '../../constants/options';
 import type { BookSearchItem, SearchCategory, SearchSort } from '../../types/reading';
 import { toAppError, type AppError } from '../../utils/apiError';
@@ -10,6 +11,13 @@ import { toAppError, type AppError } from '../../utils/apiError';
  * (영구 저장이 확정되면 이 부분만 교체한다.)
  */
 let sessionRecentSearches: string[] = [];
+const recentSearchListeners = new Set<(recentSearches: string[]) => void>();
+
+// 로그아웃·탈퇴·세션 만료 때 비운다. 앱을 끄지 않고 다른 계정으로 로그인해도 앞 계정의 검색어가 보이지 않게 (ISSUE-DATA-4)
+onTokensCleared(() => {
+  sessionRecentSearches = [];
+  recentSearchListeners.forEach(listener => listener(sessionRecentSearches));
+});
 
 export type SearchStatus = 'initial' | 'loading' | 'success' | 'empty' | 'error';
 
@@ -29,6 +37,13 @@ export function useBookSearch() {
   const [lastKeyword, setLastKeyword] = useState<string | null>(null);
   const [lastQuery, setLastQuery] = useState<{ category: SearchCategory; sort: SearchSort } | null>(null);
   const requestIdRef = useRef(0);
+
+  useEffect(() => {
+    recentSearchListeners.add(setRecentSearches);
+    return () => {
+      recentSearchListeners.delete(setRecentSearches);
+    };
+  }, []);
 
   const rememberKeyword = (keyword: string) => {
     sessionRecentSearches = [keyword, ...sessionRecentSearches.filter(k => k !== keyword)].slice(0, MAX_RECENT_SEARCHES);

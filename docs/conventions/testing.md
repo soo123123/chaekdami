@@ -25,7 +25,8 @@
 | `JWT_SECRET` | JWT 서명 | ✅ |
 | `MAIL_PASSWORD` | 비밀번호 재설정 메일 발송 | 메일 기능 |
 | `OCR_PROVIDER` | 독서 인증 AI 선택: `gemini` 또는 `mock`(기본) | |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | 독서 인증 Gemini 키·모델 (`OCR_PROVIDER=gemini`일 때 키 필수) | 인증 AI |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | 독서 인증·책 추천 Gemini 키·모델 (`OCR_PROVIDER`나 `RECOMMEND_PROVIDER`가 `gemini`일 때 키 필수) | 인증·추천 AI |
+| `RECOMMEND_PROVIDER` | 책 추천 AI 선택: `gemini` 또는 `mock`(기본, 고정 후보). 팀 공통으로 `gemini` 사용 | 추천 AI |
 | `EXPO_PUBLIC_API_BASE_URL` | 앱이 부를 서버 주소 | 실기기 테스트 시 |
 
 프로필 기본값은 `dev`다 (`spring.profiles.active=dev`). 로컬 DB를 쓰려면 `local` 프로필로 실행한다.
