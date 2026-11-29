@@ -1,4 +1,4 @@
-> 상태: approved · 작성: 2026-11-29 · 기준: main@6ae1319 · 담당: BE1 · 승인: BE1, FE1 (2026-11-29)
+> 상태: in-progress · 작성: 2026-11-29 · 기준: main@6ae1319 · 담당: BE1 · 승인: BE1, FE1 (2026-11-29)
 
 # 020 · book-recommendation — Requirements
 

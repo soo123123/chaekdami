@@ -37,6 +37,12 @@ export type BookSearchItem = {
   reviewCount?: number;
 };
 
+/** 서재 기반 추천 도서 (스펙 020). 검색 결과 항목 + 추천 이유 */
+export type BookRecommendation = BookSearchItem & {
+  /** 추천 이유 한 문장 (최대 60자) */
+  reason?: string;
+};
+
 /** 외부 도서 상세 정보 */
 export type BookCatalogDetail = BookSearchItem & {
   categories?: string[];
