@@ -1,4 +1,4 @@
-> 상태: in-progress · 작성: 2026-11-29 · 기준: main@6ae1319 · 담당: BE1 · 승인: BE1, FE1 (2026-11-29)
+> 상태: done · 작성: 2026-11-29 · 기준: main@6ae1319 · 담당: BE1 · 승인: BE1, FE1 (2026-11-29)
 > 요구사항: [requirements.md](./requirements.md)
 
 # 020 · book-recommendation — Design
