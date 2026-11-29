@@ -1,4 +1,4 @@
-> 상태: in-progress (FE1 승인 2026-11-24) · 작성: 2026-11-24 · 기준: feature/008-ranking-screen@80bf48f · 담당: FE1 · 승인: FE1
+> 상태: done (FE1 승인 2026-11-24, 완료 2026-11-29) · 작성: 2026-11-24 · 기준: feature/008-ranking-screen@80bf48f · 담당: FE1 · 승인: FE1
 > 요구사항: [requirements.md](./requirements.md)
 
 # 008 · 랭킹 화면 — Design
@@ -80,10 +80,10 @@
 
 ## ④ 고칠 docs 문서
 
-- [ ] `docs/architecture.md` — FE1 화면 목록, 라우트 표, API 파일 표
-- [ ] `docs/domains/reward/overview.md` — 랭킹 화면 위치, 현재 상태 (스펙 005 병합 뒤 겹치지 않게)
-- [ ] `docs/overview.md` — 랭킹 상태
-- [ ] `docs/known-issues.md` — TODO-30 해결 처리 (PR 병합 후 main에서)
+- [x] `docs/architecture.md` — FE1 화면 목록, 라우트 표, API 파일 표
+- [x] `docs/domains/reward/overview.md` — 랭킹 화면 위치, 현재 상태 (스펙 005 병합 뒤 겹치지 않게)
+- [x] `docs/overview.md` — 랭킹 상태
+- [x] `docs/known-issues.md` — TODO-30 해결 처리 (PR 병합 후 main에서)
 
 ## ⑤ 남은 질문 (❓)
 
