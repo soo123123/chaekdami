@@ -72,11 +72,11 @@
 - [ ] `docs/domains/reading/api.md` — `POST /api/books` 400 조건, `POST /api/reading-sessions` 409 두 가지
 - [ ] `docs/domains/reading/rules.md` — 2장 책 쪽수 상한, 3장 겹침·하루 상한·사용자 잠금
 - [ ] `docs/architecture.md` — reading → user port(`ReadingUserLock`)가 도메인 사이 의존 목록에 있으면 추가
-- [ ] `docs/known-issues.md` — (main에서) 진행 중 표 등록, ISSUE-SEC-3 비고에 "쪽수 경험치 상한은 BE2", 병합 뒤 해결 처리. ISSUE-LIMIT-1·ISSUE-BUG-3 비고 갱신
+- [ ] `docs/known-issues.md` — (main에서) 진행 중 표 등록, ISSUE-SEC-3 비고에 "쪽수 경험치 상한은 BE2 스펙 021", 병합 뒤 해결 처리. ISSUE-LIMIT-1·ISSUE-BUG-3 비고 갱신
 
 ## ⑤ 남은 질문 (❓)
 
-- **BE2**: 쪽수 경험치 분당 상한을 맡아 줄 수 있는가? 이 스펙만으로도 2시간 세션 하나의 독서 경험치는 최대 약 1,120(시간 120 + 쪽수 1,000)이다.
+- ~~**BE2**: 쪽수 경험치 분당 상한을 맡아 줄 수 있는가?~~ → BE2가 [스펙 021](../021-page-experience-cap/)(PR 72)로 처리: 독서 시간 1분당 5쪽까지만 쪽수 경험치에 센다 (2026-11-29). 이 스펙과 겹치는 파일 없음.
 - **BE3**: 세션 저장마다 `users` 행을 잠깐 잠근다 (토큰 발급·정지와 같은 행). 새 adapter 파일을 user 패키지에 두는 것에 동의하는가? 싫다면 대안은 reading 쪽에 사용자별 잠금 테이블을 새로 만드는 것이다 (DB 변경).
 - **FE1**: 앱 수정은 없다. 다만 응답이 끊긴 뒤 다시 저장하면 이제 409 "겹칩니다"가 보인다 (실제로는 이미 저장됨). ISSUE-BUG-3을 앱에서 처리할 때 참고.
 - **인덱스**: 겹침 조회(`user_id`, `ended_at`)는 기존 `(user_id, started_at)` 인덱스로 사용자 범위까지만 좁혀진다. 사용자당 세션 수가 적어 지금은 충분하다고 본다. TODO-43 ③(랭킹용 `ended_at` 인덱스) 논의 때 함께 정한다.

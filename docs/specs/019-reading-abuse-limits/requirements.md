@@ -48,7 +48,7 @@
 
 ## 3. 범위 밖
 
-- 쪽수 경험치 상한 (분당 5쪽): BE2가 `ExperiencePolicy`에서 처리 ([ISSUE-SEC-3](../../known-issues.md#issue-sec-3) 비고에 적는다)
+- 쪽수 경험치 상한 (분당 5쪽): BE2가 `ExperiencePolicy`에서 처리 → [스펙 021](../021-page-experience-cap/) (PR 72)
 - 이미 저장된 겹치는 세션, 5000쪽 넘는 책, 이미 지급된 경험치와 랭킹 정리
 - 세션 한 번의 최대 2시간 변경 ([ASK-2](../../known-issues.md#ask-2)), 앱이 보낸 독서 시간을 믿는 문제 ([ISSUE-LIMIT-1](../../known-issues.md#issue-limit-1))
 - 응답이 끊긴 뒤 다시 보낸 저장을 "이미 저장됨"으로 처리하기 ([ISSUE-BUG-3](../../known-issues.md#issue-bug-3)). 이 스펙 뒤로는 다시 보낸 요청이 R2.2의 409를 받아 세션이 2건 생기지 않는다. 다만 앱은 실패로 보여준다.
