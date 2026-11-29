@@ -169,8 +169,6 @@
 | `purchaseQuantity` | 구매 수량 1~99. 생략하면 1 |
 | `ownedQuantity` | 앱이 알고 있는 **그 상품**의 보유 개수 (`GET /api/shop/items`의 `ownedQuantity`). 서버의 개수와 다르면 구매하지 않고 409 `SHOP_002`. 생략하거나 `null`이면 비교하지 않음. 음수이거나 JSON 정수가 아니면(소수 `2.7`, 문자열 `"2"` 등) 400 |
 
-> ⚠️ [ISSUE-BUG-35](../../known-issues.md#issue-bug-35) — 앱이 아직 `ownedQuantity`를 보내지 않아 응답이 끊긴 뒤 다시 구매하면 두 번 처리될 수 있음
-
 ```json
 // 응답
 { "purchaseId": 45, "itemId": 3, "itemName": "D-day 방어권 10개", "remainingCurrency": 750, "updatedInventoryQuantity": 10 }
