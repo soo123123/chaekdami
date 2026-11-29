@@ -1,4 +1,4 @@
-> 기준: fix/fe1@ef397a6 + 스펙 005 · 최종 확인: 2026-11-25 · 담당: BE2
+> 기준: fix/fe1@ef397a6 + 스펙 005 + 스펙 013 · 최종 확인: 2026-11-25 · 담당: BE2
 
 # reward API
 
@@ -12,7 +12,7 @@
 | GET | `/api/rewards` | 내 보상 상태 | 200 | ✅ |
 | POST | `/api/rewards/reading-sessions/{readingSessionId}` | 독서 완료 보상 지급 | 200 | ✅ |
 | POST | `/api/rewards/boosters/use` | 경험치 부스터 사용 | 200 | ✅ |
-| GET | `/api/quests` | 오늘의 퀘스트 목록 | 200 | ✅ |
+| GET | `/api/quests` | 오늘의 일일 퀘스트 + 이번 주 주간 퀘스트 목록 | 200 | ✅ |
 | GET | `/api/shop/items` | 상점 상품 목록 | 200 | ✅ |
 | POST | `/api/shop/items/{itemId}/purchase` | 상품 구매 | 200 | ✅ |
 | GET | `/api/rewards/rankings/weekly/experience` | 이번 주 경험치 랭킹 | 200 | ✅ |
@@ -60,14 +60,13 @@
 | `expBuffActive` | 남은 부스터 시간이 있으면 `true` |
 | `boosterRemainingSeconds` | 남은 부스터 시간(초). 책을 읽는 동안에만 줄고, 독서 완료 보상을 받을 때 값이 바뀐다. 없으면 0 |
 
-> ❓ [ASK-9](../../known-issues.md#ask-9) — 서버 날짜 기준과 응답 시각의 시간대 표기
-
 ## POST /api/rewards/reading-sessions/{readingSessionId}
 
 독서 완료 화면에 들어올 때 부른다. `readingSessionId`는 `POST /api/reading-sessions` 응답의 `id`다 (`readingRecordId` 아님).
 
 - 세션당 1번만 지급한다. 다시 부르면 지급하지 않고 **처음 받은 내역을 그대로** 돌려준다 (`baseGranted: false`).
-- 퀘스트·D-day 날짜는 요청 시각이 아니라 **세션이 끝난 날짜** 기준이다.
+- 퀘스트·D-day 날짜는 요청 시각이 아니라 **세션이 끝난 날짜** 기준이다. 주간 퀘스트는 끝난 시각이 속한 주 기준이다.
+- `completedQuests`에는 달성한 일일·주간 퀘스트가 함께 들어간다.
 - 처리 순서와 규칙: [rules.md](./rules.md#1-독서-완료-보상)
 
 코드: `ReadingSessionRewardController` → `ReadingSessionRewardService.grant`
@@ -114,7 +113,7 @@
 
 ## GET /api/quests
 
-오늘의 퀘스트. 그날 처음 부르면 사용자마다 오늘 자 퀘스트를 만든다.
+오늘의 일일 퀘스트 다음에 이번 주의 주간 퀘스트를 준다. 없으면 사용자마다 만든다.
 
 코드: `QuestController` → `QuestService.getTodayQuests`
 
@@ -133,6 +132,8 @@
   }
 ]
 ```
+
+`type`: `DAILY` · `WEEKLY` (일일이 먼저)
 
 `status`: `IN_PROGRESS` · `COMPLETED` · `REWARDED` (자동 지급이라 달성하면 바로 `REWARDED`)
 
@@ -159,8 +160,13 @@
 
 ```json
 // 요청 (본문 생략 시 1개)
-{ "purchaseQuantity": 1 }
+{ "purchaseQuantity": 1, "ownedQuantity": 9 }
 ```
+
+| 요청 필드 | 설명 |
+|---|---|
+| `purchaseQuantity` | 구매 수량 1~99. 생략하면 1 |
+| `ownedQuantity` | 앱이 알고 있는 **그 상품**의 보유 개수 (`GET /api/shop/items`의 `ownedQuantity`). 서버의 개수와 다르면 구매하지 않고 409 `SHOP_002`. 생략하거나 `null`이면 비교하지 않음. 음수이거나 JSON 정수가 아니면(소수 `2.7`, 문자열 `"2"` 등) 400 |
 
 ```json
 // 응답
@@ -214,12 +220,13 @@
 
 | HTTP | code | 언제 | 앱 처리 |
 |---|---|---|---|
-| 400 | `VALIDATION_ERROR` | 구매 수량이 1~99가 아님 | 메시지 표시 |
+| 400 | `VALIDATION_ERROR` | 구매 수량이 1~99가 아님, `ownedQuantity`가 음수거나 JSON 정수가 아님 | 메시지 표시 |
 | 400 | `REWARD_001` | 재화 부족 | 메시지 표시 |
 | 400 | `REWARD_006` | 사용할 부스터 없음 | 메시지 표시, 상점 안내 |
 | 400 | `REWARD_007` | 3분 미만 세션의 보상 요청 | 메시지 표시 |
 | 404 | `REWARD_004` | 보상 계정 없음 (보통 생기지 않음) | 잠시 후 재시도 |
 | 404 | `REWARD_005` | 세션이 없거나 내 세션이 아님 | — |
 | 404 | `SHOP_001` | 판매 중인 상품이 아님 | 상품 목록 다시 불러오기 |
+| 409 | `SHOP_002` | 보낸 `ownedQuantity`가 서버의 그 상품 보유 개수와 다름 (재화는 차감되지 않음) | 재화와 보유 개수를 다시 조회해 안내, 자동으로 다시 구매하지 않음 (앱 반영 전) |
 | 409 | `CONCURRENCY_001` | 같은 사용자 요청이 겹쳐 잠금 대기 3초 초과 (예: 구매 연타) | 잠시 후 재시도 |
 | 400 | `QUEST_001` · `QUEST_002` | 정의만 있고 현재 쓰는 API 없음 | — |
