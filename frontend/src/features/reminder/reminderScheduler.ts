@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
-import { getAccessToken } from '@/utils/tokenStorage';
+import { getAccessToken, getSessionId } from '@/utils/tokenStorage';
 import { buildReminderPlan, toKey } from './buildReminderPlan';
 import { getReminderStatus } from './reminderApi';
 import type { PlannedReminder } from './types';
@@ -49,6 +49,8 @@ export function rescheduleReminders(): Promise<void> {
 export async function markReadingStarted(): Promise<void> {
   readingInProgress = true;
   if (!isSupported) return;
+  // 이미 돌고 있는 예약은 독서 중인 줄 모르고 오늘 알림을 다시 만들 수 있어, 끝난 뒤 한 번 더 예약한다
+  if (running) rerunRequested = true;
   const todayKey = toKey(new Date());
   await cancelWhere(id => [1, 2, 4].some(kind => id === `${ID_PREFIX}${kind}:${todayKey}`));
 }
@@ -108,6 +110,8 @@ export async function ensureReminderChannel(): Promise<boolean> {
 }
 
 async function rescheduleOnce(): Promise<void> {
+  // 예약 도중 로그아웃·다시 로그인하면 이 실행의 예약을 남기지 않는다 (R3)
+  const session = getSessionId();
   try {
     if (!(await getAccessToken())) {
       await cancelAllReminders();
@@ -129,6 +133,11 @@ async function rescheduleOnce(): Promise<void> {
     await cancelAllReminders();
     for (const reminder of plan) {
       await schedule(reminder, now, channelReady);
+    }
+    if (session !== getSessionId()) {
+      await cancelAllReminders();
+      if (await getAccessToken()) rerunRequested = true; // 다른 계정으로 로그인했으면 그 계정 값으로 다시 예약
+      return;
     }
     if (__DEV__) logPlan(plan, now);
     const goalNear = plan.find(reminder => reminder.kind === 5);
