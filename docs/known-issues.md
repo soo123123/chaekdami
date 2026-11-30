@@ -38,7 +38,6 @@
 
 | 스펙 | 대상 | 담당 | 브랜치 | 건드리는 곳 | 갱신 |
 |---|---|---|---|---|---|
-| 022 | TODO-49 | BE2 (+FE2) | feature/022-next-promotion-reward (009 위, PR 59 뒤 병합) | `backend/src/main/java/com/chaekdami/reward/application/RewardStatusResult.java`, `backend/src/main/java/com/chaekdami/reward/application/RewardService.java`, `backend/src/test/java/com/chaekdami/reward/application/RewardServiceTest.java`, `frontend/src/features/fe2/api/rewardApi.ts`, `frontend/src/features/fe2/screens/RewardScreen.tsx` | 2026-11-30 |
 
 ---
 
@@ -82,7 +81,7 @@
 | <a id="todo-29"></a>TODO-29 | BE2 (+FE2) | (아이디어) 칭호 | 열림 | 없음. 칭호 획득·착용, 숨은 조건을 달성하면 히든 칭호. 조건은 ASK-8. BE2 부담이 크면 BE3 담당 검토 | — | — |
 | <a id="todo-31"></a>TODO-31 | FE2 | 완독 후 독후감 UI 개선 | 열림 | 노션 Notice에만 적혀 있던 항목. 개선할 내용은 정해지지 않음 | 앱 독후감 화면 | — |
 | <a id="todo-34"></a>TODO-34 | FE2 (+BE3) | 마이페이지 준비 중 항목 (프로필 편집·설정·고객센터·약관) | 진행 중 | 닉네임 변경은 완료 (API: 스펙 010, PR #38 · 앱: 프로필 편집의 닉네임 변경 창, PR 50, 2026-11-28). 앱의 설정·고객센터·약관은 준비 중 (알림 설정은 스펙 014로 완료) | 앱 `MyPageScreen` | [user/api](./domains/user/api.md) |
-| <a id="todo-49"></a>TODO-49 | BE2 (+FE2) | 보상 조회에 다음 레벨 승급 보상 재화 추가 | 진행 중 (스펙 022) | 서버는 레벨이 오르면 승급 보상 재화를 주지만(`LevelPolicy.promotionReward`) `GET /api/rewards`에 그 값이 없어, 앱 레벨 화면은 금액 없이 안내한다 (ASK-21, FE2 제안) | `RewardStatusResult`, `RewardService`, 앱 `RewardScreen` | [reward/rules](./domains/reward/rules.md#2-경험치) | API가 바뀌어 스펙 필요. 같은 응답을 고치는 스펙 009(PR 59) 병합 뒤 진행 (BE2, 2026-11-26). 앱은 규칙을 복사하지 않고 서버 값을 표시 |
+| <a id="todo-49"></a>TODO-49 | BE2 (+FE2) | 보상 조회에 다음 레벨 승급 보상 재화 추가 | 진행 중 (스펙 022) | 서버는 레벨이 오르면 승급 보상 재화를 주지만(`LevelPolicy.promotionReward`) `GET /api/rewards`에 그 값이 없어, 앱 레벨 화면은 금액 없이 안내한다 (ASK-21, FE2 제안) | `RewardStatusResult`, `RewardService`, 앱 `RewardScreen` | [reward/rules](./domains/reward/rules.md#2-경험치) | 서버는 main에 병합됨 (스펙 022, PR 80, 2026-11-30): `GET /api/rewards`의 `nextPromotionReward`. 앱(FE2) 레벨 화면에 금액 표시 뒤 해결 처리. 앱은 규칙을 복사하지 않고 서버 값을 표시 |
 | <a id="todo-50"></a>TODO-50 | FE2 (+FE1) | 세션이 끝날 때 독서 기록 즉시 저장과 나가기 확인 창 건너뛰기 | 열림 | 세션이 끝나면 앱이 바로 로그인 화면으로 이동한다 (PR 28·48). FE1의 독서 기록 보관(PR 64, 2026-11-29 병합)은 30초마다 저장해 마지막 입력을 잃을 수 있고, 독서 시작·종료 화면의 나가기 확인 창(`beforeRemove`)이 이때도 뜬다. FE2가 이동 직전에 "세션 종료" 알림을 보내고, FE1이 그 알림에 기록을 바로 저장하고 확인 창을 건너뛴다 (ASK-17 결정, 2026-11-28) | 앱 `apiClient.ts`, `ReadingStartScreen`, `ReadingEndScreen`, `useReadingTimer` | — | 선행 작업(PR 28·48·64)이 모두 병합돼 시작할 수 있음 (2026-11-29) |
 
 ### 개선
