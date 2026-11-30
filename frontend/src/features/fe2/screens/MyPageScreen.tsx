@@ -1,5 +1,6 @@
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
+import Constants from 'expo-constants';
 import {
   ActivityIndicator,
   Alert,
@@ -109,6 +110,9 @@ function notify(title: string, message: string) {
   Alert.alert(title, message);
 }
 
+// app.json의 버전 (고객센터 문의 때 알려 주는 값)
+const APP_VERSION = Constants.expoConfig?.version ?? null;
+
 function pending(name: string) {
   notify('안내', `${name} 기능은 연결 준비 중입니다.`);
 }
@@ -119,6 +123,12 @@ export default function MyPageScreen() {
   const [loading, setLoading] = useState(true);
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [showWithdrawForm, setShowWithdrawForm] = useState(false);
+  // 위쪽 설정(톱니) 버튼은 아래 설정 모음으로 스크롤한다 (TODO-34)
+  const scrollRef = useRef<ScrollView>(null);
+  const settingsYRef = useRef(0);
+  const scrollToSettings = () => {
+    scrollRef.current?.scrollTo({ y: Math.max(0, settingsYRef.current - 12), animated: true });
+  };
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [withdrawPassword, setWithdrawPassword] = useState('');
@@ -323,6 +333,7 @@ export default function MyPageScreen() {
   return (
     <SafeAreaView style={styles.root} edges={['top', 'left', 'right']}>
       <ScrollView
+        ref={scrollRef}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
       >
@@ -370,8 +381,9 @@ export default function MyPageScreen() {
               </TouchableOpacity>
 
               <TouchableOpacity
-                onPress={() => pending('설정')}
-                accessibilityLabel="설정"
+                onPress={scrollToSettings}
+                accessibilityRole="button"
+                accessibilityLabel="설정으로 이동"
               >
                 <Image
                   source={ART.settings}
@@ -682,7 +694,12 @@ export default function MyPageScreen() {
         </View>
 
         {/* 설정 */}
-        <View style={styles.settingsCard}>
+        <View
+          style={styles.settingsCard}
+          onLayout={(event) => {
+            settingsYRef.current = event.nativeEvent.layout.y;
+          }}
+        >
           <SettingsRow
             icon="person-outline"
             title="비밀번호 변경"
@@ -708,6 +725,10 @@ export default function MyPageScreen() {
             onPress={() => pending('이용약관 및 정책')}
           />
         </View>
+
+        {APP_VERSION ? (
+          <Text style={styles.versionText}>앱 버전 {APP_VERSION}</Text>
+        ) : null}
 
         {showPasswordForm ? (
           <View style={styles.accountForm}>
@@ -1359,6 +1380,14 @@ const styles = StyleSheet.create({
     borderRadius: 21,
     paddingHorizontal: 16,
     marginBottom: 8,
+  },
+
+  versionText: {
+    alignSelf: 'flex-end',
+    marginRight: 6,
+    marginBottom: 8,
+    fontSize: 11,
+    color: COLORS.muted,
   },
 
   settingsRow: {
