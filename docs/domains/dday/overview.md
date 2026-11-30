@@ -39,5 +39,4 @@ backend/src/main/java/com/chaekdami/dday/
 
 - ✅ 목표 저장·조회, 서버 기록 달력, 연속 일수, 방어권 자동 정산·환불
 - ⏳ [TODO-12](../../known-issues.md#todo-12) 목표의 완료 권수는 사용자가 입력 (완독과 자동 연결 안 됨), 독서 통계의 목표 달성(`goalBooks`)과도 미연결
-- ⏳ [TODO-22](../../known-issues.md#todo-22) `DdayService.markTodayRead`는 호출하는 곳이 없다 (`markRead`로 대체됨)
 - 결정 배경: [decisions/0004](../../decisions/0004-dday-records.md)
