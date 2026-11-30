@@ -130,6 +130,24 @@ export const deleteBookReport = async (
   );
 };
 
+/**
+ * 독후감 공개 여부만 바꾼다 (PATCH, 보낸 필드만 바뀜). 본문이 그대로라 수정 횟수(revision)는 오르지 않는다 (TODO-13)
+ * 이미 없으면 404 BOOK_REPORT_NOT_FOUND
+ */
+export const updateBookReportVisibility = async (
+  bookReportId: number,
+  isPublic: boolean
+): Promise<BookReport> => {
+  if (REVIEW_USE_DEV_MOCK) return devMockReview.setPublic(bookReportId, isPublic);
+
+  const response = await apiClient.patch<BookReport>(
+    `/api/book-reports/${bookReportId}`,
+    { isPublic }
+  );
+
+  return response.data;
+};
+
 // ----------------------------------------
 // ⚠️ 개발 전용 Mock — 앱 실행 중 메모리에만 저장된다.
 // 회차 완독 여부를 알 수 없어 canWrite는 항상 true다
@@ -186,5 +204,17 @@ const devMockReview = {
     for (const [readingRecordId, report] of mockReports) {
       if (report.bookReportId === bookReportId) mockReports.delete(readingRecordId);
     }
+  },
+
+  async setPublic(bookReportId: number, isPublic: boolean): Promise<BookReport> {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    for (const [readingRecordId, report] of mockReports) {
+      if (report.bookReportId === bookReportId) {
+        const updated = { ...report, isPublic, updatedAt: new Date().toISOString() };
+        mockReports.set(readingRecordId, updated);
+        return updated;
+      }
+    }
+    throw Object.assign(new Error('BOOK_REPORT_NOT_FOUND'), { response: { status: 404 } });
   },
 };

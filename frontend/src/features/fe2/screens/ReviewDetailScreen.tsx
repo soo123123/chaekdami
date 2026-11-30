@@ -29,6 +29,7 @@ import { showToast } from '@/components/Toast';
 import {
   deleteBookReport,
   getReadingReview,
+  updateBookReportVisibility,
   type ReadingReviewResponse,
 } from '../api/reviewApi';
 
@@ -147,6 +148,46 @@ const ReviewDetailScreen = () => {
     }
   };
 
+  // 공개 여부만 바로 바꾼다. 본문은 그대로라 수정일이 바뀌지 않는다 (TODO-13)
+  const [isTogglingPublic, setIsTogglingPublic] = useState(false);
+  const togglingRef = useRef(false);
+
+  const handleTogglePublic = async (bookReportId: number, nextPublic: boolean) => {
+    if (togglingRef.current || deletingRef.current) return;
+
+    togglingRef.current = true;
+    setIsTogglingPublic(true);
+
+    try {
+      const updated = await updateBookReportVisibility(bookReportId, nextPublic);
+
+      setData((current) =>
+        current?.bookReport?.bookReportId === bookReportId
+          ? { ...current, bookReport: updated }
+          : current
+      );
+      showToast(
+        updated.isPublic
+          ? '공개로 바꿨어요. 커뮤니티에서 볼 수 있어요.'
+          : '비공개로 바꿨어요. 나만 볼 수 있어요.'
+      );
+    } catch (error) {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+
+      if (status === 404) {
+        // 다른 곳에서 이미 지워진 독후감
+        showToast('이미 삭제된 독후감이에요.', 'error');
+        if (focusedRef.current) await load();
+      } else {
+        console.error('독후감 공개 변경 실패:', error);
+        showToast('공개 여부를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.', 'error');
+      }
+    } finally {
+      togglingRef.current = false;
+      setIsTogglingPublic(false);
+    }
+  };
+
   const goWrite = () => router.push(toReviewWrite(readingRecordId));
   const containerPadding = { paddingTop: insets.top + 12 };
 
@@ -214,9 +255,18 @@ const ReviewDetailScreen = () => {
       <View style={styles.reviewCard}>
         <View style={styles.cardTop}>
           <Text style={styles.label}>{data.round}회독 독후감</Text>
-          <Text style={[styles.badge, report.isPublic ? styles.badgePublic : styles.badgePrivate]}>
-            {report.isPublic ? '공개' : '비공개'}
-          </Text>
+          <TouchableOpacity
+            onPress={() => handleTogglePublic(report.bookReportId, !report.isPublic)}
+            disabled={isTogglingPublic || isDeleting}
+            hitSlop={HIT_SLOP}
+            accessibilityRole="button"
+            accessibilityLabel={report.isPublic ? '공개 중. 눌러서 비공개로 바꾸기' : '비공개. 눌러서 공개로 바꾸기'}
+            style={isTogglingPublic && styles.disabledButton}
+          >
+            <Text style={[styles.badge, report.isPublic ? styles.badgePublic : styles.badgePrivate]}>
+              {isTogglingPublic ? '바꾸는 중...' : `${report.isPublic ? '공개' : '비공개'} · 바꾸기`}
+            </Text>
+          </TouchableOpacity>
         </View>
 
         <Text style={styles.reviewContent}>{report.content}</Text>
@@ -229,18 +279,18 @@ const ReviewDetailScreen = () => {
 
       {/* 수정 */}
       <TouchableOpacity
-        style={[styles.editButton, isDeleting && styles.disabledButton]}
+        style={[styles.editButton, (isDeleting || isTogglingPublic) && styles.disabledButton]}
         onPress={goWrite}
-        disabled={isDeleting}
+        disabled={isDeleting || isTogglingPublic}
       >
         <Text style={styles.editButtonText}>독후감 수정하기</Text>
       </TouchableOpacity>
 
       {/* 삭제 */}
       <TouchableOpacity
-        style={[styles.deleteButton, isDeleting && styles.disabledButton]}
+        style={[styles.deleteButton, (isDeleting || isTogglingPublic) && styles.disabledButton]}
         onPress={() => handleDelete(report.bookReportId)}
-        disabled={isDeleting}
+        disabled={isDeleting || isTogglingPublic}
         accessibilityRole="button"
       >
         <Text style={styles.deleteButtonText}>
