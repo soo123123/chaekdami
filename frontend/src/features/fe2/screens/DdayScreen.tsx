@@ -44,6 +44,18 @@ function failureMessage(error: unknown, fallback: string) {
   return fallback;
 }
 
+// 두 목표 목록이 같은지 (새 목표는 번호가 없으므로 번호 대신 내용으로 비교한다)
+function sameGoalLists(a: Goal[], b: Goal[]): boolean {
+  if (a.length !== b.length) return false;
+
+  const key = (goal: Goal) =>
+    JSON.stringify([goal.title, goal.targetDate, goal.targetBooks, goal.completedBooks]);
+  const left = a.map(key).sort();
+  const right = b.map(key).sort();
+
+  return left.every((value, index) => value === right[index]);
+}
+
 function toGoalInput(goal: Goal): DdayGoalInput {
   return {
     ...(goal.id > 0 && goal.id < 1_000_000_000_000 ? { id: goal.id } : {}),
@@ -224,17 +236,38 @@ export default function DdayScreen() {
     savingRef.current = true;
     setSaving(true);
 
-    try {
-      const data = await saveDday({
-        goals: nextGoals.map(toGoalInput),
-      });
+    const apply = (data: Awaited<ReturnType<typeof getDday>>) => {
       loadIdRef.current += 1;
       setGoals(data.goals ?? []);
       setRecords(data.records ?? {});
       setServerStreak({ current: data.currentStreak ?? 0, longest: data.longestStreak ?? 0 });
+    };
+
+    try {
+      apply(await saveDday({
+        goals: nextGoals.map(toGoalInput),
+      }));
       return true;
     } catch (e) {
-      notify('저장 실패', failureMessage(e, 'D-day 기록을 저장하지 못했습니다.'));
+      // 응답만 끊기고 서버에는 저장됐을 수 있다. 서버 목록으로 화면을 맞춘다 (ISSUE-LIMIT-8)
+      // 맞추지 않으면 다시 저장할 때 같은 목표가 또 생기거나, 지워진 목표가 되살아난다
+      let latest: Awaited<ReturnType<typeof getDday>>;
+      try {
+        latest = await getDday();
+      } catch {
+        notify('저장 실패', failureMessage(e, 'D-day 기록을 저장하지 못했습니다.'));
+        return false;
+      }
+
+      apply(latest);
+
+      // 서버 목록이 저장하려던 목록과 같으면 저장된 것이다
+      if (sameGoalLists(latest.goals ?? [], nextGoals)) return true;
+
+      notify(
+        '저장 실패',
+        `${failureMessage(e, 'D-day 기록을 저장하지 못했습니다.')}\n최신 목표 목록을 다시 불러왔어요. 확인한 뒤 다시 시도해 주세요.`
+      );
       return false;
     } finally {
       savingRef.current = false;
