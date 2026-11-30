@@ -1,5 +1,6 @@
 package com.chaekdami.reward.application;
 
+import com.chaekdami.reward.domain.LevelPolicy;
 import com.chaekdami.reward.domain.RewardAccount;
 import com.chaekdami.reward.domain.ShopItemType;
 import com.chaekdami.reward.domain.StreakCalculator;
@@ -9,6 +10,9 @@ import com.chaekdami.reward.infrastructure.UserItemRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -78,6 +82,34 @@ class RewardServiceTest {
         InOrder order = inOrder(streakService);
         order.verify(streakService).settleBefore(eq(USER_ID), any());
         order.verify(streakService).summarize(eq(USER_ID), any());
+    }
+
+    @ParameterizedTest(name = "Lv.{0} -> 다음 승급 보상 {1}")
+    @CsvSource({"1, 100", "4, 500", "9, 1000", "13, 150", "24, 500", "26, 200"})
+    void 다음_레벨_승급_보상을_함께_준다(int level, int expected) {
+        reachLevel(level);
+
+        assertThat(rewardService.getRewardStatus(USER_ID).nextPromotionReward()).isEqualTo(expected);
+    }
+
+    @ParameterizedTest(name = "Lv.{0}")
+    @ValueSource(ints = {1, 4, 9, 19, 29})
+    void 알려준_값은_실제로_레벨이_오를_때_받는_재화와_같다(int level) {
+        reachLevel(level);
+        int shown = rewardService.getRewardStatus(USER_ID).nextPromotionReward();
+
+        int paid = account.addExperience(LevelPolicy.requiredExperience(level));
+
+        assertThat(account.getLevel()).isEqualTo(level + 1);
+        assertThat(paid).isEqualTo(shown);
+    }
+
+    /** 그 레벨에 막 도달한 상태로 만든다. */
+    private void reachLevel(int level) {
+        if (level > 1) {
+            account.addExperience(LevelPolicy.totalExperienceToReach(level));
+        }
+        assertThat(account.getLevel()).isEqualTo(level);
     }
 
     private static RewardAccount unchangedAccount() {

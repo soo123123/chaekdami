@@ -2,6 +2,7 @@ package com.chaekdami.reward.application;
 
 import com.chaekdami.reward.application.port.ReadingSessionReader;
 import com.chaekdami.reward.domain.ExperiencePolicy;
+import com.chaekdami.reward.domain.LevelPolicy;
 import com.chaekdami.reward.domain.RewardAccount;
 import com.chaekdami.reward.domain.RewardErrorCode;
 import com.chaekdami.reward.domain.RewardException;
@@ -67,7 +68,8 @@ public class RewardService {
                 streak.currentStreak(),
                 ownedShieldCount,
                 boosterRemainingSeconds > 0,
-                boosterRemainingSeconds
+                boosterRemainingSeconds,
+                LevelPolicy.promotionReward(account.getLevel() + 1)
         );
     }
 
