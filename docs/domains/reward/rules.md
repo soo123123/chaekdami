@@ -1,4 +1,4 @@
-> 기준: main@82df578 + 스펙 004 + 스펙 005 + 스펙 013 + 스펙 015 · 최종 확인: 2026-11-29 · 담당: BE2
+> 기준: main@373ef03 · 최종 확인: 2026-11-30 · 담당: BE2
 
 # reward 규칙
 
@@ -74,6 +74,7 @@
 | 적용 시간 | 부스터마다 남은 시간, 켠 뒤 세션 종료(저장)까지 지난 시간, 아직 적용되지 않은 독서 시간 중 가장 작은 값 | `UserBuff.consume` | ✅ |
 | 추가 경험치 | 독서 경험치에 적용 시간 **비율만큼만** 추가 (반올림) | `ExperiencePolicy.boostedExperience(exp, boostedSeconds, durationSeconds)` | ✅ |
 | 남은 시간 차감 | 독서 완료 보상을 처음 받을 때 적용한 만큼 (세션당 1번) | `RewardService.grantReadingExperience` | ✅ |
+| 앱 표시 | 위젯·상점·레벨 화면은 서버의 남은 시간을 보여준다. 위젯은 책을 읽는 동안만 1초씩 줄이고 일시정지하면 멈춘다. 30초마다, 보상을 받은 뒤 서버 값으로 다시 맞춘다 | `BoosterFloatingWidget`, `useReadingTimer`(FE1 타이머 상태) | ✅ |
 | 독서 도중에 켠 경우 | 켠 뒤의 일시정지와 종료 화면에 머문 시간은 구분하지 못해 조금 더 인정될 수 있음 | `UserBuff.consume` | ✅ |
 
 예: 60 EXP, 독서 60분 중 20분이 부스터 → 60 + 20 = **80 EXP**
