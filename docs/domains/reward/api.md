@@ -47,7 +47,8 @@
   "currentStreak": 13,
   "ownedShieldCount": 3,
   "expBuffActive": true,
-  "boosterRemainingSeconds": 1200
+  "boosterRemainingSeconds": 1200,
+  "nextPromotionReward": 100
 }
 ```
 
@@ -58,6 +59,7 @@
 | `experiencePercentage` | 구간 진행률 0~100 (버림) |
 | `currentStreak` | 연속 독서 일수 (D-day 달력 기준) |
 | `expBuffActive` | 남은 부스터 시간이 있으면 `true` |
+| `nextPromotionReward` | 다음 레벨에 오르면 받는 승급 보상 재화. 레벨업 때 실제로 주는 값과 같다 ([rules](./rules.md#2-경험치), 스펙 022) |
 | `boosterRemainingSeconds` | 남은 부스터 시간(초). 책을 읽는 동안에만 줄고, 독서 완료 보상을 받을 때 값이 바뀐다. 없으면 0 |
 
 부스터 위젯은 이 값에서 이번 독서에서 읽은 시간(독서 화면에 들어온 뒤)을 빼서 보여준다. 서버는 독서 완료 보상 때만 값을 줄이므로, 독서 종료·완료 화면에서는 위젯이 줄인 값을 유지하고 서버 값이 바뀌면 서버 값을 따른다 (스펙 009).
