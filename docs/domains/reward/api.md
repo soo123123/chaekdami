@@ -97,6 +97,7 @@
 |---|---|
 | `baseGranted` | 이번 요청에서 기본 보상을 처리했으면 `true`, 이미 받은 세션이면 `false` |
 | `reading`, `photoBonus`, `completedQuests`, `promotionReward`, `levelBefore`, `leveledUp`, `streak.shieldsUsed`, `streak.shieldRefunded` | **이 세션으로 받은 내역** (재호출해도 같음) |
+| `reading.experience` | 독서 경험치 (시간 + 쪽수, 부스터 반영). 쪽수는 독서 시간 1분당 5쪽까지만 센다 ([rules](./rules.md#2-경험치), 스펙 021) |
 | `level`, `currentExperience`, `nextLevelExperience`, `experiencePercentage`, `currency`, `streak.currentStreak`, `streak.longestStreak` | **지금 값** |
 | `streak.shieldsUsed` | 놓친 날을 막느라 자동으로 쓴 방어권 수 |
 | `streak.shieldRefunded` | 읽은 날이 이미 방어권으로 막혀 있어 방어권 1개를 돌려줬는지 |
