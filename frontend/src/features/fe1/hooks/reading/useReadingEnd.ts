@@ -7,6 +7,7 @@ import type { ReadingPhoto, ReadingRecordResult } from '../../types/reading';
 import { toAppError } from '../../utils/apiError';
 import { validatePageRange } from '../../utils/validation';
 import { clearReadingDraft, loadReadingDraft, saveReadingDraft } from '../../utils/readingDraft';
+import { onSessionEnding } from '@/utils/sessionEvents';
 import { useAsyncResource } from '../common/useAsyncResource';
 
 export type SaveStatus = 'idle' | 'saving' | 'success' | 'error';
@@ -85,16 +86,32 @@ export function useReadingEnd(bookId: number | null, elapsedTime: number) {
   const discardedRef = useRef(false);
   // 입력값이 바뀌면 잠시 뒤 기기에 보관한다. 저장을 마친 뒤에는 보관하지 않는다.
   const bookTitle = book?.title;
+  /** 로그인 세션이 끝나 마지막 입력을 보관했는지. 그 뒤(토큰 삭제 뒤)에는 다른 계정 칸에 쓰지 않도록 보관하지 않는다 */
+  const sessionEndedRef = useRef(false);
   useEffect(() => {
     if (!isInitialized || bookId === null || !bookTitle || status === 'success') return;
     const timer = setTimeout(() => {
-      if (discardedRef.current) return;
+      if (discardedRef.current || sessionEndedRef.current) return;
       void saveReadingDraft({
         kind: 'end', bookId, bookTitle, elapsedTime, readingTime, startPage, endPage, sentence, savedAt: Date.now(),
       });
     }, 500);
     return () => clearTimeout(timer);
   }, [isInitialized, bookId, bookTitle, elapsedTime, readingTime, startPage, endPage, sentence, status]);
+
+  // 로그인 세션이 끝나 로그인 화면으로 가기 직전: 0.5초를 기다리지 않고 지금 입력값을 바로 보관한다 (TODO-50)
+  useEffect(
+    () =>
+      onSessionEnding(async () => {
+        if (sessionEndedRef.current) return;
+        sessionEndedRef.current = true;
+        if (!isInitialized || bookId === null || !bookTitle || status === 'success' || discardedRef.current) return;
+        await saveReadingDraft({
+          kind: 'end', bookId, bookTitle, elapsedTime, readingTime, startPage, endPage, sentence, savedAt: Date.now(),
+        });
+      }),
+    [isInitialized, bookId, bookTitle, elapsedTime, readingTime, startPage, endPage, sentence, status],
+  );
 
   /** 저장하지 않고 나갈 때 보관한 입력값을 지운다 */
   const discardDraft = useCallback(async () => {

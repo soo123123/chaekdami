@@ -22,6 +22,7 @@ import { useBookIdParam } from '../hooks/common/useRouteParams';
 import { useReadingSession } from '../hooks/reading/useReadingSession';
 import { useReadingTimer } from '../hooks/reading/useReadingTimer';
 import { goBackOr } from '@/utils/navigation';
+import { onSessionEnding } from '@/utils/sessionEvents';
 import { markReadingStarted, markReadingStopped } from '@/features/reminder/reminderScheduler';
 import { clearReadingDraft, draftSeconds, loadReadingDraft, saveReadingDraft, type ReadingDraft } from '../utils/readingDraft';
 import { formatDuration } from '../utils/format';
@@ -76,6 +77,23 @@ export function ReadingStartScreen() {
     const id = setInterval(saveTimerDraft, DRAFT_SAVE_INTERVAL_MS);
     return () => clearInterval(id);
   }, [timer.isRunning, saveTimerDraft]);
+
+  // 로그인 세션이 끝나 로그인 화면으로 가기 직전: 타이머를 멈추고 재던 시간을 바로 보관한 뒤,
+  // 나가기 확인 창 없이 떠난다. 다시 로그인하면 '읽던 기록'으로 이어간다 (TODO-50, ASK-17)
+  useEffect(
+    () =>
+      onSessionEnding(async () => {
+        // 이미 나가기로 했거나(기록을 지움) 종료 화면으로 넘어간 뒤면 보관하지 않는다
+        if (allowLeaveRef.current) return;
+        allowLeaveRef.current = true;
+        if (bookId === null || !bookTitle || !hasStartedRef.current) return;
+        pauseTimer();
+        const snapshot = getSnapshot();
+        if (snapshot.accumulatedMs === 0 && snapshot.runningSince === null) return;
+        await saveReadingDraft({ kind: 'timer', bookId, bookTitle, ...snapshot, lastSeenAt: Date.now() });
+      }),
+    [bookId, bookTitle, getSnapshot, pauseTimer],
+  );
 
   // 2시간에 닿으면 타이머가 멈춘다. 서버가 더 긴 기록을 받지 않으므로 종료하고 저장하도록 안내한다 (ISSUE-LIMIT-5).
   useEffect(() => {
