@@ -78,7 +78,7 @@
 | <a id="todo-28"></a>TODO-28 | BE2 (+FE2 상점, FE1 서재) | (아이디어) 랜덤박스 | 열림 | 없음. 상점에서 구매하면 확률로 피규어·트로피를 얻고 서재 상단에 배치. 확률은 ASK-8. TODO-7과 연결 | — | [reward/rules](./domains/reward/rules.md#5-상점) |
 | <a id="todo-29"></a>TODO-29 | BE2 (+FE2) | (아이디어) 칭호 | 열림 | 없음. 칭호 획득·착용, 숨은 조건을 달성하면 히든 칭호. 조건은 ASK-8. BE2 부담이 크면 BE3 담당 검토 | — | — |
 | <a id="todo-31"></a>TODO-31 | FE2 | 완독 후 독후감 UI 개선 | 열림 | 노션 Notice에만 적혀 있던 항목. 개선할 내용은 정해지지 않음 | 앱 독후감 화면 | — |
-| <a id="todo-34"></a>TODO-34 | FE2 (+BE3) | 마이페이지 준비 중 항목 (프로필 편집·설정·고객센터·약관) | 진행 중 | 닉네임 변경은 완료 (API: 스펙 010, PR #38 · 앱: 프로필 편집의 닉네임 변경 창, PR 50, 2026-11-28). 앱의 설정·고객센터·약관은 준비 중 (알림 설정은 스펙 014로 완료) | 앱 `MyPageScreen` | [user/api](./domains/user/api.md) |
+| <a id="todo-34"></a>TODO-34 | FE2 (+BE3) | 마이페이지 준비 중 항목 (프로필 편집·설정·고객센터·약관) | 진행 중 | 닉네임 변경은 완료 (API: 스펙 010, PR #38 · 앱: 프로필 편집의 닉네임 변경 창, PR 50, 2026-11-28). 설정(톱니)은 아래 설정 모음으로 스크롤, 앱 버전 표시 (feat/fe2-mypage-settings, 2026-11-30 병합 전). 고객센터·약관은 연락 방법과 문서가 정해지지 않아 준비 중 (ASK-23). 알림 설정은 스펙 014로 완료 | 앱 `MyPageScreen` | [user/api](./domains/user/api.md) |
 | <a id="todo-49"></a>TODO-49 | BE2 (+FE2) | 보상 조회에 다음 레벨 승급 보상 재화 추가 | 진행 중 (스펙 022) | 서버는 레벨이 오르면 승급 보상 재화를 주지만(`LevelPolicy.promotionReward`) `GET /api/rewards`에 그 값이 없어, 앱 레벨 화면은 금액 없이 안내한다 (ASK-21, FE2 제안) | `RewardStatusResult`, `RewardService`, 앱 `RewardScreen` | [reward/rules](./domains/reward/rules.md#2-경험치) | 서버는 main에 병합됨 (스펙 022, PR 80, 2026-11-30): `GET /api/rewards`의 `nextPromotionReward`. 앱(FE2) 레벨 화면에 금액 표시 뒤 해결 처리. 앱은 규칙을 복사하지 않고 서버 값을 표시 |
 | <a id="todo-54"></a>TODO-54 | FE1 | (아이디어) 최소 독서 시간(3분)이 지나면 알림음 | 열림 | 없음. 독서 타이머가 3분(`MIN_READING_SECONDS`)을 넘으면 종료 버튼만 활성화되고 소리·진동 안내는 없다 | 앱 `ReadingStartScreen`, `TimerControls` | — | 소리 대신 진동, 무음 모드·백그라운드일 때 처리는 정하지 않음 |
 
@@ -109,6 +109,7 @@
 | <a id="ask-4"></a>ASK-4 | BE1 · BE2 | 책을 삭제하면 보상 내역도 지우나? | ISSUE-DATA-3 |
 | <a id="ask-8"></a>ASK-8 | BE2 · 기획 | 랜덤박스 확률표와 칭호·히든 칭호 획득 조건 | TODO-28, TODO-29 |
 | <a id="ask-22"></a>ASK-22 | FE1 · BE1 · 기획 | 독서 목표의 "목표 페이지"는 무엇인가? 앱 등록 화면은 "n쪽까지"(현재 쪽보다 크고 전체 쪽 이하)로 받는데, 서버 `goalPage`는 "하루 목표 페이지"(1 이상)로 정의돼 있다. FE1 제안(2026-11-29): 앱의 "n쪽까지"로 맞추고 서버는 주석·docs·검증(현재 쪽보다 크고 전체 쪽 이하)만 고친다. 서버는 이 값으로 계산하지 않아 지금 틀린 결과는 없음. 기획 의도·BE1 답 대기 | TODO-32, 앱 `ReadingGoalSetting`, `ReadingRecord.changeGoal` |
+| <a id="ask-23"></a>ASK-23 | FE2 · 전체 · 기획 | 마이페이지의 고객센터 연락 방법(팀 이메일·구글 폼·카카오톡 채널 등)과 서비스 이용약관·개인정보 처리방침 문서를 무엇으로 하고 누가 쓰나? 개인정보 처리방침은 앱스토어·플레이스토어 등록에 사실상 필요하다. 문서는 노션 공개 페이지 링크 또는 앱 안 화면 중 정한다 (FE2 제안, 2026-11-30) | TODO-34, 앱 `MyPageScreen` |
 
 ## 4. 해결됨
 
