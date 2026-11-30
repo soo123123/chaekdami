@@ -92,6 +92,21 @@ export async function hasReminderPermission(): Promise<boolean> {
 }
 
 /**
+ * 설정 화면 안내용 권한 상태 (ISSUE-BUG-37).
+ * - granted: 허용
+ * - undetermined: 아직 묻지 않아 앱에서 권한 창을 띄울 수 있다
+ * - denied: 거부했거나 다시 물을 수 없다 (휴대폰 설정에서 켜야 한다)
+ */
+export type ReminderPermissionState = 'granted' | 'undetermined' | 'denied';
+
+export async function getReminderPermissionState(): Promise<ReminderPermissionState> {
+  if (!isSupported) return 'denied';
+  const permission = await Notifications.getPermissionsAsync();
+  if (isGranted(permission)) return 'granted';
+  return permission.status === 'undetermined' && permission.canAskAgain ? 'undetermined' : 'denied';
+}
+
+/**
  * Android 알림 채널을 만든다. 만들 수 없으면(Expo Go 등) false를 돌려주고, 기본 채널로 예약한다.
  * 채널이 없어도 권한 요청과 예약은 계속한다.
  */

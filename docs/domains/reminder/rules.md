@@ -54,9 +54,16 @@
 | 설정 저장 | 다시 예약 | `NotificationSettingsScreen` |
 | 토큰 삭제 (로그아웃·탈퇴·세션 만료·재발급 실패) | 우리 알림 모두 취소 | `tokenStorage.onTokensCleared` → `ReminderSync` |
 | 조회 실패·오프라인 | 기존 예약 유지 | `reminderScheduler` |
-| 권한 없음 | 예약하지 않음. 설정 화면에 안내 | `reminderScheduler`, `NotificationSettingsScreen` |
+| 권한 없음 | 예약하지 않음. 설정 화면에 안내 (아래) | `reminderScheduler`, `NotificationSettingsScreen` |
+| 설정 화면에서 앱으로 돌아옴 | 권한을 다시 확인해 안내를 맞춤 | `NotificationSettingsScreen` |
 
-> ⚠️ [ISSUE-BUG-37](../../known-issues.md#issue-bug-37) — 아직 권한을 묻지 않은 상태에도 "꺼져 있어요"로 안내
+설정 화면의 권한 안내 (알림 받기가 켜져 있을 때, 웹 제외):
+
+| 권한 상태 (`getReminderPermissionState`) | 안내 | 누르면 |
+|---|---|---|
+| `undetermined` (아직 묻지 않음) | "알림을 허용하면 독서 알림을 받을 수 있어요. 눌러서 허용해 주세요." | 앱의 권한 창 (허용하면 바로 예약) |
+| `denied` (거부했거나 다시 물을 수 없음) | "휴대폰 설정에서 책다듬이 알림이 꺼져 있어요…" | 휴대폰 설정 |
+| `granted` | 없음 | — |
 
 - 우리 알림만 identifier `reminder:`로 골라 지운다
 - 다시 예약이 겹치면 진행 중인 것이 끝난 뒤 한 번만 더 실행한다
