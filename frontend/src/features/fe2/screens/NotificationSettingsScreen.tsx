@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  AppState,
   Linking,
   Platform,
   Pressable,
@@ -18,9 +19,10 @@ import { ROUTES } from '@/constants/routes';
 import { getReminderStatus, saveReminderSettings } from '@/features/reminder/reminderApi';
 import { formatMinutes } from '@/features/reminder/reminderMessages';
 import {
-  hasReminderPermission,
+  getReminderPermissionState,
   requestReminderPermissionIfNeeded,
   rescheduleReminders,
+  type ReminderPermissionState,
 } from '@/features/reminder/reminderScheduler';
 import type { ReminderSettings } from '@/features/reminder/types';
 import { goBackOr } from '@/utils/navigation';
@@ -40,7 +42,12 @@ export default function NotificationSettingsScreen() {
   const [settings, setSettings] = useState<ReminderSettings | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [permitted, setPermitted] = useState(true);
+  // 웹은 로컬 알림을 쓰지 않아 안내를 띄우지 않는다
+  const [permission, setPermission] = useState<ReminderPermissionState>('granted');
+
+  const refreshPermission = useCallback(async () => {
+    setPermission(Platform.OS === 'web' ? 'granted' : await getReminderPermissionState());
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -51,8 +58,22 @@ export default function NotificationSettingsScreen() {
       console.warn('[NotificationSettings] 설정 조회 실패:', error);
       setLoadFailed(true);
     }
-    setPermitted(Platform.OS === 'web' ? true : await hasReminderPermission());
-  }, []);
+    await refreshPermission();
+  }, [refreshPermission]);
+
+  // 휴대폰 설정에서 알림을 켜고 돌아오면 안내를 다시 맞춘다
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') void refreshPermission();
+    });
+    return () => subscription.remove();
+  }, [refreshPermission]);
+
+  // 아직 묻지 않았으면 앱에서 권한 창을 띄운다 (허용하면 바로 예약된다)
+  const askPermission = async () => {
+    await requestReminderPermissionIfNeeded();
+    await refreshPermission();
+  };
 
   useEffect(() => {
     let active = true;
@@ -84,7 +105,7 @@ export default function NotificationSettingsScreen() {
   const handleEnabled = async (enabled: boolean) => {
     if (!settings) return;
     if (enabled) await requestReminderPermissionIfNeeded();
-    setPermitted(await hasReminderPermission());
+    await refreshPermission();
     void save({ ...settings, enabled });
   };
 
@@ -123,8 +144,23 @@ export default function NotificationSettingsScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
-          {!permitted && settings.enabled && Platform.OS !== 'web' && (
-            <Pressable style={styles.notice} onPress={() => void Linking.openSettings()}>
+          {permission === 'undetermined' && settings.enabled && Platform.OS !== 'web' && (
+            <Pressable
+              style={styles.notice}
+              onPress={() => void askPermission()}
+              accessibilityRole="button"
+            >
+              <Text style={styles.noticeText}>
+                알림을 허용하면 독서 알림을 받을 수 있어요. 눌러서 허용해 주세요.
+              </Text>
+            </Pressable>
+          )}
+          {permission === 'denied' && settings.enabled && Platform.OS !== 'web' && (
+            <Pressable
+              style={styles.notice}
+              onPress={() => void Linking.openSettings()}
+              accessibilityRole="button"
+            >
               <Text style={styles.noticeText}>
                 휴대폰 설정에서 책다듬이 알림이 꺼져 있어요. 눌러서 알림을 허용하면 독서 알림을 받을 수 있어요.
               </Text>
