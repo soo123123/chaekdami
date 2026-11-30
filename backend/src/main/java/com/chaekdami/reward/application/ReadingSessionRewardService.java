@@ -1,7 +1,7 @@
 package com.chaekdami.reward.application;
 
-import com.chaekdami.dday.application.DdayService;
 import com.chaekdami.reading.domain.ReadingSession;
+import com.chaekdami.reward.application.port.DdayCalendar;
 import com.chaekdami.reward.application.port.PhotoCertificationChecker;
 import com.chaekdami.reward.application.port.ReadingSessionReader;
 import com.chaekdami.reward.domain.ExperiencePolicy;
@@ -40,7 +40,7 @@ public class ReadingSessionRewardService {
     private final RewardLedger rewardLedger;
     private final RewardService rewardService;
     private final QuestService questService;
-    private final DdayService ddayService;
+    private final DdayCalendar ddayCalendar;
     private final StreakService streakService;
     private final ReadingSessionReader readingSessionReader;
     private final PhotoCertificationChecker photoCertificationChecker;
@@ -99,7 +99,7 @@ public class ReadingSessionRewardService {
                 userId, session.durationSeconds(), session.endedAt());
         int shieldsUsed = streakService.settleBefore(userId, readingDate);
         boolean shieldRefunded = streakService.refundShieldIfProtected(userId, readingDate);
-        ddayService.markRead(userId, readingDate);
+        ddayCalendar.markRead(userId, readingDate);
 
         int promotionReward = readingReward.promotionReward()
                 + quests.rewarded().stream().mapToInt(QuestRewardResult::promotionReward).sum();

@@ -18,9 +18,9 @@
 ```
 backend/src/main/java/com/chaekdami/dday/
 ├── presentation/    DdayController, dto/
-├── application/     DdayService
+├── application/     DdayService, DdayCalendarService(달력 기록), port/(StreakReader)
 ├── domain/          DdayGoal, DdayRecord, DdayRecordStatus
-└── infrastructure/  DdayGoalRepository, DdayRecordRepository, DdayCleanupListener
+└── infrastructure/  DdayGoalRepository, DdayRecordRepository, DdayCleanupListener, DdayStreakReader
 ```
 
 연속 일수 계산과 방어권 정산은 reward 패키지에 있다: `reward/application/StreakService`, `reward/domain/StreakCalculator`
@@ -31,8 +31,8 @@ backend/src/main/java/com/chaekdami/dday/
 
 | 방향 | 무엇 | 방식 |
 |---|---|---|
-| reward → dday | 독서 완료 보상 때 세션 날짜를 "읽음"으로 기록 | 직접 호출 `DdayService.markRead` |
-| dday → reward | 조회 때 방어권 정산, 연속 일수 계산 | 직접 호출 `StreakService` |
+| reward → dday | 독서 완료 보상 때 세션 날짜를 "읽음"으로 기록, 방어권 정산 때 "방어" 기록, 달력 읽기 | reward의 port `DdayCalendar` → `DdayCalendarService` |
+| dday → reward | 조회 때 방어권 정산, 연속 일수 계산 | port `StreakReader` → `DdayStreakReader` → `StreakService` |
 | user → dday | 회원 탈퇴 시 목표·달력 삭제 | 이벤트 `UserWithdrawnEvent` → `DdayCleanupListener` |
 
 ## 현재 상태

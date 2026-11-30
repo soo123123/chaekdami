@@ -1,6 +1,6 @@
 package com.chaekdami.reward.application;
 
-import com.chaekdami.dday.application.DdayService;
+import com.chaekdami.reward.application.port.DdayCalendar;
 import com.chaekdami.reward.application.port.PhotoCertificationChecker;
 import com.chaekdami.reward.application.port.ReadingSessionReader;
 import com.chaekdami.reward.domain.QuestStatus;
@@ -53,7 +53,7 @@ class ReadingSessionRewardServiceTest {
     @Mock
     private QuestService questService;
     @Mock
-    private DdayService ddayService;
+    private DdayCalendar ddayCalendar;
     @Mock
     private ReadingSessionReader readingSessionReader;
     @Mock
@@ -102,10 +102,10 @@ class ReadingSessionRewardServiceTest {
         assertThat(account.getDday()).isEqualTo(3);
         assertThat(result.experience()).isEqualTo(ExperienceProgress.of(account));
         verify(readingSessionRewardRepository).save(any(ReadingSessionReward.class));
-        InOrder order = inOrder(streakService, ddayService);
+        InOrder order = inOrder(streakService, ddayCalendar);
         order.verify(streakService).settleBefore(USER_ID, READING_DATE);
         order.verify(streakService).refundShieldIfProtected(USER_ID, READING_DATE);
-        order.verify(ddayService).markRead(USER_ID, READING_DATE);
+        order.verify(ddayCalendar).markRead(USER_ID, READING_DATE);
     }
 
     @Test
@@ -131,7 +131,7 @@ class ReadingSessionRewardServiceTest {
         assertThat(result.leveledUp()).isTrue();
         verify(rewardService, never()).grantReadingExperience(any(), any());
         verify(questService, never()).recordReadingSession(any(), anyInt(), any());
-        verify(ddayService, never()).markRead(any(), any());
+        verify(ddayCalendar, never()).markRead(any(), any());
         verify(readingSessionRewardRepository, never()).save(any());
     }
 
@@ -200,7 +200,7 @@ class ReadingSessionRewardServiceTest {
 
         verify(rewardService, never()).grantReadingExperience(any(), any());
         verify(questService, never()).recordReadingSession(any(), anyInt(), any());
-        verify(ddayService, never()).markRead(any(), any());
+        verify(ddayCalendar, never()).markRead(any(), any());
         verify(streakService, never()).settleBefore(any(), any());
         verify(streakService, never()).refundShieldIfProtected(any(), any());
         verify(readingSessionRewardRepository, never()).findByUserIdAndReadingSessionId(any(), any());
@@ -225,7 +225,7 @@ class ReadingSessionRewardServiceTest {
         assertThat(result.reading().experience()).isEqualTo(3);
         verify(questService).recordReadingSession(USER_ID, 180, ENDED_AT);
         verify(streakService).settleBefore(USER_ID, READING_DATE);
-        verify(ddayService).markRead(USER_ID, READING_DATE);
+        verify(ddayCalendar).markRead(USER_ID, READING_DATE);
         verify(readingSessionRewardRepository).save(any(ReadingSessionReward.class));
     }
 

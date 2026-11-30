@@ -53,8 +53,8 @@ flowchart LR
   review -- "UserNicknameReader" --> user
   reward -- "port: ReadingSessionReader, WeeklyReadingTimeReader" --> reading
   reward -- "port: UserNicknameReader, RankingTargetChecker (랭킹)" --> user
-  reward -- "직접: DdayService, DdayRecordRepository" --> dday
-  dday -- "직접: StreakService, StreakCalculator" --> reward
+  reward -- "port: DdayCalendar" --> dday
+  dday -- "port: StreakReader" --> reward
   reading -. "직접: SentenceRepository (오늘 메모 수)" .-> review
   reading -- "port: SessionSentenceRecorder, BookActivityCleaner" --> review
   reminder -- "port: ReminderReadingReader, ReminderStreakReader, ReminderUserReader" --> reading & reward & user
@@ -71,12 +71,11 @@ flowchart LR
 | 보상 랭킹 → 닉네임 조회 | port (`UserNicknameReader`) | `reward/infrastructure/RewardUserNicknameReader` |
 | 보상 랭킹 → 독서 시간 집계 | port (`WeeklyReadingTimeReader`) | `reward/infrastructure/ReadingSessionTimeReader` |
 | 보상 → 사진 인증 여부 | port (`PhotoCertificationChecker`) — 세션에 연결된 독서 인증 조회 | `CertificationPhotoChecker` → `CertificationService.isPhotoCertified` |
-| 보상 ↔ D-day | 서로 직접 참조 (연속일 계산을 함께 씀) | `ReadingSessionRewardService`, `StreakService`, `DdayService` |
+| 보상 → D-day 달력 (읽음·방어 기록, 달력 읽기) | port (`DdayCalendar`), 같은 트랜잭션 | `reward/infrastructure/RewardDdayCalendar` → `DdayCalendarService` |
+| D-day → 방어권 정산·연속 일수 | port (`StreakReader`), 같은 트랜잭션 | `dday/infrastructure/DdayStreakReader` → `StreakService` |
 | 알림 → 독서 세션·연속 독서·닉네임 | port (`ReminderReadingReader`, `ReminderStreakReader`, `ReminderUserReader`), 읽기만 (연속은 방어권 정산 포함) | `reminder/infrastructure/*ReminderReader` |
 | 독서 → 문장 수 | 직접 참조 | `TodayReadingService` |
 | 독후활동 이벤트 (`ReviewCreatedEvent` 등) | 발행만 하고 받는 곳 없음 | `review/application/event` |
-
-> ⏳ [TODO-19](./known-issues.md#todo-19) reward ↔ dday 직접 참조
 
 ## 4. 핵심 흐름
 
