@@ -10,6 +10,7 @@ import { devMockReadingApi } from '@/features/fe1/api/devMockReadingApi';
 import { FE1_USE_DEV_MOCK } from '@/features/fe1/constants/config';
 import type {
   BookCatalogDetail,
+  BookRecommendation,
   BookDetail,
   BookId,
   BookSearchQuery,
@@ -427,3 +428,24 @@ const httpReadingApi: ReadingApi = {
 };
 
 export const readingApi: ReadingApi = FE1_USE_DEV_MOCK ? devMockReadingApi : httpReadingApi;
+
+/**
+ * 서재 기반 추천 도서 최대 3권 (스펙 020, GET /api/books/recommendations).
+ * 서버는 추천이 없거나 AI가 실패해도 빈 목록을 준다. Mock 모드에서는 추천을 보여주지 않는다.
+ */
+export async function getBookRecommendations(): Promise<BookRecommendation[]> {
+  if (FE1_USE_DEV_MOCK) return [];
+  const { data } = await apiClient.get<{ items: (BeSearchItem & { reason: string | null })[] }>(
+    '/api/books/recommendations',
+  );
+  return (data.items ?? []).map(item => ({
+    itemId: String(item.itemId),
+    title: item.title,
+    author: item.author ?? '',
+    coverImageUrl: item.coverUrl ?? undefined,
+    publisher: item.publisher ?? undefined,
+    publishedDate: item.publishedDate ?? undefined,
+    isbn: item.isbn ?? undefined,
+    reason: item.reason ?? undefined,
+  }));
+}

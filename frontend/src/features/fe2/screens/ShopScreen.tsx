@@ -20,7 +20,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { isAxiosError } from 'axios';
 import {
-  formatBuffEndTime,
+  formatBoosterRemaining,
   getRewardStatus,
   getShopItems,
   purchaseItem,
@@ -246,9 +246,8 @@ export default function ShopScreen() {
     useState<Record<string, number>>({});
   const [message, setMessage] =
     useState<string | null>(null);
-  // 경험치 부스터가 끝나는 시각 (적용 중이 아니면 null)
-  const [buffEndAt, setBuffEndAt] =
-    useState<string | null>(null);
+  // 남은 경험치 부스터 시간(초). 책을 읽는 동안에만 줄어든다 (스펙 009)
+  const [boosterSeconds, setBoosterSeconds] = useState(0);
   // 요청 중에는 다시 구매하거나 구매 창을 닫을 수 없다
   const [purchasing, setPurchasing] = useState(false);
   const purchasingRef = useRef(false);
@@ -266,7 +265,7 @@ export default function ShopScreen() {
       if (typeof reward?.currency === 'number') {
         setCoins(reward.currency);
       }
-      setBuffEndAt(reward.expBuffActive ? reward.expBuffExpiredAt : null);
+      setBoosterSeconds(reward.boosterRemainingSeconds);
 
       setProducts(items.map(toProduct));
 
@@ -313,7 +312,7 @@ export default function ShopScreen() {
   const boosterCount = products
     .filter((product) => product.type === 'exp')
     .reduce((sum, product) => sum + (inventory[product.id] ?? 0), 0);
-  const buffEndTime = formatBuffEndTime(buffEndAt);
+  const boosterRemaining = formatBoosterRemaining(boosterSeconds);
 
   const purchaseProduct = async () => {
     if (!selectedProduct || purchasingRef.current) return;
@@ -534,9 +533,9 @@ export default function ShopScreen() {
                   보유한 EXP 부스터 {boosterCount}개
                 </Text>
                 <Text style={styles.boosterDescription}>
-                  {buffEndTime
-                    ? `부스터 적용 중 (~${buffEndTime}) · 지금 쓰면 30분 연장돼요.`
-                    : '사용하면 30분 동안 독서 경험치가 2배가 돼요.'}
+                  {boosterRemaining
+                    ? `부스터 ${boosterRemaining} 남음 · 지금 쓰면 30분 더해져요.`
+                    : '사용하면 책을 읽는 30분 동안 독서 경험치가 2배가 돼요.'}
                 </Text>
                 <Text style={styles.boosterDescription}>
                   홈의 나의 보유 아이템에서 사용할 수 있어요.

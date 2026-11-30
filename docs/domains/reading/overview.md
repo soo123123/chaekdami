@@ -14,6 +14,7 @@
 | 독서 세션 (reading session) | 타이머 한 번의 독서. 시간·시작/끝 페이지 | [rules.md](./rules.md#3-독서-세션) |
 | 독서율 | 현재 페이지 ÷ 전체 쪽수 × 100. 저장하지 않고 계산 | [rules.md](./rules.md#2-독서-기록회차) |
 | 독서 인증 (certification) | 책 페이지 사진을 AI가 읽고 통과·확인 불가·실패로 판정. 회차에 쌓인다 | [rules.md](./rules.md#5-독서-인증) |
+| 책 추천 | 내 서재를 보고 Gemini가 고른 후보를 YES24에서 확인해 최대 3권. 도서 검색 화면 최근 검색어 아래 | [rules.md](./rules.md#6-책-추천) |
 | 오늘·통계 | 홈의 오늘 독서, 통계 화면의 주·월·하루 시간 | [api.md](./api.md#오늘통계) |
 
 식별자(`itemId` · `bookId` · `readingRecordId` · `readingSessionId`) 구분은 [glossary.md](../../glossary.md)
@@ -26,11 +27,13 @@ backend/src/main/java/com/chaekdami/reading/
 │                    TodayReadingController, CertificationController, ReadingExceptionHandler,
 │                    dto/{request,response}
 ├── application/     BookSearchService, BookService, ReadingRecordService, ReadingSessionService,
-│                    TodayReadingService, ReadingStatsService, CertificationService, CertificationVerifier
+│                    TodayReadingService, ReadingStatsService, CertificationService, CertificationVerifier,
+│                    BookRecommendationService
 ├── domain/          Book, ReadingRecord, ReadingSession, ReadingStatus, Certification, CertificationStatus
 └── infrastructure/  BookRepository, ReadingRecordRepository, ReadingSessionRepository,
                      CertificationRepository, yes24/Yes24Client,
-                     ai/{PageTextExtractor, GeminiPageTextExtractor, MockPageTextExtractor}
+                     ai/{PageTextExtractor, GeminiPageTextExtractor, MockPageTextExtractor,
+                        BookRecommender, GeminiBookRecommender, MockBookRecommender}
 ```
 
 프론트 (FE1): `frontend/src/features/fe1/` — `api/readingApi.ts`, 화면 `BookSearch` · `BookInfo` · `BookRegister` · `ManualRegister` · `Library` · `LibraryCustomize` · `BookDetail` · `ReadingStart` · `ReadingEnd`
@@ -69,8 +72,9 @@ backend/src/main/java/com/chaekdami/reading/
 
 - `itemId`(YES24)와 `bookId`(내 서재)는 프론트 타입부터 분리돼 있다 (`features/fe1/types/reading.ts`).
 - 하단 탭바는 서재·커뮤니티 화면 맨 아래에 직접 붙인다. 레이아웃에 두면 화면 전환 때 서재 높이가 흔들리기 때문이다.
-- 직접 등록 화면의 표지 사진은 "준비 중"으로 막아 두었다. 서버에 이미지 업로드가 없어 골라도 저장되지 않는다 (ISSUE-BUG-21).
-- 책 정보 화면에는 찜하기가 없다 (ASK-12).
+- 직접 등록 화면의 표지 사진은 "준비 중"으로 막아 두었다. 서버에 이미지 업로드가 없어 골라도 저장되지 않는다. 실제 업로드는 이미지 저장소가 필요해 [TODO-2](../../known-issues.md#todo-2)와 함께 남아 있다.
+- 책 정보 화면에는 찜하기가 없다 (FE1 결정, 2026-11-29).
+- 검색 화면에서 검색 전에는 최근 검색어 아래에 추천 도서(최대 3권, 표지·제목·저자·이유)를 보여준다. 불러오는 동안 로딩 표시, 실패하거나 0권이면 숨긴다 (`RecommendedBookList`).
 - 검색 결과에서 이미 서재에 있는 책(itemId, 없으면 ISBN이 같은 책)은 "내 서재에 있는 책"으로 표시하고, 등록 버튼 대신 책 상세를 연다.
 - 책 등록 뒤 설정 저장(PATCH)은 실패하면 한 번 더 보낸다. 그래도 실패하면 저장하지 못한 값(현재 쪽·목표·공개)을 알려 준다 (ISSUE-BUG-20).
 - 기기 저장값(테마·읽던 독서 기록)은 Access Token의 사용자 번호로 계정을 나눈다 (`utils/currentUser.ts`).
@@ -79,10 +83,10 @@ backend/src/main/java/com/chaekdami/reading/
 
 - ✅ 검색, 서재(등록·목록·상세·삭제·상태 필터), 독서 기록(회차·페이지·목표·메모·완독·다회독), 세션 저장·목록, 오늘·통계, 독서 인증(서버)
 - ✅ 세션과 문장을 한 번에 저장, 책 삭제·탈퇴 시 관련 데이터 정리 (스펙 003)
+- ✅ 내 서재 기반 책 추천 3권, 도서 검색 화면 (스펙 020)
 - ⚠️ [ISSUE-BUG-3](../../known-issues.md#issue-bug-3) 응답만 끊긴 뒤 다시 저장하면 세션 중복
 - ⏳ [TODO-23](../../known-issues.md#todo-23) 독서 인증 429 임시 규칙 (통과, 보상 제외)
 - ⏳ [TODO-24](../../known-issues.md#todo-24) AI 장애를 앱에 따로 알리지 않음
 - ⏳ [TODO-2](../../known-issues.md#todo-2) 세션 요청의 `photos` 저장 안 함
 - ⏳ [TODO-7](../../known-issues.md#todo-7) 서재 테마 저장 API 없음 (기기에 계정별로 저장)
 - ⏳ [TODO-11](../../known-issues.md#todo-11) 바코드 스캔 검색 미구현
-- ⏳ [TODO-27](../../known-issues.md#todo-27) LLM 책 추천 (검색 화면) 미구현

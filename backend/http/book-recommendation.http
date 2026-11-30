@@ -1,0 +1,23 @@
+@baseUrl = http://localhost:8080
+@email = tester@chaekdami.local
+# 비밀번호는 팀 노션 "책다듬이 테스트용 명령어 모음"
+@password =
+
+### 0. 로그인 (accessToken 저장)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+> {%
+  client.global.set("accessToken", response.body.accessToken);
+%}
+
+### 1. 서재 기반 추천 도서 (스펙 020). 최대 3권, 추천이 없거나 실패하면 200 + "items": []
+# RECOMMEND_PROVIDER=mock(기본): 고정 후보 6권 중 YES24에 있고 서재에 없는 책
+# RECOMMEND_PROVIDER=gemini: Gemini 후보. 서재가 그대로면 24시간 같은 결과 (빈 결과는 10분)
+GET {{baseUrl}}/api/books/recommendations
+Authorization: Bearer {{accessToken}}

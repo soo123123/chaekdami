@@ -42,6 +42,13 @@ public class BookService {
         if (request.totalPages() == null || request.totalPages() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "전체 쪽수는 1 이상이어야 합니다.");
         }
+        // DB 칸(255자)을 넘으면 저장 실패가 "중복"으로 잘못 안내되지 않게 미리 막음 (ISSUE-BUG-28)
+        checkLength("제목은", request.title().trim());
+        checkLength("저자는", request.author());
+        checkLength("ISBN은", normalizeIsbn(request.isbn()));
+        checkLength("출판사는", request.publisher());
+        checkLength("출간일은", request.publishedDate());
+        checkLength("표지 주소는", request.coverUrl());
         // YES24 책이면 내 서재에 이미 있는지 확인
         if (request.itemId() != null && bookRepository.existsByUserIdAndItemId(userId, request.itemId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 서재에 있는 책입니다.");
@@ -65,7 +72,11 @@ public class BookService {
             saved = bookRepository.saveAndFlush(book);   // flush로 유니크 제약 위반을 여기서 바로 확인
         } catch (DataIntegrityViolationException e) {
             // 같은 책을 거의 동시에 두 번 등록한 경우 (exists 확인을 통과해도 DB 유니크 제약이 막아줌)
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 서재에 있는 책입니다.");
+            // 그 밖의 무결성 오류는 중복으로 바꾸지 않고 그대로 던짐 (ISSUE-BUG-28)
+            if (violatesItemUnique(e)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 서재에 있는 책입니다.");
+            }
+            throw e;
         }
 
         // 서재에 담는 순간 1회차 기록을 "읽기 전" 상태로 만들어 둠 (서재의 읽기 전 / 읽는 중 / 완독 필터용)
@@ -122,5 +133,17 @@ public class BookService {
         }
         String digits = isbn.replaceAll("[^0-9Xx]", "");
         return digits.isEmpty() ? null : digits.toUpperCase();
+    }
+
+    private static boolean violatesItemUnique(DataIntegrityViolationException exception) {
+        return String.valueOf(exception.getMostSpecificCause().getMessage())
+                .contains(Book.ITEM_UNIQUE_CONSTRAINT);
+    }
+
+    private static void checkLength(String fieldWithParticle, String value) {
+        if (value != null && value.length() > Book.MAX_TEXT_LENGTH) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    fieldWithParticle + " " + Book.MAX_TEXT_LENGTH + "자 이하여야 합니다.");
+        }
     }
 }

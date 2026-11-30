@@ -7,6 +7,10 @@ import {
   getRewardStatus,
   type ReadingSessionRewardResult,
 } from '../api/rewardApi';
+import {
+  requestReminderPermissionIfNeeded,
+  rescheduleReminders,
+} from '@/features/reminder/reminderScheduler';
 import type {
   CompleteQuest,
   CompleteRewardState,
@@ -46,7 +50,7 @@ export function useReadingCompleteParams(): ReadingCompleteParams {
     .map(value => first(value) ?? '')
     .join('|');
   // 같은 파라미터면 같은 객체를 돌려줘 아래 useMemo·useEffect가 매 렌더 다시 돌지 않게 한다
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // (의존성은 raw 대신 keys 하나로 비교한다)
   return useMemo(() => ({
     readingRecordId: readNumber(raw.readingRecordId),
     sessionId: readNumber(raw.sessionId),
@@ -56,6 +60,7 @@ export function useReadingCompleteParams(): ReadingCompleteParams {
     round: readNumber(raw.round),
     isCompleted: first(raw.isCompleted) === undefined ? null : first(raw.isCompleted) === '1',
     remainingPages: readNumber(raw.remainingPages),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [keys]);
 }
 
@@ -263,6 +268,8 @@ export function useReadingComplete() {
     setClaimState('loading');
     try {
       const result = await claimReadingSessionReward(id);
+      // 보상으로 연속 독서가 기록됐으니 독서 알림을 다시 맞추고, 처음이면 알림 권한을 묻는다 (스펙 014 R2.2, R8.5)
+      void rescheduleReminders().then(requestReminderPermissionIfNeeded);
       if (!mountedRef.current) return;
       setClaim(result);
       setClaimState(result.baseGranted ? 'granted' : 'alreadyGranted');

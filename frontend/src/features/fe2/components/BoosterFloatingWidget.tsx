@@ -2,11 +2,14 @@
 import React, {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
 import {
+  Animated,
   AppState,
+  Easing,
   Image,
   StyleSheet,
   Text,
@@ -24,6 +27,12 @@ import {
   subscribeBoosterUsed,
   type RewardStatusView,
 } from '@/features/fe2/api/rewardApi';
+import {
+  getReadingTimerState,
+  readingElapsedSeconds,
+  subscribeReadingTimer,
+  type TimerSnapshot,
+} from '@/features/fe1/hooks/reading/useReadingTimer';
 import { getAccessToken } from '@/utils/tokenStorage';
 
 /**
@@ -43,6 +52,8 @@ const WIDGET_SIZE = 76;
 const EDGE_MARGIN = 12;
 const INITIAL_TOP = 120;
 const REFRESH_INTERVAL = 30000;
+// 손을 뗀 뒤 가장자리까지 미끄러지는 시간 (TODO-48)
+const SNAP_DURATION = 200;
 
 // 하단 탭바가 있는 화면 (탭을 추가하면 BottomTabBar의 TABS와 함께 추가한다)
 const TAB_BAR_PATHS: string[] = [
@@ -75,20 +86,61 @@ function clamp(
   );
 }
 
-function parseExpiration(
-  value: string | null | undefined
-): number | null {
-  if (!value) {
-    return null;
+// 독서를 끝낸 뒤 보상을 받기 전까지 머무는 화면 (읽은 만큼 줄인 값을 계속 보여준다)
+const READING_FINISH_PATHS: string[] = [
+  ROUTES.fe1.readingEnd,
+  ROUTES.fe2.readingComplete,
+];
+
+// 부스터 시간은 책을 읽는 동안에만 줄어든다 (스펙 009). 서버는 독서 완료 보상 때만 남은 시간을 줄이므로,
+// 그 전까지는 위젯이 "서버 값 − 이번 독서에서 읽은 시간"을 계산해 보여준다.
+type BoosterState = {
+  // 서버가 준 남은 시간(초). 모르거나 로그아웃이면 null
+  serverSeconds: number | null;
+  // 독서 화면에 있는 동안: 들어온 순간의 읽은 초(이어 읽기로 되살린 시간은 빼지 않는다)와 지금 타이머 상태
+  reading: { baselineSeconds: number; timer: TimerSnapshot } | null;
+  // 독서 화면을 떠난 뒤 서버가 아직 줄이지 않은 시간. 그때의 서버 값과 같을 때만 쓴다
+  pending: { usedSeconds: number; serverSeconds: number | null } | null;
+};
+
+function usedSeconds(
+  reading: NonNullable<BoosterState['reading']>,
+  now: number
+): number {
+  return Math.max(
+    0,
+    readingElapsedSeconds(reading.timer, now) -
+      reading.baselineSeconds
+  );
+}
+
+// 독서 타이머가 바뀔 때 다음 상태
+function nextReadingState(
+  current: BoosterState,
+  timer: TimerSnapshot | null
+): BoosterState {
+  if (timer) {
+    return {
+      ...current,
+      reading: current.reading
+        ? { ...current.reading, timer }
+        : { baselineSeconds: readingElapsedSeconds(timer), timer },
+      pending: null,
+    };
   }
 
-  const timestamp = new Date(value).getTime();
-
-  if (!Number.isFinite(timestamp)) {
-    return null;
+  if (!current.reading) {
+    return current;
   }
 
-  return timestamp;
+  return {
+    ...current,
+    reading: null,
+    pending: {
+      usedSeconds: usedSeconds(current.reading, Date.now()),
+      serverSeconds: current.serverSeconds,
+    },
+  };
 }
 
 function formatRemainingTime(
@@ -166,33 +218,80 @@ export default function BoosterFloatingWidget() {
     }
   );
 
+  // 가장자리로 붙는 동안 그려진 위치와 붙을 위치의 차이 (0으로 줄어든다)
+  const [slide] = useState(() => new Animated.ValueXY({ x: 0, y: 0 }));
+  // 다음 렌더 직후 시작할 미끄러짐 (렌더 전에 시작하면 한 프레임 튄다)
+  const pendingSlideRef = useRef<Position | null>(null);
+
   const dragStartRef = useRef<{
     touch: Position;
     position: Position;
     moved: boolean;
+    // 미끄러지는 중에 잡았는지 (그러면 떼기만 해도 다시 붙인다)
+    interrupted: boolean;
   } | null>(null);
   const requestIdRef = useRef(0);
   const mountedRef = useRef(true);
 
-  const [expiration, setExpiration] = useState<
-    number | null
-  >(() =>
-    isTestMode
-      ? Date.now() + TEST_DURATION_MINUTES * 60 * 1000
-      : null
+  const [booster, setBooster] = useState<BoosterState>(() =>
+    nextReadingState(
+      {
+        serverSeconds: isTestMode
+          ? TEST_DURATION_MINUTES * 60
+          : null,
+        reading: null,
+        pending: null,
+      },
+      getReadingTimerState()
+    )
   );
 
   const [now, setNow] = useState(() => Date.now());
 
+  // 이번 독서에서 읽었지만 서버가 아직 줄이지 않은 시간
+  const unsavedSeconds = booster.reading
+    ? usedSeconds(booster.reading, now)
+    : booster.pending &&
+        booster.pending.serverSeconds === booster.serverSeconds &&
+        READING_FINISH_PATHS.includes(pathname)
+      ? booster.pending.usedSeconds
+      : 0;
+
   const remaining =
-    expiration === null
+    booster.serverSeconds === null
       ? 0
-      : Math.max(0, expiration - now);
+      : Math.max(0, booster.serverSeconds - unsavedSeconds);
+
+  const isReadingNow =
+    booster.reading !== null &&
+    booster.reading.timer.runningSince !== null;
 
   const hideWidget = useCallback(() => {
-    setExpiration(null);
+    setBooster((current) => ({ ...current, serverSeconds: null }));
     setDrag(null);
-  }, []);
+    slide.stopAnimation();
+    slide.setValue({ x: 0, y: 0 });
+  }, [slide]);
+
+  // 가장자리 위치로 다시 그린 직후, 손을 뗀 자리에서 미끄러지기 시작한다
+  useLayoutEffect(() => {
+    const offset = pendingSlideRef.current;
+
+    if (!offset) {
+      return;
+    }
+
+    pendingSlideRef.current = null;
+    slide.setValue(offset);
+    Animated.timing(slide, {
+      toValue: { x: 0, y: 0 },
+      duration: SNAP_DURATION,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+  }, [anchor, slide]);
+
+  useEffect(() => () => slide.stopAnimation(), [slide]);
 
   /**
    * 실제 서버에서 부스터 상태 조회
@@ -230,19 +329,21 @@ export default function BoosterFloatingWidget() {
         return;
       }
 
-      const nextExpiration = reward.expBuffActive
-        ? parseExpiration(reward.expBuffExpiredAt)
-        : null;
+      const serverSeconds = reward.expBuffActive
+        ? reward.boosterRemainingSeconds
+        : 0;
 
-      if (
-        nextExpiration !== null &&
-        nextExpiration > Date.now()
-      ) {
-        setExpiration(nextExpiration);
-        setNow(Date.now());
-      } else {
-        hideWidget();
-      }
+      // 서버 값이 바뀌었으면(보상으로 줄었거나 부스터를 더 씀) 독서 뒤 남겨 둔 차감은 버린다
+      setBooster((current) => ({
+        ...current,
+        serverSeconds,
+        pending:
+          current.pending &&
+          current.pending.serverSeconds === serverSeconds
+            ? current.pending
+            : null,
+      }));
+      setNow(Date.now());
     } catch (error) {
       console.warn(
         '[BoosterFloatingWidget] 보상 상태 조회 실패:',
@@ -324,27 +425,37 @@ export default function BoosterFloatingWidget() {
   }, [isTestMode, refreshReward]);
 
   /**
-   * 남은 시간 카운트다운
+   * 독서 타이머 상태 (FE1, 스펙 009 3.2). 독서 화면에 들어오고 나가거나 시작·일시정지할 때 바뀐다
+   */
+  useEffect(
+    () =>
+      subscribeReadingTimer(() => {
+        const timer = getReadingTimerState();
+
+        setBooster((current) =>
+          nextReadingState(current, timer)
+        );
+        setNow(Date.now());
+      }),
+    []
+  );
+
+  /**
+   * 책을 읽는 동안에만 1초마다 남은 시간을 줄여 보여준다 (일시정지하면 멈춘다)
    */
   useEffect(() => {
-    if (expiration === null) {
+    if (!isReadingNow) {
       return;
     }
 
     const interval = setInterval(() => {
-      const current = Date.now();
-
-      setNow(current);
-
-      if (current >= expiration) {
-        hideWidget();
-      }
+      setNow(Date.now());
     }, 1000);
 
     return () => {
       clearInterval(interval);
     };
-  }, [expiration, hideWidget]);
+  }, [isReadingNow]);
 
   /**
    * 터치 및 마우스 드래그
@@ -368,11 +479,30 @@ export default function BoosterFloatingWidget() {
 
   const handleDragStart = (event: GestureResponderEvent) => {
     const { pageX, pageY } = event.nativeEvent;
+    let start = position;
+    let interrupted = false;
+
+    // 미끄러지는 중에 잡으면 지금 보이는 자리에서 멈추고 이어서 끈다
+    slide.stopAnimation(({ x, y }) => {
+      if (x !== 0 || y !== 0) {
+        interrupted = true;
+        start = clampPosition({
+          x: position.x + x,
+          y: position.y + y,
+        });
+      }
+    });
+    slide.setValue({ x: 0, y: 0 });
+
+    if (interrupted) {
+      setDrag(start);
+    }
 
     dragStartRef.current = {
       touch: { x: pageX, y: pageY },
-      position,
+      position: start,
       moved: false,
+      interrupted,
     };
   };
 
@@ -387,27 +517,37 @@ export default function BoosterFloatingWidget() {
     setDrag(next);
   };
 
-  // 손을 떼면 가까운 좌우 가장자리로 붙인다 (세로 위치는 유지)
+  // 손을 떼면 가까운 좌우 가장자리로 미끄러져 붙는다 (세로 위치는 유지)
   const handleDragEnd = () => {
-    if (dragStartRef.current?.moved) {
-      setAnchor({
-        side:
-          position.x + WIDGET_SIZE / 2 < width / 2
-            ? 'left'
-            : 'right',
-        y: position.y,
+    const start = dragStartRef.current;
+    const released =
+      start && (start.moved || start.interrupted)
+        ? position
+        : null;
+
+    if (released) {
+      const side: Anchor['side'] =
+        released.x + WIDGET_SIZE / 2 < width / 2
+          ? 'left'
+          : 'right';
+      const target = clampPosition({
+        x: side === 'left' ? minX : maxX,
+        y: released.y,
       });
+
+      pendingSlideRef.current = {
+        x: released.x - target.x,
+        y: released.y - target.y,
+      };
+      setAnchor({ side, y: released.y });
     }
 
     dragStartRef.current = null;
     setDrag(null);
   };
 
-  const isActive =
-    expiration !== null &&
-    remaining > 0;
-
-  if (!isActive) {
+  // 남은 시간이 없으면 숨긴다. 읽는 중에 0이 되면 독서 화면에 있는 동안 숨긴 채로 둔다
+  if (remaining <= 0) {
     return null;
   }
 
@@ -416,7 +556,7 @@ export default function BoosterFloatingWidget() {
       pointerEvents="box-none"
       style={StyleSheet.absoluteFill}
     >
-      <View
+      <Animated.View
         onStartShouldSetResponder={() => true}
         onMoveShouldSetResponder={() => true}
         onResponderGrant={handleDragStart}
@@ -429,6 +569,7 @@ export default function BoosterFloatingWidget() {
           {
             left: position.x,
             top: position.y,
+            transform: slide.getTranslateTransform(),
           },
         ]}
       >
@@ -444,7 +585,7 @@ export default function BoosterFloatingWidget() {
             numberOfLines={1}
             adjustsFontSizeToFit
           >
-            {formatRemainingTime(remaining)}
+            {formatRemainingTime(remaining * 1000)}
           </Text>
 
           {isTestMode && (
@@ -453,7 +594,7 @@ export default function BoosterFloatingWidget() {
             </Text>
           )}
         </View>
-      </View>
+      </Animated.View>
     </View>
   );
 }

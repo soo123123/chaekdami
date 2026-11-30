@@ -42,10 +42,11 @@
 | 시간 경험치 | 1분당 1 EXP (30초 이상은 1분으로 반올림) | `ExperiencePolicy.SECONDS_PER_EXPERIENCE` | ✅ |
 | 쪽수 경험치 | 5쪽당 1 EXP (나머지 3쪽 이상이면 +1) | `ExperiencePolicy.PAGES_PER_EXPERIENCE` | ✅ |
 | 읽은 쪽 수 | `endPage - startPage` | `ExperiencePolicy.readingExperience` | ✅ |
+| 쪽수 상한 | 쪽수 경험치에는 독서 시간 1분당 5쪽(12초당 1쪽, 내림)까지만 센다. 저장된 페이지와 책 진도는 그대로 | `ExperiencePolicy.MAX_PAGES_PER_MINUTE` | ✅ (스펙 021) |
 | 사진 인증 추가 경험치 | 20 EXP, 재화 없음, 부스터 미적용 | `ExperiencePolicy.PHOTO_CERTIFICATION_EXPERIENCE` | ✅ |
 | 사진 인증 판단 | 세션에 연결된 인증이 `PASSED` + `ai_skipped` 아님. 429로 통과한 인증은 제외 (임시 규칙) | `CertificationPhotoChecker` → `CertificationService.isPhotoCertified` | ✅ ⏳ [TODO-23](../../known-issues.md#todo-23) |
 
-예: 25분 40초, 12쪽 → 26 + 2 = **28 EXP**
+예: 25분 40초, 12쪽 → 26 + 2 = **28 EXP** · 3분, 5,000쪽 → 15쪽까지만 세서 3 + 3 = **6 EXP**
 
 ### 레벨
 

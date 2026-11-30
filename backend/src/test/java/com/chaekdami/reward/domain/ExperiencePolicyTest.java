@@ -15,13 +15,35 @@ class ExperiencePolicyTest {
             "30, 0, 0, 1",     // 30초 이상은 1분으로 반올림
             "89, 0, 0, 1",
             "90, 0, 0, 2",
-            "0, 0, 2, 0",      // 나머지 2쪽 이하는 버림
-            "0, 0, 3, 1",      // 나머지 3쪽 이상은 +1
+            "60, 0, 2, 1",     // 나머지 2쪽 이하는 버림
+            "60, 0, 3, 2",     // 나머지 3쪽 이상은 +1
             "1800, 10, 22, 32",
             "1800, 10, 23, 33"
     })
     void 독서_경험치_반올림(int seconds, int startPage, int endPage, int expected) {
         assertThat(ExperiencePolicy.readingExperience(seconds, startPage, endPage)).isEqualTo(expected);
+    }
+
+    @ParameterizedTest(name = "{0}초, {1}쪽 -> {2} EXP")
+    @CsvSource({
+            "1540, 12, 28",     // 상한(128쪽) 안이면 그대로
+            "1800, 150, 60",    // 정확히 분당 5쪽
+            "1800, 151, 60",    // 1쪽 넘음 -> 150쪽까지만
+            "1800, 300, 60",    // 2배 부풀림 -> 150쪽까지만
+            "180, 5000, 6",     // 3분에 5,000쪽 -> 15쪽까지만
+            "210, 100, 7",      // 3분 30초 -> 12초당 1쪽, 17쪽까지만
+            "7200, 5000, 240",  // 2시간 최대치 = 시간 120 + 쪽수 120
+            "0, 3, 0"           // 독서 시간이 없으면 쪽수 경험치도 없음
+    })
+    void 쪽수_경험치는_독서_시간_1분당_5쪽까지만_센다(int seconds, int readPages, int expected) {
+        assertThat(ExperiencePolicy.readingExperience(seconds, 10, 10 + readPages)).isEqualTo(expected);
+    }
+
+    @Test
+    void 부스터는_줄어든_독서_경험치에_비율만큼_붙는다() {
+        int experience = ExperiencePolicy.readingExperience(1800, 0, 300);   // 300쪽 중 150쪽만 인정 -> 60
+
+        assertThat(ExperiencePolicy.boostedExperience(experience, 900, 1800)).isEqualTo(90);
     }
 
     @Test

@@ -60,6 +60,8 @@
 | `expBuffActive` | 남은 부스터 시간이 있으면 `true` |
 | `boosterRemainingSeconds` | 남은 부스터 시간(초). 책을 읽는 동안에만 줄고, 독서 완료 보상을 받을 때 값이 바뀐다. 없으면 0 |
 
+부스터 위젯은 이 값에서 이번 독서에서 읽은 시간(독서 화면에 들어온 뒤)을 빼서 보여준다. 서버는 독서 완료 보상 때만 값을 줄이므로, 독서 종료·완료 화면에서는 위젯이 줄인 값을 유지하고 서버 값이 바뀌면 서버 값을 따른다 (스펙 009).
+
 ## POST /api/rewards/reading-sessions/{readingSessionId}
 
 독서 완료 화면에 들어올 때 부른다. `readingSessionId`는 `POST /api/reading-sessions` 응답의 `id`다 (`readingRecordId` 아님).
@@ -96,6 +98,7 @@
 |---|---|
 | `baseGranted` | 이번 요청에서 기본 보상을 처리했으면 `true`, 이미 받은 세션이면 `false` |
 | `reading`, `photoBonus`, `completedQuests`, `promotionReward`, `levelBefore`, `leveledUp`, `streak.shieldsUsed`, `streak.shieldRefunded` | **이 세션으로 받은 내역** (재호출해도 같음) |
+| `reading.experience` | 독서 경험치 (시간 + 쪽수, 부스터 반영). 쪽수는 독서 시간 1분당 5쪽까지만 센다 ([rules](./rules.md#2-경험치), 스펙 021) |
 | `level`, `currentExperience`, `nextLevelExperience`, `experiencePercentage`, `currency`, `streak.currentStreak`, `streak.longestStreak` | **지금 값** |
 | `streak.shieldsUsed` | 놓친 날을 막느라 자동으로 쓴 방어권 수 |
 | `streak.shieldRefunded` | 읽은 날이 이미 방어권으로 막혀 있어 방어권 1개를 돌려줬는지 |

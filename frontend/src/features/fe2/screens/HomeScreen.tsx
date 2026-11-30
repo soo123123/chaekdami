@@ -32,6 +32,7 @@ import type { RegisteredBook } from '@/features/fe1/types/reading';
 import { getDday } from '../api/ddayApi';
 import {
   activateExpBooster,
+  formatBoosterRemaining,
   getQuests,
   getRewardStatus,
   getShopItems,
@@ -425,7 +426,16 @@ export default function HomeScreen() {
       const result = await activateExpBooster(before);
 
       setBoosterCount(result.remainingBoosters);
-      showToast('EXP 부스터를 사용했어요.');
+
+      const remaining = formatBoosterRemaining(
+        result.boosterRemainingSeconds
+      );
+
+      showToast(
+        remaining
+          ? `EXP 부스터를 사용했어요. 남은 시간 ${remaining}`
+          : 'EXP 부스터를 사용했어요.'
+      );
     } catch (error) {
       const mayHaveUsed = mayHaveUsedBooster(error);
 

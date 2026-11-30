@@ -11,6 +11,7 @@
 |---|---|---|---|---|
 | GET | `/api/books/search` | 도서 검색 (YES24) | 200 | ✅ |
 | GET | `/api/books/search/{itemId}` | 검색한 책 상세 | 200 | ✅ |
+| GET | `/api/books/recommendations` | 내 서재 기반 추천 도서 최대 3권 (Gemini + YES24 확인) | 200 | ✅ |
 | POST | `/api/books` | 서재에 책 등록 (+1회차 자동 생성) | 201 | ✅ |
 | GET | `/api/books` | 내 서재 목록 (`?status=` 필터) | 200 | ✅ |
 | GET | `/api/books/{bookId}` | 내 서재 책 상세 | 200 | ✅ |
@@ -86,6 +87,32 @@ YES24를 검색한다. "이 책이 맞나?" 확인용 정보만 주고, 쪽수·
 ```
 
 `description`, `totalPages`는 `null`일 수 있다. `totalPages`가 없으면 등록 화면에서 직접 입력받는다.
+
+### GET /api/books/recommendations
+
+내 서재를 바탕으로 다음에 읽을 책 최대 3권 ([스펙 020](../../specs/020-book-recommendation/)). 앞의 7개 필드는 검색 결과 항목과 같아서, 앱은 검색 결과처럼 `itemId`로 책 정보 화면을 연다. 규칙: [rules.md](./rules.md#6-책-추천)
+
+```json
+{
+  "items": [
+    {
+      "itemId": 12345678,
+      "isbn": "9788936434267",
+      "title": "아몬드",
+      "author": "손원평 저",
+      "publisher": "창비",
+      "publishedDate": "2017-03-31",
+      "coverUrl": "https://image.yes24.com/goods/12345678/L",
+      "reason": "감정을 배워 가는 성장 이야기를 좋아한다면"
+    }
+  ]
+}
+```
+
+- 서재가 비었거나, 추천을 못 찾았거나, AI·YES24가 실패해도 **항상 200**이고 `items`가 빈 배열이다. 앱은 빈 배열이면 추천 영역을 숨긴다.
+- `reason`은 최대 60자, `null`일 수 있다. Gemini를 부르면 몇 초 걸릴 수 있다.
+
+코드: `BookController.getRecommendations` → `BookRecommendationService.recommend` → `BookRecommender`(`GeminiBookRecommender`·`MockBookRecommender`), `Yes24Client`
 
 ## 서재
 

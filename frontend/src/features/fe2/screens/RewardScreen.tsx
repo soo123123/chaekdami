@@ -17,7 +17,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { getDday } from '../api/ddayApi';
 import { getReadingStats } from '../api/readingStatsApi';
-import { formatBuffEndTime, getRewardStatus } from '../api/rewardApi';
+import { formatBoosterRemaining, getRewardStatus } from '../api/rewardApi';
 import { Icon } from '@/components/common/Icon';
 import { LoadFailedView } from '../components/LoadFailedView';
 
@@ -28,7 +28,7 @@ type RewardStatus = {
   currency?: number;
   dday?: number;
   expBuffActive?: boolean;
-  expBuffExpiredAt?: string | null;
+  boosterRemainingSeconds?: number;
 };
 
 function formatReadingTime(totalMinutes: number) {
@@ -196,9 +196,10 @@ export default function RewardScreen() {
   );
 
   const remainingXp = Math.max(0, requiredXp - xp);
-  const buffEndTime = reward.expBuffActive
-    ? formatBuffEndTime(reward.expBuffExpiredAt)
-    : null;
+  // 책을 읽는 동안에만 줄어드는 남은 부스터 시간 (스펙 009)
+  const boosterRemaining = formatBoosterRemaining(
+    reward.boosterRemainingSeconds
+  );
 
   const progress = Math.min(
     100,
@@ -293,9 +294,9 @@ export default function RewardScreen() {
               {remainingXp.toLocaleString()} exp
               남았어요!
             </Text>
-            {buffEndTime ? (
+            {boosterRemaining ? (
               <Text style={styles.boosterText}>
-                EXP 부스터 적용 중 (~{buffEndTime})
+                EXP 부스터 남은 시간 {boosterRemaining}
               </Text>
             ) : null}
           </View>

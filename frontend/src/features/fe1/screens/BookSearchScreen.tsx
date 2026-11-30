@@ -6,6 +6,7 @@ import { BookCard } from '../components/book/BookCard';
 import { BookCategoryTab } from '../components/book/BookCategoryTab';
 import { ManualRegisterButton } from '../components/book/ManualRegisterButton';
 import { RecentSearchList } from '../components/book/RecentSearchList';
+import { RecommendedBookList } from '../components/book/RecommendedBookList';
 import { SearchBar } from '../components/book/SearchBar';
 import { SearchSortSelector } from '../components/book/SearchSortSelector';
 import { ScreenContainer } from '../components/common/ScreenContainer';
@@ -14,12 +15,15 @@ import { EmptyView, ErrorView, LoadingView } from '../components/common/StateVie
 import { SEARCH_CATEGORIES } from '../constants/options';
 import { FE1_ROUTES } from '../constants/routes';
 import { colors, spacing } from '../constants/theme';
+import { useBookRecommendations } from '../hooks/book/useBookRecommendations';
 import { useBookSearch } from '../hooks/book/useBookSearch';
 import { useAsyncResource } from '../hooks/common/useAsyncResource';
 import type { BookSearchItem } from '../types/reading';
 
 export function BookSearchScreen() {
   const search = useBookSearch();
+  // 서재 기반 추천 도서 (스펙 020). 검색 전 화면에서만 보여주고, 못 불러오면 영역을 숨긴다
+  const { recommendations, isLoading: isLoadingRecommendations } = useBookRecommendations();
   // 이미 서재에 있는 책은 검색 결과에서 표시한다. 등록을 눌러 409를 받기 전에 알 수 있게 (ISSUE-BUG-20). 못 불러와도 검색은 그대로 쓴다.
   const { data: libraryBooks } = useAsyncResource(() => readingApi.getLibraryBooks().catch(() => []), []);
   const findRegistered = useMemo(() => {
@@ -88,6 +92,13 @@ export function BookSearchScreen() {
         onSelect={search.selectRecentSearch}
         onClearAll={search.clearRecentSearches}
       />
+      {search.status === 'initial' ? (
+        <RecommendedBookList
+          books={recommendations}
+          isLoading={isLoadingRecommendations}
+          onPress={handleOpenInfo}
+        />
+      ) : null}
       {search.status !== 'initial' ? (
         <View style={styles.resultHeader}>
           <Text style={styles.resultTitle}>
