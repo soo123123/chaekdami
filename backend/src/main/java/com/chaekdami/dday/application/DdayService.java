@@ -65,19 +65,6 @@ public class DdayService {
         return get(userId);
     }
 
-    @Transactional
-    public void markTodayRead(Long userId) {
-        LocalDate today = LocalDate.now();
-        DdayRecord record = ddayRecordRepository.findByUserIdAndRecordDate(userId, today).orElse(null);
-        if (record == null) {
-            ddayRecordRepository.save(DdayRecord.create(userId, today, DdayRecordStatus.READ));
-            return;
-        }
-        if (record.getStatus() != DdayRecordStatus.READ) {
-            record.changeStatus(DdayRecordStatus.READ);
-        }
-    }
-
     /**
      * readDate 날짜를 읽은 날로 기록한다. 독서 완료 보상(BE2)이 세션 종료 날짜로 호출해,
      * 완료 화면이 자정을 넘겨 열려도 독서한 날에 기록된다.

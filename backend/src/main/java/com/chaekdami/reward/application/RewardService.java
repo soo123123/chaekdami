@@ -35,6 +35,7 @@ public class RewardService {
     /**
      * 사용자의 보상 계정을 만든다. 이미 있으면 기존 계정을 그대로 둔다.
      * 보상 기능을 처음 쓸 때 계정이 자동으로 생기므로 회원가입 시점에 꼭 호출하지 않아도 된다.
+     * 지금 앱 코드에서는 부르지 않고, 테스트가 보상 계정을 미리 만들 때 쓴다 (TODO-22).
      */
     @Transactional
     public void createAccount(Long userId) {
