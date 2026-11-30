@@ -71,11 +71,12 @@
 | `backend/src/test/.../reward/domain/UserBuffTest.java` | 위 예시 표를 테스트로 |
 | `backend/src/test/.../reward/application/BoosterServiceTest.java` | 새 행 추가, 남은 시간 합계 |
 | `backend/src/test/.../reward/application/RewardServiceBoosterTest.java` | 새로 만듦. 40분 독서에 30분 적용(R4.1), 차감 |
-| `frontend/src/features/fe2/api/rewardApi.ts` | (FE2 확인 필요) 응답 타입 |
-| `frontend/src/features/fe2/components/BoosterFloatingWidget.tsx` | (FE2 확인 필요) 남은 시간, 읽는 동안 줄어드는 표시 |
-| `frontend/src/features/fe2/screens/ShopScreen.tsx` | (FE2 확인 필요) 안내 문구 |
-| `frontend/src/features/fe2/screens/RewardScreen.tsx` | (FE2 확인 필요) 안내 문구 |
-| `frontend/src/features/fe1/hooks/reading/useReadingTimer.ts` | (FE1 확인 필요) 읽은 시간·일시정지 상태를 위젯에 알림 |
+| `frontend/src/features/fe2/api/rewardApi.ts` | (FE2) 응답 타입을 `boosterRemainingSeconds`로, 남은 시간 표시 함수 `formatBoosterRemaining` |
+| `frontend/src/features/fe2/components/BoosterFloatingWidget.tsx` | (FE2) 서버 값 − 이번 독서에서 읽은 시간(독서 화면에 들어온 뒤)을 표시. 읽는 동안만 1초마다 갱신. 독서 종료·완료 화면에서는 줄인 값을 유지하고, 서버 값이 바뀌거나 다른 화면으로 가면 서버 값을 따른다. 0이면 숨김 |
+| `frontend/src/features/fe2/screens/ShopScreen.tsx` | (FE2) 안내 문구 ("부스터 N분 남음", "책을 읽는 30분 동안") |
+| `frontend/src/features/fe2/screens/RewardScreen.tsx` | (FE2) 안내 문구 ("EXP 부스터 남은 시간 N분") |
+| `frontend/src/features/fe2/screens/HomeScreen.tsx` | (FE2) 부스터 사용 뒤 안내에 남은 시간 |
+| `frontend/src/features/fe1/hooks/reading/useReadingTimer.ts` | (FE1) 독서 화면의 타이머 상태(쌓인 시간·실행 시작 시각)를 앱 전역에 알림. 독서 화면을 떠나면 비움. 위젯은 `useReadingTimerState()`로 읽고 `readingElapsedSeconds()`로 읽은 초를 계산 |
 
 - 병합 순서: `RewardService.java`를 ISSUE-BUG-9(`fix/be2-reward-status`)도 고쳤다. 그 브랜치가 먼저 병합된 뒤 main을 받아 구현한다.
 
@@ -88,9 +89,9 @@
 
 ## ⑤ 남은 질문 (❓)
 
-- ❓ (FE1) 위젯이 독서 타이머의 읽은 시간과 일시정지 상태를 알 수 있게 하는 작업을 FE1이 하나, FE2가 하나?
-- ❓ (FE2) 앱 수정(팀 회의 결정)을 서버와 같은 때에 병합하나?
-- ❓ (FE2) 응답 필드 이름 `boosterRemainingSeconds`(초)로 괜찮나?
+- ✅ (FE1) 위젯이 독서 타이머의 읽은 시간과 일시정지 상태를 알 수 있게 하는 작업을 FE1이 하나, FE2가 하나? → 타이머 상태 공유는 FE1, 위젯 표시는 FE2 (2026-11-29). 독서 화면을 떠나면 상태를 비우고, 끝난 뒤 보상 전까지의 위젯 표시는 FE2가 정한다
+- ✅ (FE2) 앱 수정(팀 회의 결정)을 서버와 같은 때에 병합하나? → 같은 때 병합. FE1(PR 74)과 FE2 앱 수정을 009 브랜치에 먼저 합친 뒤 PR 59를 main에 병합한다 (2026-11-29)
+- ✅ (FE2) 응답 필드 이름 `boosterRemainingSeconds`(초)로 괜찮나? → 괜찮다 (2026-11-29)
 
 ---
 
@@ -98,4 +99,5 @@
 
 | 날짜 | 바뀐 내용 | 이유 | 결정 |
 |---|---|---|---|
-| | | | |
+| 2026-11-29 | ③ `useReadingTimer.ts` 변경 내용 구체화, ⑤ FE1 질문 답, tasks 3.2를 FE1·FE2로 나눔 | FE1 질문 답 | FE1 (FE2 요청) |
+| 2026-11-29 | ③ FE2 파일 변경 내용 구체화(`HomeScreen.tsx` 추가), ⑤ FE2 질문 답. 위젯: 독서를 끝낸 뒤 보상 전(독서 종료·완료 화면)에는 줄인 값을 유지, 읽는 중 0이 되면 독서 화면에 있는 동안 숨김 | FE2 질문 답, 위젯 표시 결정 | FE2 |

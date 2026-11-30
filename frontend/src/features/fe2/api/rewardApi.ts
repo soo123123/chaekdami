@@ -25,7 +25,8 @@ interface RewardStatusResult {
   currentStreak: number;
   ownedShieldCount?: number;
   expBuffActive?: boolean;
-  expBuffExpiredAt?: string | null;
+  // 남은 부스터 시간(초). 책을 읽는 동안에만 줄고, 독서 완료 보상 때 서버가 다시 계산한다 (스펙 009)
+  boosterRemainingSeconds?: number;
 }
 
 export interface QuestView {
@@ -47,7 +48,7 @@ export interface RewardStatusView {
   dday: number;
   ownedShieldCount: number;
   expBuffActive: boolean;
-  expBuffExpiredAt: string | null;
+  boosterRemainingSeconds: number;
 }
 
 function toQuestView(quest: QuestResult): QuestView {
@@ -80,7 +81,10 @@ export const getRewardStatus =
       dday: data.currentStreak,
       ownedShieldCount: data.ownedShieldCount ?? 0,
       expBuffActive: data.expBuffActive ?? false,
-      expBuffExpiredAt: data.expBuffExpiredAt ?? null,
+      boosterRemainingSeconds: Math.max(
+        0,
+        Math.floor(data.boosterRemainingSeconds ?? 0)
+      ),
     };
   };
 
@@ -129,7 +133,7 @@ export const purchaseItem = async (
 };
 
 export interface BoosterUseResult {
-  buffEndAt: string;
+  boosterRemainingSeconds: number;
   remainingBoosters: number;
 }
 
@@ -165,18 +169,29 @@ export const activateExpBooster =
     return response.data;
   };
 
-export function formatBuffEndTime(
-  value: string | null | undefined
+// 남은 부스터 시간을 분 단위로 보여준다 (예: 1200 → "20분", 3900 → "1시간 5분")
+// 0 이하이면 null, 1분이 안 되면 "1분 미만"
+export function formatBoosterRemaining(
+  seconds: number | null | undefined
 ): string | null {
-  if (!value) {
+  if (!seconds || seconds <= 0) {
     return null;
   }
 
-  const match = /T(\d{2}):(\d{2})/.exec(value);
+  const minutes = Math.floor(seconds / 60);
 
-  return match
-    ? `${match[1]}:${match[2]}`
-    : null;
+  if (minutes < 1) {
+    return '1분 미만';
+  }
+
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+
+  if (hours === 0) {
+    return `${minutes}분`;
+  }
+
+  return rest === 0 ? `${hours}시간` : `${hours}시간 ${rest}분`;
 }
 
 export interface ReadingSessionRewardResult {
