@@ -1,4 +1,4 @@
-> 기준: fix/fe1@ef397a6 + 스펙 005 + 스펙 013 · 최종 확인: 2026-11-25 · 담당: BE2
+> 기준: fix/fe1@ef397a6 + 스펙 005 + 스펙 013 + 스펙 009 + 스펙 015 · 최종 확인: 2026-11-29 · 담당: BE2
 
 # reward API
 
@@ -62,7 +62,7 @@
 | `nextPromotionReward` | 다음 레벨에 오르면 받는 승급 보상 재화. 레벨업 때 실제로 주는 값과 같다 ([rules](./rules.md#2-경험치), 스펙 022) |
 | `boosterRemainingSeconds` | 남은 부스터 시간(초). 책을 읽는 동안에만 줄고, 독서 완료 보상을 받을 때 값이 바뀐다. 없으면 0 |
 
-응답 시각에 시간대를 표기하지 않는 것은 그대로 두기로 했다 (2026-11-28 결정). 서버와 기기 시간대가 다르면 위젯 남은 시간이 틀릴 수 있다.
+부스터 위젯은 이 값에서 이번 독서에서 읽은 시간(독서 화면에 들어온 뒤)을 빼서 보여준다. 서버는 독서 완료 보상 때만 값을 줄이므로, 독서 종료·완료 화면에서는 위젯이 줄인 값을 유지하고 서버 값이 바뀌면 서버 값을 따른다 (스펙 009).
 
 ## POST /api/rewards/reading-sessions/{readingSessionId}
 
@@ -100,6 +100,7 @@
 |---|---|
 | `baseGranted` | 이번 요청에서 기본 보상을 처리했으면 `true`, 이미 받은 세션이면 `false` |
 | `reading`, `photoBonus`, `completedQuests`, `promotionReward`, `levelBefore`, `leveledUp`, `streak.shieldsUsed`, `streak.shieldRefunded` | **이 세션으로 받은 내역** (재호출해도 같음) |
+| `reading.experience` | 독서 경험치 (시간 + 쪽수, 부스터 반영). 쪽수는 독서 시간 1분당 5쪽까지만 센다 ([rules](./rules.md#2-경험치), 스펙 021) |
 | `level`, `currentExperience`, `nextLevelExperience`, `experiencePercentage`, `currency`, `streak.currentStreak`, `streak.longestStreak` | **지금 값** |
 | `streak.shieldsUsed` | 놓친 날을 막느라 자동으로 쓴 방어권 수 |
 | `streak.shieldRefunded` | 읽은 날이 이미 방어권으로 막혀 있어 방어권 1개를 돌려줬는지 |
@@ -112,8 +113,18 @@
 코드: `BoosterController` → `BoosterService.use`
 
 ```json
+// 요청 (본문 생략 가능)
+{ "ownedBoosters": 3 }
+```
+
+```json
+// 응답
 { "boosterRemainingSeconds": 1800, "remainingBoosters": 2 }
 ```
+
+| 요청 필드 | 설명 |
+|---|---|
+| `ownedBoosters` | 앱 화면에 보이는 부스터 보유 개수 (부스터 상품 1·5·10개의 보유 개수 합). 서버의 개수와 다르면 쓰지 않고 409 `REWARD_008`. 생략하거나 `null`이면 비교하지 않음. 음수이거나 JSON 정수가 아니면 400 (스펙 015) |
 
 ## GET /api/quests
 
@@ -224,13 +235,14 @@
 
 | HTTP | code | 언제 | 앱 처리 |
 |---|---|---|---|
-| 400 | `VALIDATION_ERROR` | 구매 수량이 1~99가 아님, `ownedQuantity`가 음수거나 JSON 정수가 아님 | 메시지 표시 |
+| 400 | `VALIDATION_ERROR` | 구매 수량이 1~99가 아님, `ownedQuantity`·`ownedBoosters`가 음수거나 JSON 정수가 아님 | 메시지 표시 |
 | 400 | `REWARD_001` | 재화 부족 | 메시지 표시 |
 | 400 | `REWARD_006` | 사용할 부스터 없음 | 메시지 표시, 상점 안내 |
 | 400 | `REWARD_007` | 3분 미만 세션의 보상 요청 | 메시지 표시 |
 | 404 | `REWARD_004` | 보상 계정 없음 (보통 생기지 않음) | 잠시 후 재시도 |
 | 404 | `REWARD_005` | 세션이 없거나 내 세션이 아님 | — |
 | 404 | `SHOP_001` | 판매 중인 상품이 아님 | 상품 목록 다시 불러오기 |
+| 409 | `REWARD_008` | 보낸 `ownedBoosters`가 서버의 부스터 보유 개수와 다름 (부스터는 쓰이지 않음) | 보유 개수를 다시 조회해 1개 줄었으면 "이미 사용됐어요" 안내, 자동으로 다시 사용하지 않음 |
 | 409 | `SHOP_002` | 보낸 `ownedQuantity`가 서버의 그 상품 보유 개수와 다름 (재화는 차감되지 않음) | 재화와 보유 개수를 다시 조회해 안내, 자동으로 다시 구매하지 않음 (앱 반영 전) |
 | 409 | `CONCURRENCY_001` | 같은 사용자 요청이 겹쳐 잠금 대기 3초 초과 (예: 구매 연타) | 잠시 후 재시도 |
 | 400 | `QUEST_001` · `QUEST_002` | 정의만 있고 현재 쓰는 API 없음 | — |

@@ -43,7 +43,7 @@ class BoosterServiceTest {
         when(userItemRepository.sumQuantityByUserIdAndItemType(USER_ID, ShopItemType.EXPERIENCE_BOOSTER)).thenReturn(2);
         when(userBuffRepository.sumRemainingSeconds(USER_ID)).thenReturn(1800L);
 
-        BoosterUseResult result = boosterService.use(USER_ID);
+        BoosterUseResult result = boosterService.use(USER_ID, null);
 
         UserBuff buff = savedBuff();
         assertThat(booster.getQuantity()).isEqualTo(2);
@@ -60,7 +60,7 @@ class BoosterServiceTest {
         boosterStock(1);
         when(userBuffRepository.sumRemainingSeconds(USER_ID)).thenReturn(3000L);
 
-        BoosterUseResult result = boosterService.use(USER_ID);
+        BoosterUseResult result = boosterService.use(USER_ID, null);
 
         assertThat(savedBuff().getRemainingSeconds()).isEqualTo(30 * 60);
         assertThat(result.boosterRemainingSeconds()).isEqualTo(3000);
@@ -71,10 +71,61 @@ class BoosterServiceTest {
         when(userItemRepository.findAllInStockByUserIdAndItemType(USER_ID, ShopItemType.EXPERIENCE_BOOSTER))
                 .thenReturn(List.of());
 
-        assertThatThrownBy(() -> boosterService.use(USER_ID))
+        assertThatThrownBy(() -> boosterService.use(USER_ID, null))
                 .isInstanceOf(RewardException.class)
                 .extracting("errorCode").isEqualTo(RewardErrorCode.NO_BOOSTER);
         verify(userBuffRepository, never()).save(any());
+    }
+
+    @Test
+    void 보낸_보유_개수가_서버와_같으면_쓴다() {
+        UserItem booster = boosterStock(3);
+        when(userItemRepository.sumQuantityByUserIdAndItemType(USER_ID, ShopItemType.EXPERIENCE_BOOSTER)).thenReturn(3, 2);
+        when(userBuffRepository.sumRemainingSeconds(USER_ID)).thenReturn(1800L);
+
+        BoosterUseResult result = boosterService.use(USER_ID, 3);
+
+        assertThat(booster.getQuantity()).isEqualTo(2);
+        assertThat(result.remainingBoosters()).isEqualTo(2);
+    }
+
+    @Test
+    void 보낸_보유_개수가_서버와_다르면_REWARD_008_이고_쓰지_않는다() {
+        when(userItemRepository.sumQuantityByUserIdAndItemType(USER_ID, ShopItemType.EXPERIENCE_BOOSTER)).thenReturn(2);
+
+        assertThatThrownBy(() -> boosterService.use(USER_ID, 3))
+                .isInstanceOf(RewardException.class)
+                .extracting("errorCode").isEqualTo(RewardErrorCode.BOOSTER_COUNT_CHANGED);
+        verify(rewardLedger).lockAccount(USER_ID);
+        verify(userItemRepository, never()).findAllInStockByUserIdAndItemType(any(), any());
+        verify(userBuffRepository, never()).save(any());
+    }
+
+    @Test
+    void 서버에_남은_부스터가_없어도_보낸_개수가_1_이상이면_REWARD_008() {
+        when(userItemRepository.sumQuantityByUserIdAndItemType(USER_ID, ShopItemType.EXPERIENCE_BOOSTER)).thenReturn(0);
+
+        assertThatThrownBy(() -> boosterService.use(USER_ID, 1))
+                .isInstanceOf(RewardException.class)
+                .extracting("errorCode").isEqualTo(RewardErrorCode.BOOSTER_COUNT_CHANGED);
+    }
+
+    @Test
+    void 보낸_개수와_서버_개수가_모두_0이면_REWARD_006() {
+        when(userItemRepository.sumQuantityByUserIdAndItemType(USER_ID, ShopItemType.EXPERIENCE_BOOSTER)).thenReturn(0);
+        when(userItemRepository.findAllInStockByUserIdAndItemType(USER_ID, ShopItemType.EXPERIENCE_BOOSTER))
+                .thenReturn(List.of());
+
+        assertThatThrownBy(() -> boosterService.use(USER_ID, 0))
+                .isInstanceOf(RewardException.class)
+                .extracting("errorCode").isEqualTo(RewardErrorCode.NO_BOOSTER);
+    }
+
+    @Test
+    void 보유_개수가_음수면_잠그지_않고_거절한다() {
+        assertThatThrownBy(() -> boosterService.use(USER_ID, -1))
+                .isInstanceOf(IllegalArgumentException.class);
+        verify(rewardLedger, never()).lockAccount(any());
     }
 
     private UserBuff savedBuff() {

@@ -100,7 +100,8 @@ export function BookRegisterScreen() {
 }
 
 const styles = StyleSheet.create({
-  bookCardWrap: { marginTop: 88 },
+  // 장식이 카드 위로 97 올라가므로 그보다 크게 띄워 스크롤 영역 맨 위에서 잘리지 않게 한다
+  bookCardWrap: { marginTop: 104 },
   bookCard: { paddingTop: spacing.lg },
   decor: { right: -spacing.xs, top: -97 },
   meta: { fontSize: 15, color: colors.secondaryText },

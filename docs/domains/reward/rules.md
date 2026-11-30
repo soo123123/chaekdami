@@ -1,4 +1,4 @@
-> 기준: main@82df578 + 스펙 004 + 스펙 005 + 스펙 013 · 최종 확인: 2026-11-25 · 담당: BE2
+> 기준: main@82df578 + 스펙 004 + 스펙 005 + 스펙 013 + 스펙 015 · 최종 확인: 2026-11-29 · 담당: BE2
 
 # reward 규칙
 
@@ -42,10 +42,11 @@
 | 시간 경험치 | 1분당 1 EXP (30초 이상은 1분으로 반올림) | `ExperiencePolicy.SECONDS_PER_EXPERIENCE` | ✅ |
 | 쪽수 경험치 | 5쪽당 1 EXP (나머지 3쪽 이상이면 +1) | `ExperiencePolicy.PAGES_PER_EXPERIENCE` | ✅ |
 | 읽은 쪽 수 | `endPage - startPage` | `ExperiencePolicy.readingExperience` | ✅ |
+| 쪽수 상한 | 쪽수 경험치에는 독서 시간 1분당 5쪽(12초당 1쪽, 내림)까지만 센다. 저장된 페이지와 책 진도는 그대로 | `ExperiencePolicy.MAX_PAGES_PER_MINUTE` | ✅ (스펙 021) |
 | 사진 인증 추가 경험치 | 20 EXP, 재화 없음, 부스터 미적용 | `ExperiencePolicy.PHOTO_CERTIFICATION_EXPERIENCE` | ✅ |
 | 사진 인증 판단 | 세션에 연결된 인증이 `PASSED` + `ai_skipped` 아님. 429로 통과한 인증은 제외 (임시 규칙) | `CertificationPhotoChecker` → `CertificationService.isPhotoCertified` | ✅ ⏳ [TODO-23](../../known-issues.md#todo-23) |
 
-예: 25분 40초, 12쪽 → 26 + 2 = **28 EXP**
+예: 25분 40초, 12쪽 → 26 + 2 = **28 EXP** · 3분, 5,000쪽 → 15쪽까지만 세서 3 + 3 = **6 EXP**
 
 ### 레벨
 
@@ -68,6 +69,7 @@
 | 효과 | 독서 경험치 2배 | `ExperiencePolicy.BOOSTER_MULTIPLIER` | ✅ |
 | 효과 시간 | 1개당 **책 읽는 시간** 30분. 읽지 않거나 일시정지하면 줄지 않고, 남으면 다음 독서에 이어서 쓴다. 유효 기간 없음 | `ExperiencePolicy.BOOSTER_DURATION`, `UserBuff.consume` | ✅ |
 | 남아 있을 때 또 쓰면 | 30분짜리가 하나 더 생김 (배율은 그대로). 켠 순서대로 쓴다 | `BoosterService.use` | ✅ |
+| 중복 사용 방지 | 요청의 `ownedBoosters`가 서버의 부스터 보유 개수(부스터 상품 전체 합)와 다르면 쓰지 않음. 보상 계정을 잠근 뒤, "부스터 없음"보다 먼저 비교. 보내지 않으면 비교하지 않음 | `BoosterService.use` | ✅ (스펙 015) |
 | 적용 범위 | 독서 경험치(시간 + 쪽수)만. 퀘스트 보상·사진 보너스에는 미적용 | `RewardService.grantReadingExperience` | ✅ |
 | 적용 시간 | 부스터마다 남은 시간, 켠 뒤 세션 종료(저장)까지 지난 시간, 아직 적용되지 않은 독서 시간 중 가장 작은 값 | `UserBuff.consume` | ✅ |
 | 추가 경험치 | 독서 경험치에 적용 시간 **비율만큼만** 추가 (반올림) | `ExperiencePolicy.boostedExperience(exp, boostedSeconds, durationSeconds)` | ✅ |

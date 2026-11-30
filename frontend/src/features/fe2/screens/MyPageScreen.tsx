@@ -357,8 +357,10 @@ export default function MyPageScreen() {
 
             <View style={styles.heroActions}>
               <TouchableOpacity
-                onPress={() => pending('알림')}
-                accessibilityLabel="알림"
+                // 아래 메뉴의 "알림 설정"과 같은 화면 (TODO-53)
+                onPress={() => goTo(ROUTES.fe2.notificationSettings)}
+                accessibilityRole="button"
+                accessibilityLabel="알림 설정"
               >
                 <Image
                   source={ART.bell}

@@ -14,7 +14,8 @@
 | 검색 페이지 크기 | 1~50 | `BookSearchService.MAX_PAGE_SIZE` | ✅ |
 | 등록 필수값 | 제목 비어 있지 않음, 전체 쪽수 1 이상 | `BookService.createBook` | ✅ |
 | ISBN 정규화 | 숫자·X 외 문자 제거, 빈 값은 `null` | `BookService` | ✅ |
-| 중복 등록 | 같은 사용자가 같은 YES24 책(`item_id`)을 두 번 → 409. 직접 입력 책은 제한 없음 | `BookService`, UNIQUE `uk_books_user_id_item_id` | ✅ |
+| 중복 등록 | 같은 사용자가 같은 YES24 책(`item_id`)을 두 번 → 409. 직접 입력 책은 제한 없음. 저장 실패는 유니크 제약 `uk_books_user_id_item_id` 위반일 때만 409, 그 밖의 DB 오류는 그대로 서버 오류 | `BookService`, `Book.ITEM_UNIQUE_CONSTRAINT` | ✅ |
+| 등록 글자 수 | 제목(앞뒤 공백 제외)·저자·ISBN(정규화 후)·출판사·출간일·표지 주소가 255자를 넘으면 400 "제목은 255자 이하여야 합니다." 등. 책 소개는 제한 없음(TEXT) | `BookService.checkLength`, `Book.MAX_TEXT_LENGTH` | ✅ |
 | 등록 시 1회차 | 책을 담는 순간 1회차 기록을 `NOT_STARTED`·0쪽으로 생성 | `BookService.createBook` | ✅ |
 | 소유권 | 서재 조회·삭제는 `user_id`와 `book_id`를 함께 조건. 남의 책은 404 | `BookService.findMyBook` | ✅ |
 | 서재 상태 필터 | 책별 **최근 회차**의 상태로 거른다 | `BookService.getBooks` | ✅ |
