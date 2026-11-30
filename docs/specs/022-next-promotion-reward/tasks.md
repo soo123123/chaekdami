@@ -26,7 +26,7 @@
 
 ## 9. 마무리
 
-- [ ] 9.1 PR 59가 main에 병합된 뒤 main을 받고 PR 병합
+- [x] 9.1 PR 59가 main에 병합된 뒤 main을 받고 PR 병합 (2026-11-30 main 반영)
 - [x] 9.2 전체 테스트 — 검증: `cd backend && ./gradlew test` (2026-11-30 009 위에서 Java 21·H2로 직접 실행 510/510. 다음 레벨 대신 지금 레벨로 계산하면 7개 실패)
 - [x] 9.3 계약 검사 — 검증: `python3 scripts/harness/contract-check.py`
 - [x] 9.4 **docs 반영**: design ④의 문서 전부 수정 (reward api. 해결 처리는 서버·앱 병합 뒤) — 검증: `python3 scripts/harness/docs-check.py`
