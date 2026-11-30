@@ -82,6 +82,7 @@
 | <a id="todo-34"></a>TODO-34 | FE2 (+BE3) | 마이페이지 준비 중 항목 (프로필 편집·설정·고객센터·약관) | 진행 중 | 닉네임 변경은 완료 (API: 스펙 010, PR #38 · 앱: 프로필 편집의 닉네임 변경 창, PR 50, 2026-11-28). 앱의 설정·고객센터·약관은 준비 중 (알림 설정은 스펙 014로 완료) | 앱 `MyPageScreen` | [user/api](./domains/user/api.md) |
 | <a id="todo-49"></a>TODO-49 | BE2 (+FE2) | 보상 조회에 다음 레벨 승급 보상 재화 추가 | 진행 중 (스펙 022) | 서버는 레벨이 오르면 승급 보상 재화를 주지만(`LevelPolicy.promotionReward`) `GET /api/rewards`에 그 값이 없어, 앱 레벨 화면은 금액 없이 안내한다 (ASK-21, FE2 제안) | `RewardStatusResult`, `RewardService`, 앱 `RewardScreen` | [reward/rules](./domains/reward/rules.md#2-경험치) | 서버는 main에 병합됨 (스펙 022, PR 80, 2026-11-30): `GET /api/rewards`의 `nextPromotionReward`. 앱(FE2) 레벨 화면에 금액 표시 뒤 해결 처리. 앱은 규칙을 복사하지 않고 서버 값을 표시 |
 | <a id="todo-50"></a>TODO-50 | FE2 (+FE1) | 세션이 끝날 때 독서 기록 즉시 저장과 나가기 확인 창 건너뛰기 | 진행 중 | 세션이 끝나면 앱이 바로 로그인 화면으로 이동한다 (PR 28·48). FE1의 독서 기록 보관(PR 64, 2026-11-29 병합)은 30초마다 저장해 마지막 입력을 잃을 수 있고, 독서 시작·종료 화면의 나가기 확인 창(`beforeRemove`)이 이때도 뜬다. FE2가 이동 직전에 "세션 종료" 알림을 보내고, FE1이 그 알림에 기록을 바로 저장하고 확인 창을 건너뛴다 (ASK-17 결정, 2026-11-28) | 앱 `apiClient.ts`, `ReadingStartScreen`, `ReadingEndScreen`, `useReadingTimer` | — | 선행 작업(PR 28·48·64)이 모두 병합돼 시작할 수 있음 (2026-11-29). fix/fe2-session-end-save (2026-11-30, 병합 전, FE2가 FE1 화면까지 함께): 토큰을 지우기 전에 세션 종료 알림을 보내 독서 시작·종료 화면이 바로 보관하고 확인 창 없이 떠남. 웹 가짜 서버로 확인, 기기 미확인 |
+| <a id="todo-54"></a>TODO-54 | FE1 | (아이디어) 최소 독서 시간(3분)이 지나면 알림음 | 열림 | 없음. 독서 타이머가 3분(`MIN_READING_SECONDS`)을 넘으면 종료 버튼만 활성화되고 소리·진동 안내는 없다 | 앱 `ReadingStartScreen`, `TimerControls` | — | 소리 대신 진동, 무음 모드·백그라운드일 때 처리는 정하지 않음 |
 
 ### 개선
 
