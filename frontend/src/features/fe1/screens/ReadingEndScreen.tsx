@@ -25,6 +25,7 @@ import { useReadingEnd } from '../hooks/reading/useReadingEnd';
 import { MAX_READING_SECONDS } from '../constants/config';
 import { formatDuration, todayIso } from '../utils/format';
 import { goBackOr } from '@/utils/navigation';
+import { onSessionEnding } from '@/utils/sessionEvents';
 
 export function ReadingEndScreen() {
   const { bookId, elapsedTime } = useReadingEndParams();
@@ -49,6 +50,16 @@ export function ReadingEndScreen() {
       setIsLeaveConfirmOpen(true);
     });
   }, [navigation, shouldConfirmLeave]);
+
+  // 로그인 세션이 끝나면 확인 창 없이 로그인 화면으로 간다. 입력값은 useReadingEnd가 바로 보관한다 (TODO-50)
+  useEffect(
+    () =>
+      onSessionEnding(() => {
+        allowLeaveRef.current = true;
+        setIsLeaveConfirmOpen(false);
+      }),
+    [],
+  );
 
   // 뒤로 갈 화면이 없으면(딥링크로 바로 연 경우) 책 상세로, 책 정보도 없으면 서재로 간다
   const goBack = () => goBackOr(bookId !== null ? toBookDetail(bookId) : FE1_ROUTES.library);

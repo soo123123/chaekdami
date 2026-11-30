@@ -7,6 +7,7 @@ import axios, {
 import { router } from 'expo-router';
 
 import { showToast } from '../components/Toast';
+import { notifySessionEnding } from '../utils/sessionEvents';
 
 import {
   clearTokensOf,
@@ -87,6 +88,12 @@ const PASSWORD_CHANGE_PATH = '/api/auth/password';
 // 세션 종료: 토큰을 지우고 로그인 화면으로 보낸다
 // 이미 로그아웃했거나 새로 로그인했으면 아무것도 하지 않는다
 async function endSession(session: number): Promise<void> {
+  // 이미 로그아웃했거나 새로 로그인한 세션이면 알리지 않는다
+  if (session !== getSessionId()) return;
+
+  // 토큰을 지우기 전에 알려, 독서 화면이 입력 중인 기록을 이 계정으로 저장하게 한다 (TODO-50)
+  await notifySessionEnding();
+
   if (!(await clearTokensOf(session))) return;
 
   showToast('로그인이 만료되었어요. 다시 로그인해 주세요.', 'error');
