@@ -2,15 +2,13 @@ package com.chaekdami.dday.application;
 
 import com.chaekdami.dday.domain.DdayGoal;
 import com.chaekdami.dday.domain.DdayRecord;
-import com.chaekdami.dday.domain.DdayRecordStatus;
 import com.chaekdami.dday.infrastructure.DdayGoalRepository;
 import com.chaekdami.dday.infrastructure.DdayRecordRepository;
 import com.chaekdami.dday.presentation.dto.DdayGoalRequest;
 import com.chaekdami.dday.presentation.dto.DdayGoalResponse;
 import com.chaekdami.dday.presentation.dto.DdayResponse;
 import com.chaekdami.dday.presentation.dto.DdaySaveRequest;
-import com.chaekdami.reward.application.StreakService;
-import com.chaekdami.reward.domain.StreakCalculator;
+import com.chaekdami.dday.application.port.StreakReader;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -33,16 +31,16 @@ public class DdayService {
 
     private final DdayGoalRepository ddayGoalRepository;
     private final DdayRecordRepository ddayRecordRepository;
-    private final StreakService streakService;
+    private final StreakReader streakReader;
 
     /**
-     * 목표와 달력을 조회한다. 놓친 날이 있으면 방어권 자동 차감(BE2 StreakService)을 먼저 정산하므로 쓰기 트랜잭션이다.
+     * 목표와 달력을 조회한다. 놓친 날이 있으면 방어권 자동 차감(port StreakReader, reward 가 처리)을 먼저 정산하므로 쓰기 트랜잭션이다.
      * 연속 일수는 서버가 계산한 값이다. (읽은 날 +1, 방어한 날 +0)
      */
     @Transactional
     public DdayResponse get(Long userId) {
         LocalDate today = LocalDate.now();
-        streakService.settleBefore(userId, today);
+        streakReader.settleBefore(userId, today);
 
         List<DdayGoalResponse> goals = ddayGoalRepository.findAllByUserIdOrderByTargetDateAscIdAsc(userId).stream()
                 .map(DdayGoalResponse::from)
@@ -51,7 +49,7 @@ public class DdayService {
         for (DdayRecord record : ddayRecordRepository.findAllByUserIdOrderByRecordDateAsc(userId)) {
             records.put(record.getRecordDate().toString(), record.getStatus().code());
         }
-        StreakCalculator.Summary streak = streakService.summarize(userId, today);
+        StreakReader.Summary streak = streakReader.summarize(userId, today);
         return new DdayResponse(goals, records, streak.currentStreak(), streak.longestStreak());
     }
 
@@ -63,22 +61,6 @@ public class DdayService {
     public DdayResponse save(Long userId, DdaySaveRequest request) {
         saveGoals(userId, request == null ? null : request.goals());
         return get(userId);
-    }
-
-    /**
-     * readDate 날짜를 읽은 날로 기록한다. 독서 완료 보상(BE2)이 세션 종료 날짜로 호출해,
-     * 완료 화면이 자정을 넘겨 열려도 독서한 날에 기록된다.
-     */
-    @Transactional
-    public void markRead(Long userId, LocalDate readDate) {
-        DdayRecord record = ddayRecordRepository.findByUserIdAndRecordDate(userId, readDate).orElse(null);
-        if (record == null) {
-            ddayRecordRepository.save(DdayRecord.create(userId, readDate, DdayRecordStatus.READ));
-            return;
-        }
-        if (record.getStatus() != DdayRecordStatus.READ) {
-            record.changeStatus(DdayRecordStatus.READ);
-        }
     }
 
     /**

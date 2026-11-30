@@ -28,12 +28,12 @@ backend/src/main/java/com/chaekdami/reward/
 ├── application/     ReadingSessionRewardService(독서 완료 보상), RewardService, QuestService,
 │                    ShopService, BoosterService, StreakService, RankingService(주간 랭킹), RewardLedger(잠금·지급·이력),
 │                    port/(ReadingSessionReader, PhotoCertificationChecker, UserNicknameReader,
-│                          WeeklyReadingTimeReader, RankingTargetChecker)
+│                          WeeklyReadingTimeReader, RankingTargetChecker, DdayCalendar)
 ├── domain/          ExperiencePolicy, LevelPolicy, DailyQuest, DailyQuestPicker, WeeklyQuest, StreakCalculator, RankingWeek,
 │                    RewardErrorCode, 엔티티
 └── infrastructure/  Repository, DailyQuestSeeder, WeeklyQuestSeeder, ShopItemSeeder,
                      ReadingSessionRepositoryReader, CertificationPhotoChecker, RewardUserNicknameReader,
-                     ReadingSessionTimeReader(+ReadingSessionTimeQueryRepository), RewardRankingTargetChecker, RankingTargets,
+                     ReadingSessionTimeReader(+ReadingSessionTimeQueryRepository), RewardRankingTargetChecker, RankingTargets, RewardDdayCalendar,
                      RewardCleanupListener
 ```
 
@@ -45,7 +45,8 @@ backend/src/main/java/com/chaekdami/reward/
 |---|---|---|
 | reward → reading | 세션의 독서 시간·쪽수·종료 시각 조회 | port `ReadingSessionReader` |
 | reward → reading | 사진 인증 여부 | port `PhotoCertificationChecker` → `CertificationPhotoChecker`가 `CertificationService.isPhotoCertified` 호출 |
-| reward ↔ dday | 읽은 날 기록, 방어권 정산, 연속일 계산 | 직접 참조 (`DdayService`, `StreakService`) |
+| reward → dday | 읽은 날·방어한 날 기록, 달력 읽기 | port `DdayCalendar` → `RewardDdayCalendar` (`DdayCalendarService`) |
+| dday → reward | 방어권 정산, 연속일 계산 | dday의 port `StreakReader` → `StreakService` |
 | reward → reading | 주간 독서 시간 랭킹 집계 | port `WeeklyReadingTimeReader` → `ReadingSessionTimeReader` (`ReadingSession` 읽기만) |
 | reward → user | 랭킹에 보여줄 닉네임 조회 | port `UserNicknameReader` → `RewardUserNicknameReader` (`UserRepository` 읽기만) |
 | reward → user | 랭킹 대상인지(정지·관리자) 확인 | port `RankingTargetChecker` → `RewardRankingTargetChecker`, 집계 쿼리의 `RankingTargets` (`User` 읽기만) |
@@ -61,5 +62,4 @@ backend/src/main/java/com/chaekdami/reward/
 - ⏳ [TODO-6](../../known-issues.md#todo-6) 레벨 해금 — 미구현
 - 랭킹 화면(앱)은 FE1 `/fe1/ranking` ([specs/008](../../specs/008-ranking-screen/))
 - ⏳ [TODO-28](../../known-issues.md#todo-28) 랜덤박스 · [TODO-29](../../known-issues.md#todo-29) 칭호
-- ⏳ [TODO-19](../../known-issues.md#todo-19) reward ↔ dday 직접 참조
 - 결정 배경: [decisions/0003](../../decisions/0003-reward-on-complete-screen.md), [decisions/0004](../../decisions/0004-dday-records.md)

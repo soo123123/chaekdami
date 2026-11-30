@@ -1,8 +1,6 @@
 package com.chaekdami.reward.application;
 
-import com.chaekdami.dday.domain.DdayRecord;
-import com.chaekdami.dday.domain.DdayRecordStatus;
-import com.chaekdami.dday.infrastructure.DdayRecordRepository;
+import com.chaekdami.reward.application.port.DdayCalendar;
 import com.chaekdami.reward.domain.ShopItemType;
 import com.chaekdami.reward.domain.StreakCalculator;
 import com.chaekdami.reward.domain.UserItem;
@@ -18,18 +16,19 @@ import java.util.Map;
 
 /**
  * 연속 독서(D-day)와 방어권 자동 차감. 연속 기록의 기준은 D-day 달력(dday_records) 하나다.
- * - 읽은 날: 독서 완료 보상이 "읽음"으로 기록한다. (DdayService.markRead)
+ * - 읽은 날: 독서 완료 보상이 "읽음"으로 기록한다. (DdayCalendar.markRead)
  * - 놓친 날: 마지막 기록 다음 날부터 기준일 전날까지 하루마다 방어권 1개를 자동으로 써서 "방어"로 기록한다.
  *   방어권이 떨어지면 거기서 멈추고, 빈 날 때문에 연속이 끊긴다.
  * - 연속 일수가 0이면 지킬 기록이 없으므로 방어권을 쓰지 않는다.
  * - 연속 일수는 읽은 날만 센다. 방어한 날은 끊기지 않게만 하고 +0 이다. (StreakCalculator)
  * 정산은 배치 없이, 달력/보상 상태 조회와 독서 완료 보상 때 그 자리에서 처리한다.
+ * 달력은 dday 도메인이 가지므로 port(DdayCalendar)로 읽고 쓴다. (TODO-19)
  */
 @Service
 @RequiredArgsConstructor
 public class StreakService {
 
-    private final DdayRecordRepository ddayRecordRepository;
+    private final DdayCalendar ddayCalendar;
     private final UserItemRepository userItemRepository;
     private final RewardLedger rewardLedger;
 
@@ -63,7 +62,7 @@ public class StreakService {
                 break;
             }
             shield.deductQuantity(1);
-            ddayRecordRepository.save(DdayRecord.create(userId, missed, DdayRecordStatus.PROTECTED));
+            ddayCalendar.markProtected(userId, missed);
             shieldsUsed++;
         }
         return shieldsUsed;
@@ -77,8 +76,7 @@ public class StreakService {
      */
     @Transactional
     public boolean refundShieldIfProtected(Long userId, LocalDate date) {
-        DdayRecord record = ddayRecordRepository.findByUserIdAndRecordDate(userId, date).orElse(null);
-        if (record == null || record.getStatus() != DdayRecordStatus.PROTECTED) {
+        if (!ddayCalendar.isProtected(userId, date)) {
             return false;
         }
         rewardLedger.lockAccount(userId);
@@ -101,8 +99,8 @@ public class StreakService {
 
     private Map<LocalDate, Boolean> loadDays(Long userId) {
         Map<LocalDate, Boolean> days = new LinkedHashMap<>();
-        for (DdayRecord record : ddayRecordRepository.findAllByUserIdOrderByRecordDateAsc(userId)) {
-            days.put(record.getRecordDate(), record.getStatus() == DdayRecordStatus.READ);
+        for (DdayCalendar.Day day : ddayCalendar.days(userId)) {
+            days.put(day.date(), day.read());
         }
         return days;
     }

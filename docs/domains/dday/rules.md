@@ -17,7 +17,7 @@
 | 규칙 | 값 | 코드 위치 | 상태 |
 |---|---|---|---|
 | 기록 주체 | **서버만** 기록. 클라이언트가 보낸 `records`는 무시 (방어권 없이 "방어"를 만들지 못하게) | `DdayService.save` | ✅ |
-| "읽음" 기록 | 독서 완료 보상 때 **세션 종료 날짜**로 기록 (자정 넘어 완료 화면을 열어도 독서한 날) | `DdayService.markRead` ← `ReadingSessionRewardService` | ✅ |
+| "읽음" 기록 | 독서 완료 보상 때 **세션 종료 날짜**로 기록 (자정 넘어 완료 화면을 열어도 독서한 날) | `DdayCalendarService.markRead` ← `ReadingSessionRewardService` (port `DdayCalendar`) | ✅ |
 | "방어" 기록 | 방어권 자동 정산 때 | `StreakService.settleBefore` | ✅ |
 | 하루 한 건 | UNIQUE (user_id, record_date). 방어였던 날이 읽음으로 바뀔 수 있음 | `DdayRecord` | ✅ |
 

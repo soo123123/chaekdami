@@ -5,8 +5,7 @@ import com.chaekdami.dday.infrastructure.DdayGoalRepository;
 import com.chaekdami.dday.infrastructure.DdayRecordRepository;
 import com.chaekdami.dday.presentation.dto.DdayResponse;
 import com.chaekdami.dday.presentation.dto.DdaySaveRequest;
-import com.chaekdami.reward.application.StreakService;
-import com.chaekdami.reward.domain.StreakCalculator;
+import com.chaekdami.dday.application.port.StreakReader;
 import com.chaekdami.user.application.event.UserWithdrawnEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,14 +38,14 @@ class DdayServiceTest {
     @Mock
     private DdayRecordRepository ddayRecordRepository;
     @Mock
-    private StreakService streakService;
+    private StreakReader streakReader;
     @InjectMocks
     private DdayService ddayService;
 
     @BeforeEach
     void setUp() {
-        lenient().when(streakService.summarize(eq(USER_ID), any(LocalDate.class)))
-                .thenReturn(new StreakCalculator.Summary(4, 7));
+        lenient().when(streakReader.summarize(eq(USER_ID), any(LocalDate.class)))
+                .thenReturn(new StreakReader.Summary(4, 7));
     }
 
     @Test
@@ -61,8 +60,8 @@ class DdayServiceTest {
     void 조회하면_놓친_날을_먼저_정산하고_서버가_계산한_연속_일수를_준다() {
         DdayResponse response = ddayService.get(USER_ID);
 
-        InOrder order = inOrder(streakService, ddayRecordRepository);
-        order.verify(streakService).settleBefore(eq(USER_ID), any(LocalDate.class));
+        InOrder order = inOrder(streakReader, ddayRecordRepository);
+        order.verify(streakReader).settleBefore(eq(USER_ID), any(LocalDate.class));
         order.verify(ddayRecordRepository).findAllByUserIdOrderByRecordDateAsc(USER_ID);
         assertThat(response.currentStreak()).isEqualTo(4);
         assertThat(response.longestStreak()).isEqualTo(7);

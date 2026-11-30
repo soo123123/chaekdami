@@ -1,11 +1,11 @@
 package com.chaekdami.reward.application;
 
-import com.chaekdami.dday.application.DdayService;
 import com.chaekdami.reading.application.CertificationService;
 import com.chaekdami.reading.application.CertificationVerifier;
 import com.chaekdami.reading.infrastructure.CertificationRepository;
 import com.chaekdami.reading.infrastructure.ReadingRecordRepository;
 import com.chaekdami.reading.infrastructure.ai.PageTextExtractor;
+import com.chaekdami.reward.application.port.DdayCalendar;
 import com.chaekdami.reward.application.port.ReadingSessionReader;
 import com.chaekdami.reward.domain.RewardAccount;
 import com.chaekdami.reward.domain.StreakCalculator;
@@ -78,7 +78,7 @@ class ReadingSessionRewardTransactionTest {
         context.registerBean(RewardLedger.class, () -> rewardLedger);
         context.registerBean(RewardService.class, () -> rewardService);
         context.registerBean(QuestService.class, () -> questService);
-        context.registerBean(DdayService.class, () -> mock(DdayService.class));
+        context.registerBean(DdayCalendar.class, () -> mock(DdayCalendar.class));
         context.registerBean(StreakService.class, () -> streakService);
         context.registerBean(ReadingSessionReader.class, () -> sessionReader);
         context.registerBean(ReadingSessionRewardRepository.class, () -> rewardRepository);
