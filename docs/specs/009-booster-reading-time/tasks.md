@@ -40,5 +40,5 @@
 - [x] 9.3 ISSUE-BUG-9(`fix/be2-reward-status`) 병합 뒤 main을 받아 맞추기 — 그 브랜치의 `RewardServiceTest`가 이 스펙에서 지운 조회 메서드를 쓰므로 함께 고친다
 - [x] 9.4 FE2에게 응답 필드 변경과 병합 시기 확인 (design ⑤) — 2026-11-29 FE2 답
 - [ ] 9.5 최신 빌드로 30분보다 긴 독서 재테스트 (사람) — R4.2
-- [ ] 9.6 **docs 반영**: design ④의 문서 전부 수정 — 검증: `python3 scripts/harness/docs-check.py` (서버 내용은 2026-11-24 반영, 앱 반영 남음)
+- [x] 9.6 **docs 반영**: design ④의 문서 전부 수정 — 검증: `python3 scripts/harness/docs-check.py` (서버 내용은 2026-11-24 반영, 앱 표시는 2026-11-30 reward rules 3장에 반영)
 - [ ] 9.7 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신

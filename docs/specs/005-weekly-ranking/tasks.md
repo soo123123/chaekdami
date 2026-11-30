@@ -48,7 +48,7 @@
 ## 9. 마무리
 
 - [x] 9.1 전체 테스트 — 검증: `cd backend && ./gradlew test` (javac로 컴파일 후 JUnit 248개 통과. DB 없이 앱 설정을 띄워 JPQL 파싱·빈 충돌 없음 확인)
-- [ ] 9.2 계약 검사 — 검증: `python3 scripts/harness/contract-check.py` (이 PC에 python 없음. 앱에서 아직 부르지 않음)
+- [x] 9.2 계약 검사 — 검증: `python3 scripts/harness/contract-check.py` (2026-11-30 main에서 통과)
 - [x] 9.3 **docs 반영**: design ④의 문서 전부 수정 — 검증: `python3 scripts/harness/docs-check.py` (python 없어 실행 못 함, 링크는 직접 확인)
 - [ ] 9.4 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신 (10번 확인 뒤)
 
