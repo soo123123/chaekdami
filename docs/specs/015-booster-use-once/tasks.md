@@ -14,7 +14,7 @@
       검증: design 상태 줄
 - [x] 1.2 009 브랜치를 받아 그 위에서 구현 (design 변경 기록 2026-11-29). 009는 아직 main 병합 전
       검증: `git merge-base --is-ancestor origin/feature/009-booster-reading-time HEAD`
-- [ ] 1.3 PR 59가 main에 병합된 뒤 main을 받고 015 PR 병합
+- [x] 1.3 PR 59가 main에 병합된 뒤 main을 받고 015 PR 병합 (2026-11-30 main 반영, PR 병합은 아래 9 뒤)
       검증: `git merge-base --is-ancestor origin/feature/009-booster-reading-time origin/main`
 
 ## 2. 서버 (BE2)
@@ -30,11 +30,11 @@
 
 ## 3. 앱 (FE2)
 
-PR 55 (`fix/fe2-booster-retry`)에서 진행. 병합되면 체크한다. 실제 서버의 409 확인은 2가 병합된 뒤에 한다.
+PR 55 (`fix/fe2-booster-retry`)로 main에 병합됨 (2026-11-28). 실제 서버의 409 확인은 2가 병합된 뒤에 한다.
 
-- [ ] 3.1 부스터 사용 요청에 보유 개수 전송 — R2.1
+- [x] 3.1 부스터 사용 요청에 보유 개수 전송 — R2.1
       검증: `cd frontend && npx tsc --noEmit`
-- [ ] 3.2 실패 뒤 다시 조회한 개수로 안내, 위젯 갱신, 자동 재시도 없음 — R2.2~R2.4
+- [x] 3.2 실패 뒤 다시 조회한 개수로 안내, 위젯 갱신, 자동 재시도 없음 — R2.2~R2.4
       검증: 개발 환경에서 409와 응답 끊김 확인
 
 ## 9. 마무리
