@@ -1,4 +1,4 @@
-> 상태: in-progress · 작성: 2026-11-29 · 기준: main@fd5f9f3 · 담당: BE2
+> 상태: done · 작성: 2026-11-29 · 기준: main@fd5f9f3 · 담당: BE2
 > 요구사항: [requirements.md](./requirements.md) · 설계: [design.md](./design.md)
 
 # 021 · 쪽수 경험치 상한 — Tasks
@@ -26,4 +26,4 @@
 - [x] 9.1 전체 테스트 — 검증: `cd backend && ./gradlew test` (2026-11-29 Java 21·H2로 직접 실행 478/478, 앱 실행 테스트 포함. 고치기 전에는 새 예시 6개 실패)
 - [x] 9.2 계약 검사 — 검증: `python3 scripts/harness/contract-check.py`
 - [x] 9.3 **docs 반영**: design ④의 문서 전부 수정 (reward rules·api. known-issues SEC-3 비고는 main에 반영, 해결은 019와 함께) — 검증: `python3 scripts/harness/docs-check.py`
-- [ ] 9.4 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신
+- [x] 9.4 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신

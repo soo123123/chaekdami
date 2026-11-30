@@ -1,4 +1,4 @@
-> 기준: main@82df578 + 스펙 004 + 스펙 005 + 스펙 013 · 최종 확인: 2026-11-25 · 담당: BE2
+> 기준: main@82df578 + 스펙 004 + 스펙 005 + 스펙 013 + 스펙 015 · 최종 확인: 2026-11-29 · 담당: BE2
 
 # reward 규칙
 
@@ -69,6 +69,7 @@
 | 효과 | 독서 경험치 2배 | `ExperiencePolicy.BOOSTER_MULTIPLIER` | ✅ |
 | 효과 시간 | 1개당 **책 읽는 시간** 30분. 읽지 않거나 일시정지하면 줄지 않고, 남으면 다음 독서에 이어서 쓴다. 유효 기간 없음 | `ExperiencePolicy.BOOSTER_DURATION`, `UserBuff.consume` | ✅ |
 | 남아 있을 때 또 쓰면 | 30분짜리가 하나 더 생김 (배율은 그대로). 켠 순서대로 쓴다 | `BoosterService.use` | ✅ |
+| 중복 사용 방지 | 요청의 `ownedBoosters`가 서버의 부스터 보유 개수(부스터 상품 전체 합)와 다르면 쓰지 않음. 보상 계정을 잠근 뒤, "부스터 없음"보다 먼저 비교. 보내지 않으면 비교하지 않음 | `BoosterService.use` | ✅ (스펙 015) |
 | 적용 범위 | 독서 경험치(시간 + 쪽수)만. 퀘스트 보상·사진 보너스에는 미적용 | `RewardService.grantReadingExperience` | ✅ |
 | 적용 시간 | 부스터마다 남은 시간, 켠 뒤 세션 종료(저장)까지 지난 시간, 아직 적용되지 않은 독서 시간 중 가장 작은 값 | `UserBuff.consume` | ✅ |
 | 추가 경험치 | 독서 경험치에 적용 시간 **비율만큼만** 추가 (반올림) | `ExperiencePolicy.boostedExperience(exp, boostedSeconds, durationSeconds)` | ✅ |

@@ -1,4 +1,4 @@
-> 상태: in-progress · 작성: 2026-11-29 · 기준: main@fd5f9f3 · 담당: BE2 · 승인: BE2(2026-11-29)
+> 상태: done · 작성: 2026-11-29 · 기준: main@fd5f9f3 · 담당: BE2 · 승인: BE2(2026-11-29)
 > 요구사항: [requirements.md](./requirements.md)
 
 # 021 · 쪽수 경험치 상한 — Design

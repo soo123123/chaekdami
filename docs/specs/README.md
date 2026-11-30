@@ -56,14 +56,15 @@
 | 006 | [review-delete](./006-review-delete/) — 리뷰(별점) 삭제 API | done | BE3 |
 | 007 | [admin-users](./007-admin-users/) — 관리자 회원 목록·정지·역할 변경 API | done | BE3 |
 | 008 | [ranking-screen](./008-ranking-screen/) — 주간 랭킹 화면과 하단 탭 (앱) | done | FE1 |
-| 009 | [booster-reading-time](./009-booster-reading-time/) — 부스터는 책 읽는 동안에만 시간이 흐름 | in-progress (서버 구현 완료, 앱 수정·확인 남음) | BE2 (+FE2, FE1) |
+| 009 | [booster-reading-time](./009-booster-reading-time/) — 부스터는 책 읽는 동안에만 시간이 흐름 | in-progress (서버·앱 main 병합됨, 실기기 재테스트 남음) | BE2 (+FE2, FE1) |
 | 010 | [nickname-change](./010-nickname-change/) — 닉네임 변경 API | done | BE3 |
 | 011 | [request-limits](./011-request-limits/) — 신고·비밀번호 재설정 요청 제한 | done | BE3 |
 | 012 | [community-report](./012-community-report/) — 공개 독후감·문장의 신고와 블라인드, 정지 회원 글 숨김 | done | BE3 |
 | 013 | [weekly-quest](./013-weekly-quest/) — 주간 퀘스트 | in-progress (구현·docs 완료, PR 올림, DB·앱 확인 남음) | BE2 (+FE2) |
 | 014 | [reading-reminder](./014-reading-reminder/) — 기기 로컬 독서 알림과 복귀 알림 | done | BE3 |
+| 015 | [booster-use-once](./015-booster-use-once/) — 부스터 사용 중복 방지 (ISSUE-BUG-33) | in-progress (009 병합됨, PR 준비) | BE2 (+FE2) |
 | 016 | [shop-purchase-once](./016-shop-purchase-once/) — 상점 구매 중복 방지 (ISSUE-BUG-35) | in-progress | BE2 (+FE2) |
 | 017 | [certification-duplicate-linked](./017-certification-duplicate-linked/) — 사진 재사용 확인을 세션에 쓴 인증으로 한정 (ISSUE-BUG-24) | done | BE1 |
 | 018 | [single-device-login](./018-single-device-login/) — 단일 기기 로그인과 재발급 응답 끊김 허용 (TODO-47·51) | done | BE3 |
 | 020 | [book-recommendation](./020-book-recommendation/) — 내 서재 기반 LLM 책 추천 3권, 도서 검색 화면 (TODO-27) | done | BE1 (+FE1) |
-| 021 | [page-experience-cap](./021-page-experience-cap/) — 쪽수 경험치 상한 (ISSUE-SEC-3 경험치 부분) | in-progress | BE2 (+BE1) |
+| 021 | [page-experience-cap](./021-page-experience-cap/) — 쪽수 경험치 상한 (ISSUE-SEC-3 경험치 부분) | done | BE2 (+BE1) |

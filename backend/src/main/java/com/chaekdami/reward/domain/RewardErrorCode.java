@@ -16,6 +16,7 @@ public enum RewardErrorCode implements ErrorCode {
     READING_SESSION_NOT_FOUND("REWARD_005", 404, "독서 세션을 찾을 수 없습니다."),
     NO_BOOSTER("REWARD_006", 400, "사용할 수 있는 경험치 부스터가 없습니다."),
     READING_SESSION_TOO_SHORT("REWARD_007", 400, "독서 시간이 3분 미만인 세션은 보상을 받을 수 없습니다."),
+    BOOSTER_COUNT_CHANGED("REWARD_008", 409, "부스터 보유 개수가 달라졌습니다. 개수를 확인해 주세요."),
     QUEST_NOT_COMPLETED("QUEST_001", 400, "아직 달성하지 못한 퀘스트입니다."),
     QUEST_ALREADY_REWARDED("QUEST_002", 400, "이미 보상을 수령한 퀘스트입니다."),
     SHOP_ITEM_NOT_FOUND("SHOP_001", 404, "판매 중인 상품을 찾을 수 없습니다."),

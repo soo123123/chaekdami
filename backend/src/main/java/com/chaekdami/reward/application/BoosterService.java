@@ -29,9 +29,21 @@ public class BoosterService {
     private final UserBuffRepository userBuffRepository;
     private final RewardLedger rewardLedger;
 
+    /**
+     * @param ownedBoosters 앱이 알고 있는 부스터 보유 개수. null 이면 비교하지 않는다.
+     *                      응답이 끊긴 사용을 다시 보내면 서버의 개수와 달라지므로, 다르면 쓰지 않는다. (스펙 015)
+     */
     @Transactional
-    public BoosterUseResult use(Long userId) {
+    public BoosterUseResult use(Long userId, Integer ownedBoosters) {
+        if (ownedBoosters != null && ownedBoosters < 0) {
+            throw new IllegalArgumentException("보유 개수는 0 이상이어야 합니다. (입력: " + ownedBoosters + ")");
+        }
         rewardLedger.lockAccount(userId);
+        // 잠근 뒤에 세야 먼저 처리된 사용이 반영된다. 마지막 1개가 이미 쓰였을 수 있어 "부스터 없음"보다 먼저 비교한다.
+        if (ownedBoosters != null && ownedBoosters
+                != userItemRepository.sumQuantityByUserIdAndItemType(userId, ShopItemType.EXPERIENCE_BOOSTER)) {
+            throw new RewardException(RewardErrorCode.BOOSTER_COUNT_CHANGED);
+        }
         UserItem booster = userItemRepository
                 .findAllInStockByUserIdAndItemType(userId, ShopItemType.EXPERIENCE_BOOSTER).stream()
                 .findFirst()
