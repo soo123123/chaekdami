@@ -10,13 +10,18 @@ import lombok.NoArgsConstructor;
 @Table(
         name = "books",
         uniqueConstraints = @UniqueConstraint(
-                name = "uk_books_user_id_item_id",
+                name = Book.ITEM_UNIQUE_CONSTRAINT,
                 columnNames = {"user_id", "item_id"}   // 같은 YES24 책을 내 서재에 두 번 담지 못하게 (수동 책은 item_id가 null이라 제한 없음)
         )
 )
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)   // JPA용 기본 생성자 (외부에서 new Book() 금지)
 public class Book {
+
+    // 같은 사용자·같은 YES24 책 중복 방지 제약 이름 (저장 실패가 중복 때문인지 구분할 때 사용)
+    public static final String ITEM_UNIQUE_CONSTRAINT = "uk_books_user_id_item_id";
+    // 길이를 정하지 않은 문자열 칸(VARCHAR)의 최대 글자 수
+    public static final int MAX_TEXT_LENGTH = 255;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

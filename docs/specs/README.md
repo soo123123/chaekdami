@@ -62,5 +62,7 @@
 | 013 | [weekly-quest](./013-weekly-quest/) — 주간 퀘스트 | in-progress (구현·docs 완료, PR 올림, DB·앱 확인 남음) | BE2 (+FE2) |
 | 014 | [reading-reminder](./014-reading-reminder/) — 기기 로컬 독서 알림과 복귀 알림 | done | BE3 |
 | 016 | [shop-purchase-once](./016-shop-purchase-once/) — 상점 구매 중복 방지 (ISSUE-BUG-35) | in-progress | BE2 (+FE2) |
+| 017 | [certification-duplicate-linked](./017-certification-duplicate-linked/) — 사진 재사용 확인을 세션에 쓴 인증으로 한정 (ISSUE-BUG-24) | done | BE1 |
 | 018 | [single-device-login](./018-single-device-login/) — 단일 기기 로그인과 재발급 응답 끊김 허용 (TODO-47·51) | done | BE3 |
+| 020 | [book-recommendation](./020-book-recommendation/) — 내 서재 기반 LLM 책 추천 3권, 도서 검색 화면 (TODO-27) | done | BE1 (+FE1) |
 | 021 | [page-experience-cap](./021-page-experience-cap/) — 쪽수 경험치 상한 (ISSUE-SEC-3 경험치 부분) | in-progress | BE2 (+BE1) |
