@@ -1,6 +1,6 @@
 import { toReviewDetail, ROUTES } from '@/constants/routes';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import {
   View,
@@ -12,6 +12,8 @@ import {
   Alert,
   ActivityIndicator,
   Switch,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { goBackOr } from '@/utils/navigation';
 import { HIT_SLOP } from '@/constants/layout';
@@ -19,17 +21,44 @@ import { HIT_SLOP } from '@/constants/layout';
 import {
   router,
   useLocalSearchParams,
+  useNavigation,
 } from 'expo-router';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/common/Icon';
+import { showToast } from '@/components/Toast';
+import { onSessionEnding } from '@/utils/sessionEvents';
 
 import {
   BOOK_REPORT_MAX_LENGTH,
   getReadingReview,
   saveBookReport,
 } from '../api/reviewApi';
+import { useBookTitle } from '../hooks/useBookTitle';
+
+/** 저장하지 않은 내용이 있을 때 나갈지 묻는다 (TODO-31) */
+function confirmLeave(): Promise<boolean> {
+  const title = '작성을 그만둘까요?';
+  const message = '저장하지 않은 내용은 사라져요.';
+
+  if (Platform.OS === 'web') {
+    return Promise.resolve(window.confirm(`${title}
+${message}`));
+  }
+
+  return new Promise((resolve) => {
+    Alert.alert(
+      title,
+      message,
+      [
+        { text: '계속 쓰기', style: 'cancel', onPress: () => resolve(false) },
+        { text: '나가기', style: 'destructive', onPress: () => resolve(true) },
+      ],
+      { cancelable: false }
+    );
+  });
+}
 
 /**
  * 독후감 작성·수정 화면.
@@ -39,6 +68,7 @@ import {
  */
 const ReviewWriteScreen = () => {
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
   const params = useLocalSearchParams<{
     readingRecordId?: string;
   }>();
@@ -51,6 +81,15 @@ const ReviewWriteScreen = () => {
   const [round, setRound] = useState<number | null>(null);
   const [canWrite, setCanWrite] = useState(true);
   const [isEditMode, setIsEditMode] = useState(false);
+  const [bookId, setBookId] = useState<number | null>(null);
+  const book = useBookTitle(bookId);
+
+  // 불러온(또는 처음) 값. 지금 값과 다르면 나갈 때 확인한다
+  const [savedContent, setSavedContent] = useState('');
+  const [savedPublic, setSavedPublic] = useState(false);
+  const isDirty = content !== savedContent || isPublic !== savedPublic;
+  // 저장을 마쳤거나 로그인 세션이 끝나면 확인 없이 나간다
+  const allowLeaveRef = useRef(false);
 
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(hasRecordId);
@@ -73,11 +112,14 @@ const ReviewWriteScreen = () => {
 
         setRound(data.round);
         setCanWrite(data.canWrite);
+        setBookId(data.bookId);
 
         if (data.bookReport) {
           setIsEditMode(true);
           setContent(data.bookReport.content);
           setIsPublic(data.bookReport.isPublic);
+          setSavedContent(data.bookReport.content);
+          setSavedPublic(data.bookReport.isPublic);
         }
       } catch (error) {
         console.error('독후감 불러오기 실패:', error);
@@ -94,6 +136,32 @@ const ReviewWriteScreen = () => {
     };
   }, [hasRecordId, readingRecordId]);
 
+  // 뒤로 가기(버튼·제스처·Android 뒤로 가기) 때 저장하지 않은 내용이 있으면 묻는다
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', (event) => {
+        if (allowLeaveRef.current || !isDirty) return;
+
+        event.preventDefault();
+
+        void confirmLeave().then((leave) => {
+          if (!leave) return;
+
+          allowLeaveRef.current = true;
+          navigation.dispatch(event.data.action);
+        });
+      }),
+    [navigation, isDirty]
+  );
+
+  useEffect(
+    () =>
+      onSessionEnding(() => {
+        allowLeaveRef.current = true;
+      }),
+    []
+  );
+
   const handleSave = async () => {
     if (!content.trim()) {
       Alert.alert('독후감 확인', '독후감 내용을 입력해주세요.');
@@ -108,6 +176,8 @@ const ReviewWriteScreen = () => {
         isPublic,
       });
 
+      allowLeaveRef.current = true;
+      showToast(isEditMode ? '독후감을 수정했어요.' : '독후감을 저장했어요.');
       router.replace(toReviewDetail(readingRecordId));
     } catch (error) {
       console.error('독후감 저장 실패:', error);
@@ -155,6 +225,11 @@ const ReviewWriteScreen = () => {
   }
 
   return (
+    // 키보드가 입력칸·저장 버튼을 가리지 않게 화면을 올린다 (iOS. Android는 창 크기가 줄어든다)
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
     <ScrollView
       style={styles.container}
       contentContainerStyle={[styles.content, containerPadding]}
@@ -184,6 +259,13 @@ const ReviewWriteScreen = () => {
         <Icon name="pencil" size={30} color="#4f7658" />
 
         <View style={styles.guideContent}>
+          {book && (
+            <Text style={styles.bookTitle} numberOfLines={2}>
+              {book.title}
+              {book.author ? <Text style={styles.bookAuthor}> · {book.author}</Text> : null}
+            </Text>
+          )}
+
           <Text style={styles.guideTitle}>
             {round !== null ? `${round}회독 독후감` : '독후감'}
             {isEditMode ? ' · 수정' : ''}
@@ -251,6 +333,7 @@ const ReviewWriteScreen = () => {
         )}
       </TouchableOpacity>
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -297,6 +380,18 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 14,
   },
+  bookTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#4f7658',
+    marginBottom: 4,
+  },
+
+  bookAuthor: {
+    fontWeight: '400',
+    color: '#888888',
+  },
+
   guideTitle: {
     fontSize: 15,
     fontWeight: 'bold',
