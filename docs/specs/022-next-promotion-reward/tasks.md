@@ -1,4 +1,4 @@
-> 상태: in-progress · 작성: 2026-11-30 · 기준: feature/009-booster-reading-time@260f8a2 · 담당: BE2 (+FE2)
+> 상태: done · 작성: 2026-11-30 · 기준: feature/009-booster-reading-time@260f8a2 · 담당: BE2 (+FE2)
 > 요구사항: [requirements.md](./requirements.md) · 설계: [design.md](./design.md)
 
 # 022 · 보상 조회에 다음 레벨 승급 보상 — Tasks
@@ -30,4 +30,4 @@
 - [x] 9.2 전체 테스트 — 검증: `cd backend && ./gradlew test` (2026-11-30 009 위에서 Java 21·H2로 직접 실행 510/510. 다음 레벨 대신 지금 레벨로 계산하면 7개 실패)
 - [x] 9.3 계약 검사 — 검증: `python3 scripts/harness/contract-check.py`
 - [x] 9.4 **docs 반영**: design ④의 문서 전부 수정 (reward api. 해결 처리는 서버·앱 병합 뒤) — 검증: `python3 scripts/harness/docs-check.py`
-- [ ] 9.5 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신
+- [x] 9.5 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신 (2026-12-04, 앱 PR 90 병합 뒤)
