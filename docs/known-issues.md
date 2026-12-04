@@ -58,7 +58,6 @@
 | <a id="issue-limit-3"></a>ISSUE-LIMIT-3 | BE1 | 낮음 | 열림 | 세션 목록 응답의 `status`·`currentPage`·`progressRate`는 회차에서 읽는다 | 저장 당시 값이 아니라 회차의 현재 값이 나온다 | `ReadingSessionResponse` | [reading/api](./domains/reading/api.md#get-apireading-recordsidsessions) | — |
 | <a id="issue-limit-4"></a>ISSUE-LIMIT-4 | FE2 (+FE1, BE2) | 높음 | 진행 중 (스펙 023) | 독서 보상 요청은 독서 완료 화면에서만 보낸다 (스펙 001의 알려진 제한) | 실패한 채 나가거나 앱이 꺼지면 보상과 D-day 읽은 날을 놓친다. 서버 정산 기능 필요 | 앱 `useReadingComplete`, 서버 보상 | — | 2026-12-01 B안(보상 조회 때 서버 정산)으로 스펙 023 requirements 작성, main에 병합 (PR 91, 2026-12-04). BE2 답(2026-12-04): Q1 최근 7일 안에 끝난 세션만, Q2 `GET /api/dday`도 정산, Q4 한 번에 최대 10개, Q5 응답은 바꾸지 않고 끝난 지 10분이 안 된 세션은 정산하지 않음. design은 BE2가 작성(`docs/023-reward-settlement-design` 브랜치), FE2 승인(2026-12-04). requirements에 답 반영(FE2, 2026-12-04, R1.6~R1.8·R3.1)·진행 중 작업 등록. BE2 구현 시작 대기 |
 | <a id="issue-limit-9"></a>ISSUE-LIMIT-9 | BE2 | 낮음 | 열림 | 상점 구매 중복 방지는 앱이 보낸 `ownedQuantity`와 서버의 보유 개수를 비교한다 (스펙 016) | 방어권 자동 차감과 겹치면 ① 자동 차감 뒤 예전 화면에서 구매하면 한 번 409가 난다 (다시 조회하면 살 수 있고 재화는 차감되지 않음) ② 구매가 처리된 뒤 자동 차감으로 개수가 원래대로 돌아오면 다시 보낸 요청을 막지 못한다 | `ShopService.purchase` | [reward/rules](./domains/reward/rules.md) | 016 | 스펙 016 requirements "범위 밖"의 한계. 여러 기기에서 개수가 우연히 같아지는 경우는 TODO-47(단일 기기 로그인)로 사라질 예정이라 제외 (일반 회원은 스펙 018, PR 69로 해결. 관리자는 여러 기기 허용). PR 57로 main에 들어옴 (2026-11-26). 도메인 문서 ⚠️ 표시는 PR 61로 추가 (reward/rules 5장) |
-| <a id="issue-bug-38"></a>ISSUE-BUG-38 | BE3 | 낮음 | 진행 중 (`fix/be3-reminder-title-emoji`) | 미접속 알림 제목 끝에 이모지(🥺 😢 😤 💢 🔥 🏳️)를 붙인다 | iOS 시뮬레이터 잠금화면·알림 센터에서 제목의 이모지가 `?` 상자로 보였다. 코드의 글자는 올바른 이모지라 시뮬레이터 글꼴 문제로 보이나 실기기는 확인하지 않음 | 앱 `reminderMessages` | [reminder/rules](./domains/reminder/rules.md) | — | iOS 실기기에서 확인 필요. 실기기에서 정상이면 닫는다 (FE1, 2026-11-29). 기기 글꼴에 따라 깨질 수 있어 제목에서 이모지를 빼기로 함 (BE3, 2026-12-04) |
 
 ## 2. ⏳ 할 일
 
@@ -114,6 +113,7 @@
 
 | ID | 해결 | 날짜 | 스펙 |
 |---|---|---|---|
+| ISSUE-BUG-38 미접속 알림 제목의 이모지가 깨져 보임 | 기기 글꼴에 따라 깨질 수 있어 미접속·복귀 알림 제목 6개에서 이모지를 빼고, 알림 문구에 이모지를 넣지 않기로 함 (BE3 결정, PR 93) | 2026-12-04 | — |
 | ISSUE-DATA-4 로그아웃 뒤 이전 사용자 상태가 남음 | 서재 테마 계정별 저장(PR 64), 로그아웃 때 최근 검색어·적용 테마 비우기(PR 73, FE1). 로그인·로그아웃·세션 만료·탈퇴·비밀번호 변경·시작 때 토큰 없음·로그인 뒤 홈 이동 7곳에서 최상위 화면 기록을 한 화면으로 바꿈 (`resetRootTo`, PR 92, FE2). 웹에서 재현·확인, Android 실기기 뒤로 가기는 확인 전 | 2026-12-04 | — |
 | TODO-49 보상 조회에 다음 레벨 승급 보상 재화 추가 | `GET /api/rewards`에 `nextPromotionReward`(서버 `LevelPolicy.promotionReward`와 같은 값) 추가 (PR 80), 앱 레벨 화면이 "다음 레벨에 오르면 재화 N개를 받아요."로 표시하고 값이 없으면 금액 없이 안내 (PR 90). 앱은 규칙을 복사하지 않음 | 2026-12-04 | [022](./specs/022-next-promotion-reward/) |
 | TODO-46 (아이디어) 독서 알림의 여러 기기 동기화 | 아이디어 변경: 여러 기기 동기화는 만들지 않고 단일 기기 로그인(TODO-47)으로 대신함. 일반 회원은 한 기기에서만 로그인되므로, 다른 기기에서 로그인하면 이 기기의 예약은 앱을 다시 열어 401을 받을 때 모두 취소됨 (그 전까지는 옛 예약이 남을 수 있음) | 2026-11-30 | [018](./specs/018-single-device-login/) |
