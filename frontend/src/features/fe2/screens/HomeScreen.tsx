@@ -266,7 +266,10 @@ export default function HomeScreen() {
         setBookError(booksResult.status === 'rejected');
 
         if (questResult.status === 'fulfilled') {
-          const quests = questResult.value;
+          // 주간 퀘스트(EXP)는 빼고 일일 퀘스트(DDAY)만 보여준다 (TODO-5)
+          const quests = questResult.value.filter(
+            (quest) => quest.type === 'DDAY'
+          );
 
           setQuestItems(
             quests.slice(0, 3).map((quest) => ({
