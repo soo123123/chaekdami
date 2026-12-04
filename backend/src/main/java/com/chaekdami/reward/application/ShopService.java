@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ShopService {
 
-    /** 한 번에 구매할 수 있는 최대 수량. 요청 DTO 의 @Max 와 같은 값으로 맞춘다. */
+    /** 한 번에 구매할 수 있는 최대 수량. 요청 DTO 에는 범위 검사가 없고 purchase 에서 1 이상 이 값 이하인지 검사한다. */
     public static final int MAX_PURCHASE_QUANTITY = 99;
 
     private final ShopItemRepository shopItemRepository;

@@ -82,7 +82,7 @@ class WeeklyQuestTest {
     @Test
     void 다섯_번_읽으면_한_번만_지급하고_이력에_사용자_퀘스트_번호를_남긴다() {
         for (int i = 0; i < 6; i++) {
-            questService.recordReadingSession(204L, 180);
+            questService.recordReadingSession(204L, 180, LocalDateTime.now());
         }
 
         assertThat(jdbc.queryForList("""
