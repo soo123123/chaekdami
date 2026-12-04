@@ -35,6 +35,6 @@
 - [x] 9.2 계약 검사 — 검증: `python3 scripts/harness/contract-check.py`
 - [x] 9.3 PR 34·35·42 병합 뒤 main을 받아 맞추기. PR은 35 다음에 올린다 (2026-11-26 main@6bd51e8 반영, 409/409 통과)
 - [ ] 9.4 실제 PostgreSQL에서 `quests`에 `WEEKLY` 저장, 주간 생성·지급 확인 (사람)
-- [ ] 9.5 앱 퀘스트 화면 주간 탭, 홈·마이페이지·독서 완료 화면 확인 (사람)
+- [x] 9.5 앱 퀘스트 화면 주간 탭, 홈·마이페이지·독서 완료 화면 확인 (사람) — 2026-12-04 FE2 웹 확인(모의 서버). 홈 오늘의 퀘스트를 일일만 보이게, 퀘스트 화면 제목·주간 설명 문구 수정
 - [x] 9.6 **docs 반영**: design ④의 문서 전부 수정 — 검증: `python3 scripts/harness/docs-check.py`
 - [ ] 9.7 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신
