@@ -1,4 +1,4 @@
-> 기준: main@373ef03 · 최종 확인: 2026-11-30 · 담당: BE2
+> 기준: main@373ef03 + 스펙 023 · 최종 확인: 2026-12-04 · 담당: BE2
 
 # dday API
 
@@ -15,9 +15,9 @@
 
 ## GET /api/dday
 
-**놓친 날이 있으면 방어권 자동 정산을 먼저 처리**하므로 조회지만 데이터가 바뀔 수 있다.
+조회지만 데이터가 바뀔 수 있다. 응답 전에 **받지 못한 독서 보상 정산**(그 세션 날짜가 "읽음"으로 기록됨, [reward rules §1](../reward/rules.md#받지-못한-보상-정산), 스펙 023)을 먼저 하고, 이어서 **놓친 날 방어권 자동 정산**을 한다. 정산이 실패해도 조회는 정상 응답한다.
 
-코드: `DdayController.get` → `DdayService.get`
+코드: `DdayController.get` → port `ReadingRewardSettler` → `DdayService.get`
 
 ```json
 {

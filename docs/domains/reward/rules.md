@@ -1,4 +1,4 @@
-> 기준: main@373ef03 · 최종 확인: 2026-11-30 · 담당: BE2
+> 기준: main@373ef03 + 스펙 023 · 최종 확인: 2026-12-04 · 담당: BE2
 
 # reward 규칙
 
@@ -34,6 +34,22 @@
 | 보상 거절 최소 시간 | 3분 미만 | `ReadingSession.MIN_SECONDS` | ✅ |
 | 퀘스트·D-day 기준 날짜 | 세션 종료 날짜 (`endedAt`) | `grantBase` | ✅ |
 | 사진 인증 조회 실패 시 | 기본 보상만 지급, 추가 보상 건너뜀. 조회는 보상 트랜잭션을 시작하기 전에 끝내서, 실패해도 기본 보상이 취소되지 않음 | `isPhotoCertified` | ✅ |
+
+### 받지 못한 보상 정산
+
+완료 화면 요청이 실패한 채 나가거나 앱이 꺼진 세션은 `GET /api/rewards`·`GET /api/dday` 때 서버가 대신 지급한다 (스펙 023). 지급은 위 `grant`를 그대로 불러 결과가 같고, 같은 세션은 한 번만 지급된다.
+
+| 규칙 | 값 | 코드 위치 | 상태 |
+|---|---|---|---|
+| 대상 | 보상 기록(`reading_session_rewards`)이 없는 내 세션 중 3분 이상 | `ReadingSessionRewardRepository.findUnrewardedSessionIds` | ✅ |
+| 끝난 시각 범위 | 지금 − 7일 ~ 지금 − 10분 (서버 시각). 7일보다 오래된 세션은 정산하지 않음 | `ReadingRewardSettlementService.SETTLEMENT_PERIOD` | ✅ |
+| 정산 대기 | 끝난 지 10분이 안 된 세션은 건너뜀. 저장 직후에는 완료 화면이 직접 받아 획득 강조(`baseGranted=true`)를 보여준다 | `ReadingRewardSettlementService.SETTLEMENT_DELAY` | ✅ |
+| 한 번에 정산 | 끝난 순서대로 최대 10개, 남은 것은 다음 조회 때 | `ReadingRewardSettlementService.MAX_SESSIONS_PER_REQUEST` | ✅ |
+| 순서 | 조회 트랜잭션 밖에서 먼저 정산하고(세션마다 트랜잭션), 그 뒤 방어권 정산·조회. 그 세션 날짜에 방어권을 쓰지 않는다 | `RewardController`, `DdayController` | ✅ |
+| 실패 | 경고 로그 후 그 조회의 정산을 멈춤. 조회는 정상 응답, 남은 세션은 다음 조회 때 | `ReadingRewardSettlementService.settle` | ✅ |
+| 알림 | 늦게 받은 보상을 앱에 따로 알리지 않음. 레벨·재화·연속 일수만 바뀐다 | — | ✅ |
+
+알려진 한계: 오프라인으로 완료 화면에 10분 넘게 있다가 "다시 시도"하면 그 사이 정산돼 "이미 받은 보상"으로 보일 수 있다(지급은 한 번). 7일 넘게 앱을 열지 않은 동안의 세션은 정산되지 않는다.
 
 ## 2. 경험치
 

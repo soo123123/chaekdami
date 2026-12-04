@@ -92,11 +92,11 @@
 
 ## ④ 고칠 docs 문서
 
-- [ ] `docs/domains/reward/api.md` — `GET /api/rewards` 설명에 조회 전 정산 추가
-- [ ] `docs/domains/reward/rules.md` — §1 독서 완료 보상에 서버 정산(대상 조건·개수·실패 처리)
-- [ ] `docs/domains/reward/overview.md` — 현재 상태의 "완료 화면에서만 보상" 제한 문구
-- [ ] `docs/domains/dday/api.md` — `GET /api/dday` 설명에 조회 전 정산
-- [ ] `docs/domains/dday/rules.md` — §3 방어권 정산 전에 받지 않은 보상을 먼저 정산
+- [x] `docs/domains/reward/api.md` — `GET /api/rewards` 설명에 조회 전 정산 추가
+- [x] `docs/domains/reward/rules.md` — §1 독서 완료 보상에 서버 정산(대상 조건·개수·실패 처리)
+- [x] `docs/domains/reward/overview.md` — 현재 상태의 "완료 화면에서만 보상" 제한 문구
+- [x] `docs/domains/dday/api.md` — `GET /api/dday` 설명에 조회 전 정산
+- [x] `docs/domains/dday/rules.md` — §3 방어권 정산 전에 받지 않은 보상을 먼저 정산
 - [ ] `docs/known-issues.md` — (main에서) 병합 뒤 ISSUE-LIMIT-4 해결 처리, "🚧 진행 중 작업" 행 삭제
 
 ## ⑤ 남은 질문 (❓)

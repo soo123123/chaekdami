@@ -1,4 +1,4 @@
-> 기준: fix/fe1@ef397a6 · 최종 확인: 2026-11-24 · 담당: BE2
+> 기준: fix/fe1@ef397a6 + 스펙 023 · 최종 확인: 2026-12-04 · 담당: BE2
 
 # dday 규칙
 
@@ -28,10 +28,11 @@
 | 연속 계산 | 읽은 날 +1, 방어한 날 +0, 기록 없는 날에서 끊김 | `StreakCalculator.summarize` | ✅ |
 | 현재 연속 | 오늘 기록이 있으면 오늘까지, 없으면 어제까지 | `StreakCalculator.summarize` | ✅ |
 | 정산 시점 | 배치 없음. `GET /api/dday`, `GET /api/rewards`, 독서 완료 보상 때 그 자리에서 | `StreakService.settleBefore` | ✅ |
+| 정산 전 보상 정산 | `GET /api/dday`·`GET /api/rewards`는 방어권 정산 전에 받지 못한 독서 보상을 먼저 지급해, 실제로 읽은 날에 방어권을 쓰지 않는다 (스펙 023) | `DdayController`, `RewardController` → `ReadingRewardSettlementService` | ✅ |
 | 정산 범위 | 마지막 기록 다음 날 ~ 기준일 전날의 빈 날마다 방어권 1개 | `StreakService.settleBefore` | ✅ |
 | 방어권 부족 | 떨어지면 거기서 멈추고, 남은 빈 날 때문에 연속이 끊긴다 | `StreakService.settleBefore` | ✅ |
 | 연속 0일 때 | 지킬 기록이 없으므로 방어권을 쓰지 않음 | `StreakService.settleBefore` | ✅ |
-| 환불 | 읽음으로 기록하려는 날이 이미 "방어"면 그 방어권 1개를 돌려줌 (보상이 늦게 처리된 경우) | `StreakService.refundShieldIfProtected` | ✅ |
+| 환불 | 읽음으로 기록하려는 날이 이미 "방어"면 그 방어권 1개를 돌려줌 (보상이 7일 넘게 늦게 처리되는 등 정산보다 방어권이 먼저 쓰인 경우) | `StreakService.refundShieldIfProtected` | ✅ |
 | 계정 반영 | 독서 완료 보상 때만 계산한 값을 `reward_accounts.dday`·`max_dday`에 반영 (캐시). 조회는 저장하지 않음 | `RewardAccount.syncStreak` | ✅ |
 
 ### 예시
