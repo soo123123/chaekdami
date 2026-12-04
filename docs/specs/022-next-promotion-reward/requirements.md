@@ -1,4 +1,4 @@
-> 상태: approved · 작성: 2026-11-30 · 기준: feature/009-booster-reading-time@260f8a2 · 담당: BE2 · 승인: BE2(2026-11-30), FE2(대기)
+> 상태: approved · 작성: 2026-11-30 · 기준: feature/009-booster-reading-time@260f8a2 · 담당: BE2 · 승인: BE2(2026-11-30), FE2(2026-12-04)
 
 # 022 · 보상 조회에 다음 레벨 승급 보상 — Requirements
 

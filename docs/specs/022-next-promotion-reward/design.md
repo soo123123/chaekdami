@@ -1,4 +1,4 @@
-> 상태: in-progress · 작성: 2026-11-30 · 기준: feature/009-booster-reading-time@260f8a2 · 담당: BE2 · 승인: BE2(2026-11-30), FE2(대기)
+> 상태: in-progress · 작성: 2026-11-30 · 기준: feature/009-booster-reading-time@260f8a2 · 담당: BE2 · 승인: BE2(2026-11-30), FE2(2026-12-04)
 > 요구사항: [requirements.md](./requirements.md)
 
 # 022 · 보상 조회에 다음 레벨 승급 보상 — Design
@@ -55,7 +55,7 @@
 
 ## ⑤ 남은 질문 (❓)
 
-- FE2: 필드 이름 `nextPromotionReward`와 앱 수정 일정. 서버와 앱은 어느 쪽을 먼저 병합해도 된다 (서버는 필드 추가, 앱은 값이 없으면 지금 문구 유지).
+- ~~FE2: 필드 이름과 앱 수정 일정~~ → 2026-12-04 FE2: `nextPromotionReward` 그대로 사용, 레벨 화면 반영 (tasks 2.1)
 
 ### 순서와 알려진 한계
 
