@@ -10,7 +10,7 @@
 ## 0. 시작 전
 
 - [x] 0.1 design 승인(BE2) 뒤 known-issues 진행 중 표 등록 (main)
-- [ ] 0.2 FE2에게 필드 이름과 앱 일정 확인
+- [x] 0.2 FE2에게 필드 이름과 앱 일정 확인 (2026-12-04 FE2: `nextPromotionReward` 그대로 사용)
 
 ## 1. 서버 (BE2)
 
@@ -21,7 +21,7 @@
 
 ## 2. 앱 (FE2)
 
-- [ ] 2.1 레벨 화면에 서버 값으로 금액 표시 — R2.1
+- [x] 2.1 레벨 화면에 서버 값으로 금액 표시 — R2.1 (2026-12-04 `feat/fe2-next-promotion-reward`, 값이 없으면 금액 없이 안내)
       검증: `cd frontend && npx tsc --noEmit`
 
 ## 9. 마무리

@@ -27,6 +27,8 @@ interface RewardStatusResult {
   expBuffActive?: boolean;
   // 남은 부스터 시간(초). 책을 읽는 동안에만 줄고, 독서 완료 보상 때 서버가 다시 계산한다 (스펙 009)
   boosterRemainingSeconds?: number;
+  // 다음 레벨에 오르면 받는 승급 보상 재화. 레벨업 때 실제로 주는 값과 같다 (스펙 022)
+  nextPromotionReward?: number;
 }
 
 export interface QuestView {
@@ -49,6 +51,8 @@ export interface RewardStatusView {
   ownedShieldCount: number;
   expBuffActive: boolean;
   boosterRemainingSeconds: number;
+  /** 다음 레벨 승급 보상 재화. 서버가 주지 않으면 null (앱은 규칙을 계산하지 않는다) */
+  nextPromotionReward: number | null;
 }
 
 function toQuestView(quest: QuestResult): QuestView {
@@ -85,6 +89,12 @@ export const getRewardStatus =
         0,
         Math.floor(data.boosterRemainingSeconds ?? 0)
       ),
+      nextPromotionReward:
+        typeof data.nextPromotionReward === 'number' &&
+        Number.isFinite(data.nextPromotionReward) &&
+        data.nextPromotionReward > 0
+          ? Math.floor(data.nextPromotionReward)
+          : null,
     };
   };
 

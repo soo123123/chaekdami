@@ -29,6 +29,7 @@ type RewardStatus = {
   dday?: number;
   expBuffActive?: boolean;
   boosterRemainingSeconds?: number;
+  nextPromotionReward?: number | null;
 };
 
 function formatReadingTime(totalMinutes: number) {
@@ -350,9 +351,11 @@ export default function RewardScreen() {
                 오늘도 꾸준한 독서로 더 성장해보세요!
               </Text>
 
-              {/* 금액은 서버가 승급 보상 값을 주면 표시한다 (TODO-49) */}
+              {/* 승급 보상 금액은 서버 값 그대로 (스펙 022). 없으면 금액 없이 안내 */}
               <Text style={styles.cheerReward}>
-                레벨이 오르면 재화를 받아요.
+                {reward.nextPromotionReward != null
+                  ? `다음 레벨에 오르면 재화 ${reward.nextPromotionReward.toLocaleString()}개를 받아요.`
+                  : '레벨이 오르면 재화를 받아요.'}
               </Text>
             </View>
           </View>
