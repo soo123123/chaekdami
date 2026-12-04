@@ -4,7 +4,7 @@ import axios, {
   isAxiosError,
   type InternalAxiosRequestConfig,
 } from 'axios';
-import { router } from 'expo-router';
+import { resetRootTo } from '../utils/rootNavigation';
 
 import { showToast } from '../components/Toast';
 import { notifySessionEnding } from '../utils/sessionEvents';
@@ -97,7 +97,7 @@ async function endSession(session: number): Promise<void> {
   if (!(await clearTokensOf(session))) return;
 
   showToast('로그인이 만료되었어요. 다시 로그인해 주세요.', 'error');
-  router.replace('/auth/login');
+  resetRootTo('auth/login');
 }
 
 // 액세스 토큰 갱신. 다시 로그인해야 하거나 세션이 바뀌었으면 null (서버 장애·네트워크 오류는 예외)

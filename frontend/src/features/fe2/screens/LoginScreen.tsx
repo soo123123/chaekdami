@@ -1,5 +1,6 @@
 
 import { router, type Href } from 'expo-router';
+import { resetRootTo } from '@/utils/rootNavigation';
 import React, { useState } from 'react';
 import {
   View,
@@ -89,7 +90,7 @@ export default function LoginScreen() {
       );
 
       void rescheduleReminders(); // 독서 알림 다시 예약 (스펙 014 R2.3)
-      router.replace('/home');
+      resetRootTo('home');
 
     } catch (error) {
       console.error('[LOGIN] 로그인 처리 실패:', error);
