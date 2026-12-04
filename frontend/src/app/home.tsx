@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
-import { router } from 'expo-router';
+import { resetRootTo } from '../utils/rootNavigation';
 import { isAxiosError } from 'axios';
 
 import HomeScreen from '../features/fe2/screens/HomeScreen';
@@ -70,7 +70,7 @@ export default function HomePage() {
 
         // 2. 토큰이 없다면 로그인 화면으로 이동
         if (!token) {
-          router.replace('/auth/login');
+          resetRootTo('auth/login');
           return;
         }
 
@@ -93,7 +93,7 @@ export default function HomePage() {
         ) {
           // 세션이 이미 끝났거나 새로 로그인했으면 그 처리를 덮지 않는다
           if (await clearTokensOf(session)) {
-            router.replace('/auth/login');
+            resetRootTo('auth/login');
           }
 
           return;

@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
+import { resetRootTo } from '@/utils/rootNavigation';
 import { Ionicons } from '@expo/vector-icons';
 import { isAxiosError } from 'axios';
 import apiClient from '@/api/apiClient';
@@ -260,7 +261,7 @@ export default function MyPageScreen() {
     }
 
     await clearTokens();
-    router.replace('/auth/login');
+    resetRootTo('auth/login');
   };
 
   const handleChangePassword = async () => {
@@ -284,7 +285,7 @@ export default function MyPageScreen() {
       // 비밀번호를 바꾸면 서버가 모든 토큰을 무효로 만든다
       await clearTokens();
       notify('변경 완료', '비밀번호를 변경했습니다. 다시 로그인해 주세요.');
-      router.replace('/auth/login');
+      resetRootTo('auth/login');
     } catch (error) {
       notify('변경 실패', errorMessage(error, '비밀번호를 변경하지 못했습니다.'));
     } finally {
@@ -307,7 +308,7 @@ export default function MyPageScreen() {
         data: { currentPassword: withdrawPassword },
       });
       await clearTokens();
-      router.replace('/auth/login');
+      resetRootTo('auth/login');
     } catch (error) {
       notify('탈퇴 실패', errorMessage(error, '회원 탈퇴에 실패했습니다.'));
     } finally {
