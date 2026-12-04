@@ -1,4 +1,4 @@
-> 상태: in-progress · 작성: 2026-11-30 · 기준: feature/009-booster-reading-time@260f8a2 · 담당: BE2 · 승인: BE2(2026-11-30), FE2(2026-12-04)
+> 상태: done · 작성: 2026-11-30 · 기준: feature/009-booster-reading-time@260f8a2 · 담당: BE2 · 승인: BE2(2026-11-30), FE2(2026-12-04)
 > 요구사항: [requirements.md](./requirements.md)
 
 # 022 · 보상 조회에 다음 레벨 승급 보상 — Design
@@ -51,7 +51,7 @@
 ## ④ 고칠 docs 문서
 
 - [x] `docs/domains/reward/api.md` — `GET /api/rewards` 응답 예시와 필드 표
-- [ ] `docs/known-issues.md` — (main에서) 서버와 앱이 병합된 뒤 TODO-49 해결 처리
+- [x] `docs/known-issues.md` — (main에서) 서버와 앱이 병합된 뒤 TODO-49 해결 처리 (2026-12-04, PR 90 병합 뒤)
 
 ## ⑤ 남은 질문 (❓)
 

@@ -68,4 +68,5 @@
 | 018 | [single-device-login](./018-single-device-login/) — 단일 기기 로그인과 재발급 응답 끊김 허용 (TODO-47·51) | done | BE3 |
 | 020 | [book-recommendation](./020-book-recommendation/) — 내 서재 기반 LLM 책 추천 3권, 도서 검색 화면 (TODO-27) | done | BE1 (+FE1) |
 | 021 | [page-experience-cap](./021-page-experience-cap/) — 쪽수 경험치 상한 (ISSUE-SEC-3 경험치 부분) | done | BE2 (+BE1) |
-| 022 | [next-promotion-reward](./022-next-promotion-reward/) — 보상 조회에 다음 레벨 승급 보상 (TODO-49) | in-progress | BE2 (+FE2) |
+| 022 | [next-promotion-reward](./022-next-promotion-reward/) — 보상 조회에 다음 레벨 승급 보상 (TODO-49) | done | BE2 (+FE2) |
+| 023 | [reward-settlement](./023-reward-settlement/) — 받지 못한 독서 보상을 보상 조회 때 서버가 정산 (ISSUE-LIMIT-4) | draft | FE2 (+BE2) |
