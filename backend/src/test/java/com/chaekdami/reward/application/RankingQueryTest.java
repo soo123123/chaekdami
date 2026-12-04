@@ -182,6 +182,14 @@ class RankingQueryTest {
                 rankingService.getWeeklyReadingTimeRanking(userId, NOW, SEOUL)};
     }
 
+    @Test
+    void 경험치_집계용_type_created_at_인덱스가_만들어진다() {
+        Integer count = jdbc.queryForObject("select count(*) from information_schema.indexes"
+                + " where upper(index_name) = 'IDX_REWARD_TRANSACTIONS_TYPE_CREATED_AT'", Integer.class);
+
+        assertThat(count).isPositive();
+    }
+
     private Long user(String name, Role role) {
         return userRepository.save(User.builder()
                 .email(name + "@test.local").passwordHash("x").nickname(name).role(role).build()).getId();
