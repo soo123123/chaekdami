@@ -33,4 +33,4 @@
 - [x] 9.2 계약 검사 — 검증: `python3 scripts/harness/contract-check.py`
 - [x] 9.3 **docs 반영**: design ④의 문서 전부 수정 (`reading/api.md`, `reading/rules.md`) — 검증: `python3 scripts/harness/docs-check.py`
 - [x] 9.4 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신
-- [ ] 9.5 병합 뒤 known-issues ISSUE-BUG-17 해결, 진행 중 작업 행 삭제
+- [x] 9.5 병합 뒤 known-issues ISSUE-BUG-17 해결, 진행 중 작업 행 삭제
