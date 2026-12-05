@@ -722,6 +722,16 @@ export default function MyPageScreen() {
           </TouchableOpacity>
         </View>
 
+        {/* 나의 기록 (TODO-13) */}
+        <View style={styles.settingsCard}>
+          <SettingsRow
+            icon="bookmark-outline"
+            title="내 문장 모음집"
+            last
+            onPress={() => goTo(ROUTES.fe2.sentenceCollections)}
+          />
+        </View>
+
         {/* 설정 */}
         <View
           style={styles.settingsCard}

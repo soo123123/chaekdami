@@ -47,7 +47,7 @@ FE1 `readingApi.ts`와 FE2 홈은 고치지 않는다 (`date` 없이 부르면 �
 
 - [x] `docs/domains/reading/api.md` — `GET /api/me/reading-stats`에 `date` 쿼리, 400 두 가지, 필드 설명 "이번 주" → "기준일이 속한 주"
 - [x] `docs/domains/reading/rules.md` — §4 주간·월간·하루 기준일, 미래 날짜 거절
-- [ ] `docs/known-issues.md` — ISSUE-BUG-17 해결 (병합 뒤)
+- [x] `docs/known-issues.md` — ISSUE-BUG-17 해결 (병합 뒤)
 
 ## ⑤ 남은 질문 (❓)
 
