@@ -1,4 +1,4 @@
-> 상태: approved · 작성: 2026-12-01 · 기준: feat/fe2-mypage-settings@0d1ca3a · 담당: FE2 · 승인: FE2(2026-12-01), BE2(2026-12-04)
+> 상태: done (2026-12-05) · 작성: 2026-12-01 · 기준: feat/fe2-mypage-settings@0d1ca3a · 담당: FE2 · 승인: FE2(2026-12-01), BE2(2026-12-04)
 
 # 023 · 독서 보상 서버 정산 — Requirements
 
