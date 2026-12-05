@@ -1,13 +1,17 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Icon } from '@/components/common/Icon';
 import type { CompleteQuest } from '../../types/readingComplete';
 import { COMPLETE_COLORS, COMPLETE_IMAGES } from './theme';
 
 type Props = { quests: CompleteQuest[] };
 
+/** 이 너비보다 좁으면 고양이 그림을 줄여 퀘스트 제목 자리를 넓힌다 */
+const NARROW_WIDTH = 400;
+
 /** 퀘스트 달성 현황 */
 export function QuestProgressCard({ quests }: Props) {
   const completedCount = quests.filter(quest => quest.completed).length;
+  const narrow = useWindowDimensions().width < NARROW_WIDTH;
 
   return (
     <View style={styles.card}>
@@ -29,12 +33,15 @@ export function QuestProgressCard({ quests }: Props) {
                 <View style={styles.checkOff} />
               )}
               <View style={styles.textBox}>
-                <Text style={styles.questTitle} numberOfLines={1}>
+                <Text style={styles.questTitle} numberOfLines={2}>
                   {quest.title}
                 </Text>
-                <Text style={styles.questDescription} numberOfLines={1}>
-                  {quest.description}
-                </Text>
+                {/* 서버 퀘스트에는 설명이 없어 제목과 같으면 한 번만 보여준다 */}
+                {quest.description && quest.description !== quest.title ? (
+                  <Text style={styles.questDescription} numberOfLines={1}>
+                    {quest.description}
+                  </Text>
+                ) : null}
               </View>
               <View style={styles.rewardBox}>
                 {quest.completed ? (
@@ -45,7 +52,7 @@ export function QuestProgressCard({ quests }: Props) {
             </View>
           ))}
         </View>
-        <Image source={COMPLETE_IMAGES.questCat} style={styles.cat} resizeMode="contain" />
+        <Image source={COMPLETE_IMAGES.questCat} style={[styles.cat, narrow && styles.catNarrow]} resizeMode="contain" />
       </View>
     </View>
   );
@@ -90,4 +97,5 @@ const styles = StyleSheet.create({
   reward: { fontSize: 13, color: COMPLETE_COLORS.text },
   rewardOff: { color: COMPLETE_COLORS.secondary },
   cat: { width: 96, height: 120, marginLeft: 4, marginRight: -6 },
+  catNarrow: { width: 64, height: 84, marginLeft: 2, marginRight: -8 },
 });

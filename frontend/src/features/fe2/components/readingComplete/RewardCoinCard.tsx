@@ -42,6 +42,7 @@ const styles = StyleSheet.create({
   caption: { fontSize: 12, color: COMPLETE_COLORS.brown },
   label: { fontSize: 16, fontWeight: '700', color: COMPLETE_COLORS.text },
   value: { fontSize: 30, fontWeight: '900', color: COMPLETE_COLORS.text },
-  sparkle: { position: 'absolute', left: '48%', top: 20 },
+  // 글자와 겹치지 않게 오른쪽 책 그림 왼쪽 위에 둔다
+  sparkle: { position: 'absolute', right: 120, top: 12 },
   books: { width: 110, height: 80 },
 });
