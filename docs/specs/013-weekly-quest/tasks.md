@@ -1,4 +1,4 @@
-> 상태: in-progress · 작성: 2026-11-25 · 기준: feature/013-weekly-quest@3da4254 · 담당: BE2
+> 상태: done (2026-12-05) · 작성: 2026-11-25 · 기준: feature/013-weekly-quest@3da4254 · 담당: BE2
 > 요구사항: [requirements.md](./requirements.md) · 설계: [design.md](./design.md)
 
 # 013 · 주간 퀘스트 — Tasks
@@ -34,7 +34,7 @@
 - [x] 9.1 전체 테스트 — 검증: `cd backend && ./gradlew test` (Java 21·H2로 직접 실행 409/409, main 반영 뒤. `ChaekdamiApplicationTests`는 제외)
 - [x] 9.2 계약 검사 — 검증: `python3 scripts/harness/contract-check.py`
 - [x] 9.3 PR 34·35·42 병합 뒤 main을 받아 맞추기. PR은 35 다음에 올린다 (2026-11-26 main@6bd51e8 반영, 409/409 통과)
-- [ ] 9.4 실제 PostgreSQL에서 `quests`에 `WEEKLY` 저장, 주간 생성·지급 확인 (사람)
+- [x] 9.4 실제 PostgreSQL에서 `quests`에 `WEEKLY` 저장, 주간 생성·지급 확인 (사람) — 2026-12-05 BE2 공유 DB: `quests`에 주간 3개, `quests_type_check`에 `WEEKLY` 포함, 새 계정의 이번 주 주간 퀘스트 3줄만 생성(세션 3회·86분 진행, 랭킹 독서 시간 1시간 26분과 같음)
 - [x] 9.5 앱 퀘스트 화면 주간 탭, 홈·마이페이지·독서 완료 화면 확인 (사람) — 2026-12-04 FE2 웹 확인(모의 서버). 홈 오늘의 퀘스트를 일일만 보이게, 퀘스트 화면 제목·주간 설명 문구 수정
 - [x] 9.6 **docs 반영**: design ④의 문서 전부 수정 — 검증: `python3 scripts/harness/docs-check.py`
-- [ ] 9.7 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신
+- [x] 9.7 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신
