@@ -61,20 +61,47 @@ function formatMinutes(value: number): string {
   return `${hours}시간 ${rest}분`;
 }
 
-// 서버는 오늘·이번 주·이번 달만 준다
-function getPeriodTitle(period: Period): string {
-  const date = new Date();
+/**
+ * 보고 있는 기간의 첫날 (그날 / 그 주 월요일 / 그달 1일)
+ * offset 0 = 오늘이 속한 기간, -1 = 바로 앞 기간 (스펙 024)
+ */
+function getPeriodStart(period: Period, offset: number): Date {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
   if (period === 'month') {
-    return `${date.getFullYear()}년 ${date.getMonth() + 1}월`;
+    return new Date(today.getFullYear(), today.getMonth() + offset, 1);
   }
 
   if (period === 'day') {
-    return `${date.getMonth() + 1}월 ${date.getDate()}일`;
+    const day = new Date(today);
+    day.setDate(today.getDate() + offset);
+    return day;
   }
 
-  const start = new Date(date);
-  start.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7) + offset * 7);
+  return monday;
+}
+
+/** 서버 date 쿼리 값 (기기 시간 기준 YYYY-MM-DD) */
+function toDateParam(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function getPeriodTitle(period: Period, offset: number): string {
+  const start = getPeriodStart(period, offset);
+
+  if (period === 'month') {
+    return `${start.getFullYear()}년 ${start.getMonth() + 1}월`;
+  }
+
+  if (period === 'day') {
+    const sameYear = start.getFullYear() === new Date().getFullYear();
+    return `${sameYear ? '' : `${start.getFullYear()}년 `}${start.getMonth() + 1}월 ${start.getDate()}일`;
+  }
 
   const end = new Date(start);
   end.setDate(start.getDate() + 6);
@@ -201,6 +228,14 @@ export default function ReadingStatsScreen() {
   // 조회하지 못했으면 null
   const [streakDays, setStreakDays] = useState<number | null>(null);
   const [selectedBar, setSelectedBar] = useState<number | null>(null);
+  // 기간 이동: 0 = 오늘이 속한 기간, 음수 = 지난 기간 (스펙 024)
+  const [offset, setOffset] = useState(0);
+  // 지난 기간 통계 (offset < 0일 때만 쓴다). key가 지금 요청과 같을 때만 그 결과를 쓴다
+  const [pastResult, setPastResult] = useState<{
+    key: string;
+    stats: ReadingStats | null;
+  } | null>(null);
+  const [pastRetryKey, setPastRetryKey] = useState(0);
 
   const mountedRef = useRef(true);
 
@@ -237,19 +272,48 @@ export default function ReadingStatsScreen() {
     };
   }, [load]);
 
+  // 지난 기간: 그 기간의 첫날을 date로 보내 차트 값만 다시 받는다.
+  // 지금 기간(offset 0)은 처음 받은 값을 쓰고 date를 보내지 않는다 (기기·서버 날짜 차이로 미래 날짜 400 방지)
+  const pastDate = offset < 0 ? toDateParam(getPeriodStart(period, offset)) : null;
+  const pastKey = pastDate === null ? null : `${pastDate}#${pastRetryKey}`;
+
+  useEffect(() => {
+    if (pastDate === null || pastKey === null) return;
+
+    let active = true;
+
+    getReadingStats(pastDate)
+      .then((result) => {
+        if (active) setPastResult({ key: pastKey, stats: result });
+      })
+      .catch((error) => {
+        console.log('지난 기간 독서 통계 조회 실패:', error);
+        if (active) setPastResult({ key: pastKey, stats: null });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [pastDate, pastKey]);
+
+  const pastCurrent = pastKey !== null && pastResult?.key === pastKey ? pastResult : null;
+  const pastLoading = pastKey !== null && pastCurrent === null;
+  const pastFailed = pastCurrent !== null && pastCurrent.stats === null;
+  const chartStats = offset === 0 ? stats : pastCurrent?.stats ?? null;
+
   const chartData = useMemo<ChartItem[]>(() => {
-    if (!stats) return [];
+    if (!chartStats) return [];
 
     if (period === 'day') {
-      return stats.daily;
+      return chartStats.daily;
     }
 
     if (period === 'week') {
-      return stats.weekly;
+      return chartStats.weekly;
     }
 
-    return stats.monthly;
-  }, [period, stats]);
+    return chartStats.monthly;
+  }, [period, chartStats]);
 
   const totalMinutes = chartData.reduce((sum, item) => sum + item.minutes, 0);
 
@@ -260,8 +324,16 @@ export default function ReadingStatsScreen() {
 
   const changePeriod = (next: Period) => {
     setPeriod(next);
+    setOffset(0);
     setSelectedBar(null);
   };
+
+  const moveOffset = (step: -1 | 1) => {
+    setOffset((current) => Math.min(0, current + step));
+    setSelectedBar(null);
+  };
+
+  const canGoNext = offset < 0;
 
   const goBack = () => goBackOr(ROUTES.fe2.mypage);
 
@@ -361,11 +433,35 @@ export default function ReadingStatsScreen() {
           ))}
         </View>
 
-        {/* 기간 (지난 기간 조회는 서버에 없다, ISSUE-BUG-17) */}
+        {/* 기간 이동 (스펙 024): 이전은 제한 없음, 오늘이 속한 기간에서는 다음 비활성 */}
         <View style={styles.dateNavigation}>
+          <TouchableOpacity
+            onPress={() => moveOffset(-1)}
+            hitSlop={HIT_SLOP}
+            accessibilityRole="button"
+            accessibilityLabel="이전 기간"
+          >
+            <Ionicons name="chevron-back" size={22} color={C.text} />
+          </TouchableOpacity>
+
           <Text style={styles.dateTitle}>
-            {getPeriodTitle(period)}
+            {getPeriodTitle(period, offset)}
           </Text>
+
+          <TouchableOpacity
+            onPress={() => moveOffset(1)}
+            disabled={!canGoNext}
+            hitSlop={HIT_SLOP}
+            accessibilityRole="button"
+            accessibilityLabel="다음 기간"
+            accessibilityState={{ disabled: !canGoNext }}
+          >
+            <Ionicons
+              name="chevron-forward"
+              size={22}
+              color={canGoNext ? C.text : C.gray}
+            />
+          </TouchableOpacity>
         </View>
 
         {/* 독서량 차트 */}
@@ -375,7 +471,9 @@ export default function ReadingStatsScreen() {
               ? '월별 독서량'
               : period === 'week'
                 ? '주간 독서량'
-                : '오늘의 독서량'}
+                : offset === 0
+                  ? '오늘의 독서량'
+                  : '하루 독서량'}
           </Text>
 
           <View style={styles.chartSummary}>
@@ -385,7 +483,7 @@ export default function ReadingStatsScreen() {
               </Text>
 
               <Text style={styles.totalValue}>
-                {formatMinutes(totalMinutes)}
+                {chartStats ? formatMinutes(totalMinutes) : '-'}
               </Text>
             </View>
 
@@ -403,11 +501,30 @@ export default function ReadingStatsScreen() {
             </View>
           </View>
 
-          <ReadingBarChart
-            data={chartData}
-            selectedIndex={selectedBar}
-            onSelect={setSelectedBar}
-          />
+          {pastFailed ? (
+            <View style={styles.pastState}>
+              <Text style={styles.pastStateText}>
+                이 기간의 기록을 불러오지 못했어요.
+              </Text>
+              <TouchableOpacity
+                style={styles.pastRetry}
+                onPress={() => setPastRetryKey((key) => key + 1)}
+                accessibilityRole="button"
+              >
+                <Text style={styles.pastRetryText}>다시 시도</Text>
+              </TouchableOpacity>
+            </View>
+          ) : pastLoading || !chartStats ? (
+            <View style={styles.pastState}>
+              <ActivityIndicator color={C.green} />
+            </View>
+          ) : (
+            <ReadingBarChart
+              data={chartData}
+              selectedIndex={selectedBar}
+              onSelect={setSelectedBar}
+            />
+          )}
 
           {selected && (
             <Text style={styles.selectedInfo}>
@@ -725,6 +842,27 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 10,
     color: C.muted,
+  },
+  pastState: {
+    height: 160,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  pastStateText: {
+    color: C.muted,
+    fontSize: 13,
+  },
+  pastRetry: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 16,
+    backgroundColor: C.green,
+  },
+  pastRetryText: {
+    color: C.white,
+    fontSize: 13,
+    fontWeight: '700',
   },
   selectedInfo: {
     textAlign: 'center',

@@ -22,11 +22,13 @@ export interface ReadingStats {
 }
 
 // 독서 통계 조회
-// TODO: 백엔드 API 명세 확정 후 엔드포인트 확인
-export const getReadingStats = async (): Promise<ReadingStats> => {
+// date(YYYY-MM-DD)를 주면 그 날짜가 속한 주·달·하루를 받는다 (스펙 024). 없으면 오늘 기준.
+// 위쪽 합계(totalMinutes 등)는 date와 상관없이 전체 누적 값이다.
+export const getReadingStats = async (date?: string): Promise<ReadingStats> => {
   try {
     const response = await apiClient.get<ReadingStats>(
-      '/api/me/reading-stats'
+      '/api/me/reading-stats',
+      date ? { params: { date } } : undefined
     );
 
     return response.data;
