@@ -60,9 +60,12 @@
 |---|---|---|
 | 오늘 독서 분 | 오늘 세션 시간 합, 30초 단위 반올림 | `TodayReadingService` |
 | 통계 날짜 기준 | 세션 `started_at`의 날짜 | `ReadingStatsService` |
-| 주간 | 이번 주 월~일 | `ReadingStatsService.week` |
-| 월간 | 이번 달을 7일씩 1~3주, 4주는 22일~말일 | `ReadingStatsService.month` |
-| 하루 | 오늘을 05·08·11·14·17·20시 시작 6구간 (라벨 06시~21시) | `ReadingStatsService.DAILY_START_HOURS` |
+| 기준일 | `date` 쿼리, 없으면 오늘(서버 `LocalDate.now()`). 형식 오류·미래 날짜는 400. 이전 기간 제한 없음 | `ReadingStatsService.baseDateOf` |
+| 주간 | 기준일이 속한 주 월~일 | `ReadingStatsService.week` |
+| 월간 | 기준일이 속한 달을 7일씩 1~3주, 4주는 22일~말일 | `ReadingStatsService.month` |
+| 하루 | 기준일을 05·08·11·14·17·20시 시작 6구간 (라벨 06시~21시) | `ReadingStatsService.DAILY_START_HOURS` |
+| 위쪽 합계 | 기준일과 상관없이 전체 누적 | `ReadingStatsService.stats` |
+| 앱 기간 이동 | 통계 화면 이전·다음 버튼. 오늘이 속한 기간에서는 다음 비활성, 단위(일·주·달)를 바꾸면 오늘 기간으로. 지난 기간 조회가 실패하면 차트 자리에 다시 시도 | `ReadingStatsScreen` |
 | 목표 달성 | `goalBooks`·`goalTarget` 항상 0 | ⏳ [TODO-12](../../known-issues.md#todo-12) |
 
 ## 5. 독서 인증
