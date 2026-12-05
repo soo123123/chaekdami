@@ -1,6 +1,7 @@
 
-import { Stack } from 'expo-router';
+import { Stack, useNavigationContainerRef } from 'expo-router';
 import { View, StyleSheet } from 'react-native';
+import { setRootNavigationContainer } from '@/utils/rootNavigation';
 import { ToastHost } from '@/components/Toast';
 import { getFocusedRouteNameFromRoute } from 'expo-router/react-navigation';
 
@@ -61,6 +62,10 @@ function isTabScreen(route: StackRoute): boolean {
 }
 
 export default function RootLayout() {
+  // 로그아웃·로그인 때 최상위 기록을 비우는 데 쓴다 (ISSUE-DATA-4)
+  const navigationRef = useNavigationContainerRef();
+  setRootNavigationContainer(navigationRef);
+
   return (
     <View style={styles.container}>
       <Stack

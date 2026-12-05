@@ -37,6 +37,8 @@ export const ROUTES = {
     quest: '/fe2/reward/quest',
     reviewWrite: '/fe2/review/review-write',
     reviewDetail: '/fe2/review/review-detail',
+    sentenceCollections: '/fe2/review/sentence-collections',
+    sentenceCollection: '/fe2/review/sentence-collection',
     readingComplete: '/fe2/reading/reading-complete',
   },
 } as const;
@@ -92,6 +94,12 @@ export const toReadingComplete = (record: {
   if (record.sessionId !== undefined) params.sessionId = String(record.sessionId);
   return { pathname: ROUTES.fe2.readingComplete, params };
 };
+
+/** 회차 문장 모음집 (FE2) — 마이페이지 '내 문장 모음집' 목록에서 사용 */
+export const toSentenceCollection = (readingRecordId: number): Href => ({
+  pathname: ROUTES.fe2.sentenceCollection,
+  params: { readingRecordId: String(readingRecordId) },
+});
 
 /** 독후감 작성 (FE2) */
 export const toReviewWrite = (readingRecordId: number, mode?: 'edit'): Href => ({

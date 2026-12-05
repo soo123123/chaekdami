@@ -39,14 +39,15 @@ public final class ExperiencePolicy {
         }
         int readPages = endPage - startPage;
         int countedPages = (int) Math.min(readPages, (long) durationSeconds * MAX_PAGES_PER_MINUTE / SECONDS_PER_EXPERIENCE);
-        return roundDivide(durationSeconds, SECONDS_PER_EXPERIENCE) + roundDivide(countedPages, PAGES_PER_EXPERIENCE);
+        return readingMinutes(durationSeconds) + roundDivide(countedPages, PAGES_PER_EXPERIENCE);
     }
 
     /**
-     * 경험치 부스터 버프가 적용 중일 때의 독서 경험치
+     * 독서 시간(초)을 분으로 바꾼다. 30초 이상이면 1분으로 반올림한다.
+     * 시간 경험치와 퀘스트의 독서 분 진행도가 같은 규칙을 쓴다.
      */
-    public static int boostedExperience(int experience) {
-        return experience * BOOSTER_MULTIPLIER;
+    public static int readingMinutes(int durationSeconds) {
+        return roundDivide(durationSeconds, SECONDS_PER_EXPERIENCE);
     }
 
     /**

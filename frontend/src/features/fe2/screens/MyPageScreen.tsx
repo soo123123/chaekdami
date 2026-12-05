@@ -1,10 +1,12 @@
 
 import React, { useCallback, useRef, useState } from 'react';
 import Constants from 'expo-constants';
+import * as WebBrowser from 'expo-web-browser';
 import {
   ActivityIndicator,
   Alert,
   Image,
+  Linking,
   Platform,
   ScrollView,
   StyleSheet,
@@ -16,6 +18,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
+import { resetRootTo } from '@/utils/rootNavigation';
 import { Ionicons } from '@expo/vector-icons';
 import { isAxiosError } from 'axios';
 import apiClient from '@/api/apiClient';
@@ -23,6 +26,7 @@ import { logout } from '@/api/authApi';
 import { clearTokens, getRefreshToken } from '@/utils/tokenStorage';
 import { BottomTabBar } from '@/components/BottomTabBar';
 import { ROUTES } from '@/constants/routes';
+import { SUPPORT_EMAIL, TERMS_URL } from '@/constants/support';
 import EditNicknameModal from '../components/EditNicknameModal';
 import { getDday } from '../api/ddayApi';
 import { getMyProfile } from '../api/userApi';
@@ -113,8 +117,33 @@ function notify(title: string, message: string) {
 // app.json의 버전 (고객센터 문의 때 알려 주는 값)
 const APP_VERSION = Constants.expoConfig?.version ?? null;
 
-function pending(name: string) {
-  notify('안내', `${name} 기능은 연결 준비 중입니다.`);
+/** 고객센터: 메일 앱을 열고 앱 버전·기기를 본문에 미리 적는다. 메일 앱이 없으면 주소를 알려 준다 */
+async function openSupportMail() {
+  const subject = '[책다듬이] 문의';
+  const body = [
+    '문의 내용을 적어 주세요.',
+    '',
+    '',
+    '---',
+    `앱 버전: ${APP_VERSION ?? '알 수 없음'}`,
+    `기기: ${Platform.OS} ${String(Platform.Version)}`,
+  ].join('\n');
+  const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+  try {
+    await Linking.openURL(url);
+  } catch {
+    notify('고객센터', `메일 앱을 열 수 없어요.\n${SUPPORT_EMAIL} 로 문의해 주세요.`);
+  }
+}
+
+/** 이용약관·개인정보 처리방침 (노션 공개 페이지) */
+async function openTerms() {
+  try {
+    await WebBrowser.openBrowserAsync(TERMS_URL);
+  } catch {
+    notify('이용약관 및 정책', '페이지를 열 수 없어요. 잠시 후 다시 시도해 주세요.');
+  }
 }
 
 export default function MyPageScreen() {
@@ -260,7 +289,7 @@ export default function MyPageScreen() {
     }
 
     await clearTokens();
-    router.replace('/auth/login');
+    resetRootTo('auth/login');
   };
 
   const handleChangePassword = async () => {
@@ -284,7 +313,7 @@ export default function MyPageScreen() {
       // 비밀번호를 바꾸면 서버가 모든 토큰을 무효로 만든다
       await clearTokens();
       notify('변경 완료', '비밀번호를 변경했습니다. 다시 로그인해 주세요.');
-      router.replace('/auth/login');
+      resetRootTo('auth/login');
     } catch (error) {
       notify('변경 실패', errorMessage(error, '비밀번호를 변경하지 못했습니다.'));
     } finally {
@@ -307,7 +336,7 @@ export default function MyPageScreen() {
         data: { currentPassword: withdrawPassword },
       });
       await clearTokens();
-      router.replace('/auth/login');
+      resetRootTo('auth/login');
     } catch (error) {
       notify('탈퇴 실패', errorMessage(error, '회원 탈퇴에 실패했습니다.'));
     } finally {
@@ -693,6 +722,16 @@ export default function MyPageScreen() {
           </TouchableOpacity>
         </View>
 
+        {/* 나의 기록 (TODO-13) */}
+        <View style={styles.settingsCard}>
+          <SettingsRow
+            icon="bookmark-outline"
+            title="내 문장 모음집"
+            last
+            onPress={() => goTo(ROUTES.fe2.sentenceCollections)}
+          />
+        </View>
+
         {/* 설정 */}
         <View
           style={styles.settingsCard}
@@ -715,14 +754,14 @@ export default function MyPageScreen() {
           <SettingsRow
             icon="help-circle-outline"
             title="고객센터"
-            onPress={() => pending('고객센터')}
+            onPress={() => void openSupportMail()}
           />
 
           <SettingsRow
             icon="document-text-outline"
             title="이용약관 및 정책"
             last
-            onPress={() => pending('이용약관 및 정책')}
+            onPress={() => void openTerms()}
           />
         </View>
 

@@ -237,7 +237,7 @@ export default function RewardScreen() {
             style={styles.helpButton}
             onPress={() => router.push('/fe2/reward/quest')}
             accessibilityRole="button"
-            accessibilityLabel="오늘의 퀘스트 보기"
+            accessibilityLabel="퀘스트 보기"
           >
             <MaterialCommunityIcons
               name="clipboard-check-outline"

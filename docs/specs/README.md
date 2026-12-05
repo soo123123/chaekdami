@@ -48,7 +48,7 @@
 | 번호 | 이름 | 상태 | 담당 |
 |---|---|---|---|
 | 000 | [harness-bootstrap](./000-harness-bootstrap/) — docs 지식 베이스와 스펙 체계 만들기 | in-progress | BE1 |
-| 001 | [reward-integration](./001-reward-integration/) — 보상(BE2) 병합과 프론트 연결 | in-progress (실기기 확인 8.1·8.3~8.5 남음) | FE1·FE2·BE2 |
+| 001 | [reward-integration](./001-reward-integration/) — 보상(BE2) 병합과 프론트 연결 | done | FE1·FE2·BE2 |
 | 002 | [reading-reward](./002-reading-reward/) — 독서 보상 연결 (초기안) | superseded → 001 | FE1 |
 | 003 | [session-sentence-and-cleanup](./003-session-sentence-and-cleanup/) — 세션 문장 저장과 삭제 데이터 정리 | in-progress (구현·docs 완료, 실기기 확인 남음) | BE1·BE3·FE1 |
 | 004 | [reading-certification-app](./004-reading-certification-app/) — 독서 인증 앱 연결과 사진 인증 보상 | in-progress (구현·docs 완료, 실기기 확인 남음) | BE1·FE1·BE2 |
@@ -70,3 +70,4 @@
 | 021 | [page-experience-cap](./021-page-experience-cap/) — 쪽수 경험치 상한 (ISSUE-SEC-3 경험치 부분) | done | BE2 (+BE1) |
 | 022 | [next-promotion-reward](./022-next-promotion-reward/) — 보상 조회에 다음 레벨 승급 보상 (TODO-49) | done | BE2 (+FE2) |
 | 023 | [reward-settlement](./023-reward-settlement/) — 받지 못한 독서 보상을 보상 조회 때 서버가 정산 (ISSUE-LIMIT-4) | in-progress (구현·docs 완료, PR 병합 남음) | FE2 (+BE2) |
+| 024 | [reading-stats-past-period](./024-reading-stats-past-period/) — 독서 통계에 기준 날짜, 지난 기간 이동 (ISSUE-BUG-17) | done | FE2 (+BE1) |

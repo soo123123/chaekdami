@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,8 +27,17 @@ public class ReadingStatsService {
 
     @Transactional(readOnly = true)
     public ReadingStatsResult stats(Long userId) {
+        return stats(userId, null);
+    }
+
+    /**
+     * date(YYYY-MM-DD)가 속한 주·달·하루의 통계. 없으면 오늘 기준.
+     * 위쪽 합계(totalMinutes 등)는 기준일과 상관없이 전체 누적 값이다.
+     */
+    @Transactional(readOnly = true)
+    public ReadingStatsResult stats(Long userId, String date) {
+        LocalDate baseDate = baseDateOf(date);
         List<ReadingSession> sessions = readingSessionRepository.findAllByUserId(userId);
-        LocalDate today = LocalDate.now();
 
         int totalSeconds = 0;
         int totalPages = 0;
@@ -53,14 +63,31 @@ public class ReadingStatsService {
                 readingDays,
                 0,
                 0,
-                week(sessions, today),
-                month(sessions, today),
-                day(sessions, today)
+                week(sessions, baseDate),
+                month(sessions, baseDate),
+                day(sessions, baseDate)
         );
     }
 
-    private List<ReadingStatsResult.Bucket> week(List<ReadingSession> sessions, LocalDate today) {
-        LocalDate monday = today.with(DayOfWeek.MONDAY);
+    private static LocalDate baseDateOf(String date) {
+        LocalDate today = LocalDate.now();
+        if (date == null || date.isBlank()) {
+            return today;
+        }
+        LocalDate parsed;
+        try {
+            parsed = LocalDate.parse(date.trim());
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("날짜 형식이 올바르지 않습니다.");
+        }
+        if (parsed.isAfter(today)) {
+            throw new IllegalArgumentException("미래 날짜의 통계는 볼 수 없습니다.");
+        }
+        return parsed;
+    }
+
+    private List<ReadingStatsResult.Bucket> week(List<ReadingSession> sessions, LocalDate baseDate) {
+        LocalDate monday = baseDate.with(DayOfWeek.MONDAY);
         List<ReadingStatsResult.Bucket> buckets = new ArrayList<>();
         for (int i = 0; i < WEEKDAY_LABELS.length; i++) {
             buckets.add(new ReadingStatsResult.Bucket(
@@ -69,9 +96,9 @@ public class ReadingStatsService {
         return buckets;
     }
 
-    private List<ReadingStatsResult.Bucket> month(List<ReadingSession> sessions, LocalDate today) {
-        LocalDate first = today.withDayOfMonth(1);
-        int lastDay = today.lengthOfMonth();
+    private List<ReadingStatsResult.Bucket> month(List<ReadingSession> sessions, LocalDate baseDate) {
+        LocalDate first = baseDate.withDayOfMonth(1);
+        int lastDay = baseDate.lengthOfMonth();
         List<ReadingStatsResult.Bucket> buckets = new ArrayList<>();
         for (int week = 0; week < 4; week++) {
             int startDay = week * 7 + 1;
@@ -95,10 +122,10 @@ public class ReadingStatsService {
         return buckets;
     }
 
-    private List<ReadingStatsResult.Bucket> day(List<ReadingSession> sessions, LocalDate today) {
+    private List<ReadingStatsResult.Bucket> day(List<ReadingSession> sessions, LocalDate baseDate) {
         int[] seconds = new int[DAILY_LABELS.length];
         for (ReadingSession session : sessions) {
-            if (session.getStartedAt() == null || !session.getStartedAt().toLocalDate().equals(today)) {
+            if (session.getStartedAt() == null || !session.getStartedAt().toLocalDate().equals(baseDate)) {
                 continue;
             }
             int hour = session.getStartedAt().getHour();

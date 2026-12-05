@@ -7,6 +7,7 @@ import com.chaekdami.reading.application.TodayReadingSummary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -22,7 +23,10 @@ public class TodayReadingController {
     }
 
     @GetMapping("/api/me/reading-stats")
-    public ReadingStatsResult stats(@RequestHeader("X-User-Id") Long userId) {
-        return readingStatsService.stats(userId);
+    public ReadingStatsResult stats(
+            @RequestHeader("X-User-Id") Long userId,
+            @RequestParam(required = false) String date
+    ) {
+        return readingStatsService.stats(userId, date);
     }
 }

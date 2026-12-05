@@ -24,6 +24,12 @@ class ExperiencePolicyTest {
         assertThat(ExperiencePolicy.readingExperience(seconds, startPage, endPage)).isEqualTo(expected);
     }
 
+    @ParameterizedTest(name = "{0}초 -> {1}분")
+    @CsvSource({"0, 0", "29, 0", "30, 1", "89, 1", "90, 2", "1800, 30"})
+    void 독서_분은_30초_이상이면_1분으로_반올림(int seconds, int expected) {
+        assertThat(ExperiencePolicy.readingMinutes(seconds)).isEqualTo(expected);
+    }
+
     @ParameterizedTest(name = "{0}초, {1}쪽 -> {2} EXP")
     @CsvSource({
             "1540, 12, 28",     // 상한(128쪽) 안이면 그대로
@@ -47,8 +53,8 @@ class ExperiencePolicyTest {
     }
 
     @Test
-    void 부스터는_경험치를_2배로() {
-        assertThat(ExperiencePolicy.boostedExperience(33)).isEqualTo(66);
+    void 독서_시간_전체에_적용되면_경험치가_2배() {
+        assertThat(ExperiencePolicy.boostedExperience(33, 1800, 1800)).isEqualTo(66);
     }
 
     @ParameterizedTest(name = "{0} EXP, {2}초 중 {1}초 적용 -> {3} EXP")

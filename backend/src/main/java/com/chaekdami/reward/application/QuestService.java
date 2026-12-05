@@ -2,6 +2,7 @@ package com.chaekdami.reward.application;
 
 import com.chaekdami.reward.domain.DailyQuest;
 import com.chaekdami.reward.domain.DailyQuestPicker;
+import com.chaekdami.reward.domain.ExperiencePolicy;
 import com.chaekdami.reward.domain.Quest;
 import com.chaekdami.reward.domain.QuestStatus;
 import com.chaekdami.reward.domain.QuestType;
@@ -36,8 +37,6 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 public class QuestService {
 
-    private static final int SECONDS_PER_MINUTE = 60;
-
     private final QuestRepository questRepository;
     private final UserQuestRepository userQuestRepository;
     private final RewardLedger rewardLedger;
@@ -56,14 +55,6 @@ public class QuestService {
     }
 
     /**
-     * 지금 끝난 독서 세션 1회를 퀘스트 진행도에 반영한다.
-     */
-    @Transactional
-    public QuestSessionResult recordReadingSession(Long userId, int durationSeconds) {
-        return recordReadingSession(userId, durationSeconds, LocalDateTime.now());
-    }
-
-    /**
      * 세션이 끝난 날의 일일 퀘스트와 끝난 시각이 속한 주의 주간 퀘스트에 독서 세션 1회를 반영한다.
      * (독서 완료 화면이 자정을 넘겨 열려도 독서한 때를 기준으로 반영)
      * 지난 날, 지난 주는 그때 이미 만들어진 퀘스트에만 반영하고 새로 만들지 않는다.
@@ -76,7 +67,7 @@ public class QuestService {
             throw new IllegalArgumentException("독서 시간은 0 이상이어야 합니다. (입력: " + durationSeconds + ")");
         }
         RewardAccount account = rewardLedger.lockAccount(userId);
-        int readingMinutes = (durationSeconds + SECONDS_PER_MINUTE / 2) / SECONDS_PER_MINUTE;
+        int readingMinutes = ExperiencePolicy.readingMinutes(durationSeconds);
 
         LocalDateTime now = LocalDateTime.now();
         List<UserQuest> userQuests = new ArrayList<>();

@@ -161,7 +161,9 @@ function QuestCard({
 
           <Text style={styles.questDescription}>
             {quest.description ||
-              '오늘도 독서 목표를 달성해 보세요.'}
+              (quest.type === 'WEEKLY'
+                ? '이번 주 독서 목표를 달성해 보세요.'
+                : '오늘도 독서 목표를 달성해 보세요.')}
           </Text>
         </View>
       </View>
@@ -333,7 +335,7 @@ export default function QuestScreen() {
   if (loadFailed) {
     return (
       <LoadFailedView
-        title="오늘의 퀘스트"
+        title="퀘스트"
         message="퀘스트를 불러오지 못했어요."
         onRetry={() => void loadQuests()}
         onBack={() => goBackOr(ROUTES.fe2.level)}
@@ -370,7 +372,7 @@ export default function QuestScreen() {
           </TouchableOpacity>
 
           <Text style={styles.headerTitle}>
-            오늘의 퀘스트
+            퀘스트
           </Text>
 
           <TouchableOpacity

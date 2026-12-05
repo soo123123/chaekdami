@@ -61,7 +61,7 @@ class QuestServiceTest {
     void 세션으로_목표를_달성한_퀘스트는_수령_요청_없이_바로_보상을_지급한다() {
         todayQuests(firstSession, reading15);
 
-        QuestSessionResult result = questService.recordReadingSession(USER_ID, 600);   // 10분
+        QuestSessionResult result = questService.recordReadingSession(USER_ID, 600, LocalDateTime.now());   // 10분
 
         assertThat(firstSession.getStatus()).isEqualTo(QuestStatus.REWARDED);
         assertThat(reading15.getStatus()).isEqualTo(QuestStatus.IN_PROGRESS);
@@ -77,7 +77,7 @@ class QuestServiceTest {
         reading15.updateProgress(10);
         todayQuests(reading15);
 
-        QuestSessionResult result = questService.recordReadingSession(USER_ID, 300);   // 5분
+        QuestSessionResult result = questService.recordReadingSession(USER_ID, 300, LocalDateTime.now());   // 5분
 
         assertThat(reading15.getStatus()).isEqualTo(QuestStatus.REWARDED);
         assertThat(result.rewarded()).hasSize(1);
@@ -91,7 +91,7 @@ class QuestServiceTest {
         firstSession.claimReward();
         todayQuests(firstSession);
 
-        QuestSessionResult result = questService.recordReadingSession(USER_ID, 600);
+        QuestSessionResult result = questService.recordReadingSession(USER_ID, 600, LocalDateTime.now());
 
         assertThat(result.rewarded()).isEmpty();
         verify(rewardLedger, never()).addCurrencyFor(any(), anyInt(), any(), any());
@@ -113,7 +113,7 @@ class QuestServiceTest {
         todayQuests(firstSession);
         quests(QuestType.WEEKLY, weeklySession5, weekly100);
 
-        QuestSessionResult result = questService.recordReadingSession(USER_ID, 630);   // 10분 30초 -> 11분
+        QuestSessionResult result = questService.recordReadingSession(USER_ID, 630, LocalDateTime.now());   // 10분 30초 -> 11분
 
         assertThat(weeklySession5.getStatus()).isEqualTo(QuestStatus.REWARDED);
         assertThat(weekly100.getProgress()).isEqualTo(11);

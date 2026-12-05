@@ -1,4 +1,4 @@
-> 기준: fix/fe1@ef397a6 + 스펙 013 · 최종 확인: 2026-11-25 · 담당: BE2
+> 기준: fix/fe1@ef397a6 + 스펙 013 + TODO-43 · 최종 확인: 2026-12-04 · 담당: BE2
 
 # reward 데이터
 
@@ -120,13 +120,15 @@ UNIQUE `uk_user_items_user_id_shop_item_id` (user_id, shop_item_id)
 |---|---|---|---|
 | id | bigint | PK | 구매 응답의 `purchaseId` |
 | user_id | bigint | not null, INDEX `idx_reward_transactions_user_id` | |
-| type | varchar(30) | not null | `INCOME_CURRENCY` · `EXPENSE_CURRENCY` · `INCOME_EXPERIENCE` |
+| type | varchar(30) | not null, INDEX `idx_reward_transactions_type_created_at` (type, created_at) | `INCOME_CURRENCY` · `EXPENSE_CURRENCY` · `INCOME_EXPERIENCE` |
 | amount | int | not null | |
 | reason | varchar(30) | not null | `DAILY_QUEST` · `SHOP_PURCHASE` · `READING_COMPLETE` · `LEVEL_UP` · `PHOTO_CERTIFICATION` |
 | reference_id | bigint | | 대상 id. 독서·사진은 세션 id, `DAILY_QUEST`(일일·주간 공통)는 `user_quests.id` (스펙 013 전의 이력은 NULL) |
 | created_at | timestamp | not null | |
 
 UNIQUE `uk_reward_transactions_user_id_type_reason_reference_id` (user_id, type, reason, reference_id) — 같은 대상(세션·퀘스트)에 같은 사유의 보상이 두 번 기록되지 않게 한다.
+
+INDEX `idx_reward_transactions_type_created_at` (type, created_at) — 주간 경험치 랭킹이 전체 사용자의 이번 주 `INCOME_EXPERIENCE`만 골라 합산할 때 쓴다 (`RewardTransactionRepository`, TODO-43). `ddl-auto=update`라 서버를 시작하면 없는 DB에 만들어진다.
 
 ## reading_session_rewards
 
@@ -183,3 +185,4 @@ UNIQUE `uk_reading_session_rewards_user_id_reading_session_id` (user_id, reading
 | `8b13aaa` | `reading_session_rewards`, `reading_session_reward_quests` 추가 ([specs/001](../../specs/001-reward-integration/)) |
 | 스펙 013 | `quests`에 주간 퀘스트 3행 추가, 퀘스트 보상 이력의 `reference_id`에 `user_quests.id` 저장 ([specs/013](../../specs/013-weekly-quest/)) |
 | `feature/009-booster-reading-time@e62bd5b` | `user_buffs.remaining_seconds` 추가, `buff_end_at`은 코드에서 쓰지 않음 ([specs/009](../../specs/009-booster-reading-time/)) |
+| `refactor/be2-ranking-index` | `reward_transactions`에 인덱스 `idx_reward_transactions_type_created_at` (type, created_at) 추가 (TODO-43 ③, 랭킹 집계용) |

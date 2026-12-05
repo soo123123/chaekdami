@@ -32,6 +32,7 @@ import {
   updateBookReportVisibility,
   type ReadingReviewResponse,
 } from '../api/reviewApi';
+import { useBookTitle } from '../hooks/useBookTitle';
 
 /** "2026-11-09T01:58:43" → "2026.11.09" */
 function formatDate(value: string) {
@@ -75,6 +76,7 @@ const ReviewDetailScreen = () => {
   const [data, setData] = useState<ReadingReviewResponse | null>(null);
   const [isLoading, setIsLoading] = useState(hasRecordId);
   const [loadError, setLoadError] = useState(false);
+  const book = useBookTitle(data?.bookId ?? null);
 
   const [isDeleting, setIsDeleting] = useState(false);
   // 확인 창이 떠 있거나 요청 중이면 다시 누를 수 없다
@@ -253,6 +255,13 @@ const ReviewDetailScreen = () => {
 
       {/* 독후감 카드 */}
       <View style={styles.reviewCard}>
+        {book && (
+          <Text style={styles.bookTitle} numberOfLines={2}>
+            {book.title}
+            {book.author ? <Text style={styles.bookAuthor}> · {book.author}</Text> : null}
+          </Text>
+        )}
+
         <View style={styles.cardTop}>
           <Text style={styles.label}>{data.round}회독 독후감</Text>
           <TouchableOpacity
@@ -317,6 +326,19 @@ const ReviewDetailScreen = () => {
 export default ReviewDetailScreen;
 
 const styles = StyleSheet.create({
+  bookTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#333333',
+    marginBottom: 10,
+  },
+
+  bookAuthor: {
+    fontSize: 13,
+    fontWeight: '400',
+    color: '#888888',
+  },
+
   container: {
     flex: 1,
     backgroundColor: '#faf8f3',

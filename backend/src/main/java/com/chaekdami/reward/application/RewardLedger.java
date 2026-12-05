@@ -54,11 +54,6 @@ class RewardLedger {
         rewardAccountRepository.insertIfAbsent(RewardAccount.builder().userId(userId).build(), LocalDateTime.now());
     }
 
-    void addCurrency(RewardAccount account, int amount, TransactionReason reason) {
-        account.addCurrency(amount);
-        record(account.getUserId(), TransactionType.INCOME_CURRENCY, amount, reason);
-    }
-
     /**
      * 특정 대상(referenceId)에 대한 재화를 지급하고 이력에 대상 id 를 남긴다. 같은 대상에는 한 번만 기록된다.
      */
@@ -73,20 +68,6 @@ class RewardLedger {
     Long deductCurrency(RewardAccount account, int amount, TransactionReason reason) {
         account.deductCurrency(amount);
         return record(account.getUserId(), TransactionType.EXPENSE_CURRENCY, amount, reason).getId();
-    }
-
-    /**
-     * 경험치를 지급하고, 레벨업으로 승급 보상 재화가 지급되면 LEVEL_UP 이력도 함께 남긴다.
-     *
-     * @return 이번 지급으로 받은 승급 보상 재화 (레벨업이 없으면 0)
-     */
-    int addExperience(RewardAccount account, int amount, TransactionReason reason) {
-        int promotionReward = account.addExperience(amount);
-        record(account.getUserId(), TransactionType.INCOME_EXPERIENCE, amount, reason);
-        if (promotionReward > 0) {
-            record(account.getUserId(), TransactionType.INCOME_CURRENCY, promotionReward, TransactionReason.LEVEL_UP);
-        }
-        return promotionReward;
     }
 
     /**

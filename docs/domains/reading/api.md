@@ -330,7 +330,11 @@ YES24를 검색한다. "이 책이 맞나?" 확인용 정보만 주고, 쪽수·
 
 ### GET /api/me/reading-stats
 
-독서 통계 화면. 앱 독서 시작 화면의 "이번 주 독서 시간"은 `weekly` 7개의 합을 쓴다.
+독서 통계 화면. 앱 독서 시작 화면의 "이번 주 독서 시간"은 `weekly` 7개의 합을 쓴다 (`date` 없이 부름).
+
+| 쿼리 | 필수 | 설명 |
+|---|---|---|
+| `date` | 아니오 | 기준 날짜 `YYYY-MM-DD`. 없으면 오늘(서버 날짜). `weekly`·`monthly`·`daily`가 이 날짜가 속한 주·달·하루가 된다. 통계 화면은 지난 기간을 볼 때만 그 기간의 첫날을 보낸다 (스펙 024) |
 
 ```json
 {
@@ -354,9 +358,15 @@ YES24를 검색한다. "이 책이 맞나?" 확인용 정보만 주고, 쪽수·
 | `averageMinutes` | `totalMinutes ÷ readingDays` |
 | `completedBooks` | 완독 회차가 있는 책 수 |
 | `goalBooks` · `goalTarget` | 항상 0 (미연결) ⏳ [TODO-12](../../known-issues.md#todo-12) |
-| `weekly` | 이번 주 월~일 요일별 분 |
-| `monthly` | 이번 달 1~4주 (4주차는 말일까지) |
-| `daily` | 오늘, 시작 시각 기준 6구간 (05·08·11·14·17·20시부터) |
+| `totalMinutes` 등 위쪽 합계 | `date`와 상관없이 전체 누적 |
+| `weekly` | 기준일이 속한 주 월~일 요일별 분 |
+| `monthly` | 기준일이 속한 달 1~4주 (4주차는 말일까지) |
+| `daily` | 기준일 하루, 시작 시각 기준 6구간 (05·08·11·14·17·20시부터) |
+
+| HTTP | code | message | 언제 |
+|---|---|---|---|
+| 400 | `VALIDATION_ERROR` | 날짜 형식이 올바르지 않습니다. | `date`가 `YYYY-MM-DD`가 아님 |
+| 400 | `VALIDATION_ERROR` | 미래 날짜의 통계는 볼 수 없습니다. | `date`가 오늘(서버 날짜)보다 뒤 |
 
 ---
 

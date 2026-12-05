@@ -6,7 +6,7 @@ type Props = { streak: CompleteStreak; level: CompleteLevel; rewardState?: Compl
 
 /**
  * D-day(연속 독서) | 레벨·경험치
- * - 보상을 받는 중이거나 실패하면 숫자 대신 '-'를 보여준다 (안내·다시 시도는 RewardStateNotice)
+ * - 보상을 받는 중이거나 실패하면 숫자 대신 '-'를 보여주고 D-day 응원 문구는 숨긴다 (안내·다시 시도는 RewardStateNotice)
  * - 이미 받은 세션(alreadyGranted)은 같은 숫자를 보여주되 '+N' 획득 강조를 생략한다
  */
 export function StreakLevelCard({ streak, level, rewardState = 'none' }: Props) {
@@ -27,7 +27,7 @@ export function StreakLevelCard({ streak, level, rewardState = 'none' }: Props) 
             </View>
           </View>
         </View>
-        <Text style={styles.description}>꾸준함이 쌓이고 있어요!</Text>
+        {pending ? null : <Text style={styles.description}>꾸준함이 쌓이고 있어요!</Text>}
       </View>
 
       <View style={styles.divider} />
