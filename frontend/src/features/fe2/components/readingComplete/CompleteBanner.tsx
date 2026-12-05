@@ -7,7 +7,7 @@ export function CompleteBanner() {
   return (
     <View style={styles.banner}>
       <Icon name="sparkles" size={16} color={COMPLETE_COLORS.gold} style={[styles.sparkle, { top: 6, left: 4 }]} />
-      <Icon name="sparkles" size={11} color={COMPLETE_COLORS.gold} style={[styles.sparkle, { top: 40, left: '46%' }]} />
+      <Icon name="sparkles" size={11} color={COMPLETE_COLORS.gold} style={[styles.sparkle, { top: 16, right: 140 }]} />
       <View style={styles.textBox}>
         <Text style={styles.subtitle}>오늘도 수고했어요!</Text>
         <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
