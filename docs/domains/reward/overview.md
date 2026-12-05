@@ -1,4 +1,4 @@
-> 기준: main@82df578 + 스펙 004 + 스펙 005 + 스펙 013 · 최종 확인: 2026-11-25 · 담당: BE2
+> 기준: main@82df578 + 스펙 004 + 스펙 005 + 스펙 013 + 스펙 023 · 최종 확인: 2026-12-04 · 담당: BE2
 
 # reward — 보상
 
@@ -51,11 +51,12 @@ backend/src/main/java/com/chaekdami/reward/
 | reward → user | 랭킹에 보여줄 닉네임 조회 | port `UserNicknameReader` → `RewardUserNicknameReader` (`UserRepository` 읽기만) |
 | reward → user | 랭킹 대상인지(정지·관리자) 확인 | port `RankingTargetChecker` → `RewardRankingTargetChecker`, 집계 쿼리의 `RankingTargets` (`User` 읽기만) |
 | user → reward | 회원 탈퇴 시 보상 데이터 삭제 | 이벤트 `UserWithdrawnEvent` → `RewardCleanupListener` |
-| 앱 | 세션 저장 후 독서 완료 화면에서 보상 API 호출 | [architecture.md](../../architecture.md#41-독서--보상) |
+| 앱 | 세션 저장 후 독서 완료 화면에서 보상 API 호출. 받지 못한 보상은 `GET /api/rewards`·`GET /api/dday` 때 서버가 정산 (스펙 023) | [architecture.md](../../architecture.md#41-독서--보상) |
+| dday → reward | D-day 조회 전 받지 못한 독서 보상 정산 | dday의 port `ReadingRewardSettler` → `ReadingRewardSettlementService` |
 
 ## 현재 상태
 
-- ✅ 보상 상태, 독서 완료 보상, 일일·주간 퀘스트([specs/013](../../specs/013-weekly-quest/)), 상점, 부스터, 방어권 자동 정산, 주간 랭킹 ([specs/005](../../specs/005-weekly-ranking/))
+- ✅ 보상 상태, 독서 완료 보상, 받지 못한 보상의 조회 때 정산([specs/023](../../specs/023-reward-settlement/)), 일일·주간 퀘스트([specs/013](../../specs/013-weekly-quest/)), 상점, 부스터, 방어권 자동 정산, 주간 랭킹 ([specs/005](../../specs/005-weekly-ranking/))
 - ✅ 홈 보유 아이템 표시와 부스터 사용, 부스터 남은 시간 표시 (앱. 위젯은 책을 읽는 동안에만 줄어든다, 스펙 009)
 - ⚠️ [ISSUE-DATA-3](../../known-issues.md#issue-data-3) 책 삭제 시 보상 내역이 지워진 세션을 가리킨 채 남음
 - ⚠️ [ISSUE-BUG-6](../../known-issues.md#issue-bug-6) 부스터 미적용 문제는 [specs/009](../../specs/009-booster-reading-time/)로 서버·앱 수정, 최신 빌드 재테스트 남음

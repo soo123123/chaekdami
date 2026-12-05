@@ -89,6 +89,8 @@ flowchart LR
       ──▶ 경험치(+부스터) · 퀘스트 진행·지급 · D-day 기록 · 레벨업 — 세션당 1번
       ◀── 지급 내역 (다시 부르면 처음 내역을 그대로)
       GET /api/quests (퀘스트 표시)
+[완료 화면 요청이 실패했을 때] GET /api/rewards · GET /api/dday
+      ──▶ 받지 못한 세션(끝난 지 10분~7일)을 같은 방식으로 먼저 지급한 뒤 조회 (스펙 023)
 ```
 
 자세히: [domains/reward/rules.md](./domains/reward/rules.md), 결정 배경: [decisions/0003](./decisions/0003-reward-on-complete-screen.md)
