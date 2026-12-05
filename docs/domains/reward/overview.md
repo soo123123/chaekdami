@@ -58,7 +58,6 @@ backend/src/main/java/com/chaekdami/reward/
 - ✅ 보상 상태, 독서 완료 보상, 일일·주간 퀘스트([specs/013](../../specs/013-weekly-quest/)), 상점, 부스터, 방어권 자동 정산, 주간 랭킹 ([specs/005](../../specs/005-weekly-ranking/))
 - ✅ 홈 보유 아이템 표시와 부스터 사용, 부스터 남은 시간 표시 (앱. 위젯은 책을 읽는 동안에만 줄어든다, 스펙 009)
 - ⚠️ [ISSUE-DATA-3](../../known-issues.md#issue-data-3) 책 삭제 시 보상 내역이 지워진 세션을 가리킨 채 남음
-- ⚠️ [ISSUE-BUG-6](../../known-issues.md#issue-bug-6) 부스터 미적용 문제는 [specs/009](../../specs/009-booster-reading-time/)로 서버·앱 수정, 최신 빌드 재테스트 남음
 - ⏳ [TODO-6](../../known-issues.md#todo-6) 레벨 해금 — 미구현
 - 랭킹 화면(앱)은 FE1 `/fe1/ranking` ([specs/008](../../specs/008-ranking-screen/))
 - ⏳ [TODO-28](../../known-issues.md#todo-28) 랜덤박스 · [TODO-29](../../known-issues.md#todo-29) 칭호

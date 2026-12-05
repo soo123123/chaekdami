@@ -1,4 +1,4 @@
-> 상태: in-progress · 작성: 2026-11-24 · 기준: feature/009-booster-reading-time@f075b4f · 담당: BE2
+> 상태: done (2026-12-05) · 작성: 2026-11-24 · 기준: feature/009-booster-reading-time@f075b4f · 담당: BE2
 > 요구사항: [requirements.md](./requirements.md) · 설계: [design.md](./design.md)
 
 # 009 · 부스터는 책 읽는 동안에만 시간이 흐름 — Tasks
@@ -39,6 +39,6 @@
 - [x] 9.2 계약 검사 — 검증: `python3 scripts/harness/contract-check.py`
 - [x] 9.3 ISSUE-BUG-9(`fix/be2-reward-status`) 병합 뒤 main을 받아 맞추기 — 그 브랜치의 `RewardServiceTest`가 이 스펙에서 지운 조회 메서드를 쓰므로 함께 고친다
 - [x] 9.4 FE2에게 응답 필드 변경과 병합 시기 확인 (design ⑤) — 2026-11-29 FE2 답
-- [ ] 9.5 최신 빌드로 30분보다 긴 독서 재테스트 (사람) — R4.2
+- [x] 9.5 최신 빌드로 30분보다 긴 독서 재테스트 (사람) — R4.2 — 2026-12-05 BE2 실기기·공유 DB: 44분 독서·부스터 30분 → 기본 44 + 부스터 30 + 사진 인증 20 = 94 EXP, 일시정지하면 위젯도 멈춤, 저장 뒤 위젯 사라짐, `user_buffs.remaining_seconds` 0
 - [x] 9.6 **docs 반영**: design ④의 문서 전부 수정 — 검증: `python3 scripts/harness/docs-check.py` (서버 내용은 2026-11-24 반영, 앱 표시는 2026-11-30 reward rules 3장에 반영)
-- [ ] 9.7 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신
+- [x] 9.7 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신

@@ -1,4 +1,4 @@
-> 상태: in-progress (BE2 승인 2026-11-24) · 작성: 2026-11-24 · 기준: feature/009-booster-reading-time@299a3b9 · 담당: BE2 · 승인: BE2
+> 상태: done (2026-12-05) · 작성: 2026-11-24 · 기준: feature/009-booster-reading-time@299a3b9 · 담당: BE2 · 승인: BE2
 > 요구사항: [requirements.md](./requirements.md)
 
 예외: S6의 "영향받는 파트 담당 1명"(FE2)의 명시적 승인 없이 BE2만 확인하고 진행한다 (사람 결정 2026-11-24). FE2에는 구두로 알렸다. 응답 필드 변경(⑤)은 병합 전에 FE2에 확인한다.
@@ -82,10 +82,10 @@
 
 ## ④ 고칠 docs 문서
 
-- [ ] `docs/domains/reward/rules.md` — 3장 부스터 규칙, ISSUE-BUG-6 표시 줄
-- [ ] `docs/domains/reward/api.md` — 두 API 응답 필드
-- [ ] `docs/domains/reward/data.md` — `user_buffs`
-- [ ] `docs/domains/reward/overview.md` — 부스터 설명, ISSUE-BUG-6 표시 줄
+- [x] `docs/domains/reward/rules.md` — 3장 부스터 규칙, ISSUE-BUG-6 표시 줄
+- [x] `docs/domains/reward/api.md` — 두 API 응답 필드
+- [x] `docs/domains/reward/data.md` — `user_buffs`
+- [x] `docs/domains/reward/overview.md` — 부스터 설명, ISSUE-BUG-6 표시 줄
 
 ## ⑤ 남은 질문 (❓)
 

@@ -1,4 +1,4 @@
-> 상태: approved (BE2 2026-11-25 · FE2 2026-11-25 메시지 답변) · 작성: 2026-11-25 · 기준: feature/013-weekly-quest@1e66a58 · 담당: BE2 · 승인: BE2, FE2
+> 상태: done (2026-12-05) · 작성: 2026-11-25 · 기준: feature/013-weekly-quest@1e66a58 · 담당: BE2 · 승인: BE2, FE2
 
 # 013 · 주간 퀘스트 — Requirements
 
