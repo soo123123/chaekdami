@@ -24,12 +24,16 @@ import java.time.LocalDateTime;
  * 재화/경험치 변동 이력 (insert-only)
  * reference_id 는 어떤 대상에 대한 지급인지 남긴다. (예: 독서 완료 보상의 독서 세션 id)
  * 같은 대상에 같은 종류/사유로 두 번 지급되지 않도록 UNIQUE 를 건다. reference_id 가 null 인 행은 제약을 받지 않는다.
+ * (type, created_at) 인덱스는 전체 사용자의 한 주 경험치를 모으는 주간 랭킹 집계용이다. (TODO-43)
  */
 @Getter
 @Entity
 @Table(
         name = "reward_transactions",
-        indexes = @Index(name = "idx_reward_transactions_user_id", columnList = "user_id"),
+        indexes = {
+                @Index(name = "idx_reward_transactions_user_id", columnList = "user_id"),
+                @Index(name = "idx_reward_transactions_type_created_at", columnList = "type, created_at")
+        },
         uniqueConstraints = @UniqueConstraint(
                 name = "uk_reward_transactions_user_id_type_reason_reference_id",
                 columnNames = {"user_id", "type", "reason", "reference_id"}
