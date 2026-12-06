@@ -2,9 +2,9 @@ package com.chaekdami.reward.presentation;
 
 import com.chaekdami.reward.application.QuestResult;
 import com.chaekdami.reward.application.QuestService;
+import com.chaekdami.user.application.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -19,9 +19,11 @@ import java.util.List;
 public class QuestController {
 
     private final QuestService questService;
+    private final CurrentUser currentUser;
 
     @GetMapping
-    public List<QuestResult> today(@RequestHeader("X-User-Id") Long userId) {
+    public List<QuestResult> today() {
+        Long userId = currentUser.requireId();
         return questService.getTodayQuests(userId);
     }
 }

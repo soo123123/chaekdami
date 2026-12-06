@@ -2,7 +2,7 @@
 
 # dday API
 
-공통 규칙: [conventions/api.md](../../conventions/api.md). 로그인 필요. `X-User-Id`는 보내지 않아도 된다.
+공통 규칙: [conventions/api.md](../../conventions/api.md). 로그인 필요. 사용자는 토큰으로 정한다 (`CurrentUser`).
 
 ## 목록
 

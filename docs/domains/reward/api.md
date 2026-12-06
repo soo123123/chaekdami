@@ -3,7 +3,7 @@
 # reward API
 
 공통 규칙(인증, 에러 형식, 날짜): [conventions/api.md](../../conventions/api.md)
-모든 API는 로그인이 필요하다. `X-User-Id` 헤더는 보내지 않아도 된다 (토큰으로 대체).
+모든 API는 로그인이 필요하다. 사용자는 토큰으로 정한다 (`CurrentUser`).
 
 ## 목록
 

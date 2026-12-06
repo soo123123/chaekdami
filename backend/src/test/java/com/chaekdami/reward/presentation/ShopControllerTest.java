@@ -4,6 +4,7 @@ import com.chaekdami.reward.application.PurchaseResult;
 import com.chaekdami.reward.application.ShopService;
 import com.chaekdami.reward.domain.RewardErrorCode;
 import com.chaekdami.reward.domain.RewardException;
+import com.chaekdami.user.application.CurrentUser;
 import com.chaekdami.user.presentation.GlobalExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -38,11 +40,15 @@ class ShopControllerTest {
     @Mock
     private ShopService shopService;
 
+    @Mock
+    private CurrentUser currentUser;
+
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(new ShopController(shopService))
+        lenient().when(currentUser.requireId()).thenReturn(USER_ID);
+        mockMvc = MockMvcBuilders.standaloneSetup(new ShopController(shopService, currentUser))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
@@ -70,7 +76,6 @@ class ShopControllerTest {
     @Test
     void 본문이_없으면_1개를_구매하고_비교하지_않는다() throws Exception {
         mockMvc.perform(post("/api/shop/items/{itemId}/purchase", ITEM_ID)
-                        .header("X-User-Id", USER_ID)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk());
 
@@ -120,7 +125,6 @@ class ShopControllerTest {
 
     private MockHttpServletRequestBuilder purchase(String body) {
         return post("/api/shop/items/{itemId}/purchase", ITEM_ID)
-                .header("X-User-Id", USER_ID)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body);
     }

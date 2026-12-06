@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.sql.Timestamp;
 import java.time.LocalDate;
@@ -151,13 +153,26 @@ class ReadingRewardSettlementDbTest {
     @Test
     void 보상_조회는_어제_받지_못한_세션을_먼저_정산해_어제에_방어권을_쓰지_않는다() {
         long userId = 307L;
-        assertShieldNotUsedForYesterday(userId, () -> rewardController.status(userId));
+        assertShieldNotUsedForYesterday(userId, asUser(userId, rewardController::status));
     }
 
     @Test
     void D_day_조회도_어제_받지_못한_세션을_먼저_정산해_어제에_방어권을_쓰지_않는다() {
         long userId = 308L;
-        assertShieldNotUsedForYesterday(userId, () -> ddayController.get(userId));
+        assertShieldNotUsedForYesterday(userId, asUser(userId, ddayController::get));
+    }
+
+    /** 컨트롤러는 로그인한 사용자를 보안 컨텍스트에서 읽는다 (TODO-16). */
+    private static Runnable asUser(long userId, Runnable query) {
+        return () -> {
+            SecurityContextHolder.getContext().setAuthentication(
+                    new UsernamePasswordAuthenticationToken(userId, null, List.of()));
+            try {
+                query.run();
+            } finally {
+                SecurityContextHolder.clearContext();
+            }
+        };
     }
 
     private void assertShieldNotUsedForYesterday(long userId, Runnable query) {
