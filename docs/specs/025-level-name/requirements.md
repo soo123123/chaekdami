@@ -1,4 +1,4 @@
-> 상태: approved · 작성: 2026-12-06 · 기준: main@227b6b2 · 담당: BE2 (+FE2) · 승인: BE2(2026-12-06), FE2(design 때 확인)
+> 상태: done · 작성: 2026-12-06 · 기준: main@227b6b2 · 담당: BE2 (+FE2) · 승인: BE2(2026-12-06), FE2(design 때 확인)
 
 # 025 · 레벨 이름 — Requirements
 
