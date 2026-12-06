@@ -2,10 +2,10 @@ package com.chaekdami.reward.presentation;
 
 import com.chaekdami.reward.application.ReadingSessionRewardService;
 import com.chaekdami.reward.presentation.dto.ReadingSessionRewardResponse;
+import com.chaekdami.user.application.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -19,10 +19,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class ReadingSessionRewardController {
 
     private final ReadingSessionRewardService readingSessionRewardService;
+    private final CurrentUser currentUser;
 
     @PostMapping("/{readingSessionId}")
-    public ReadingSessionRewardResponse grant(@RequestHeader("X-User-Id") Long userId,
-                                              @PathVariable Long readingSessionId) {
+    public ReadingSessionRewardResponse grant(@PathVariable Long readingSessionId) {
+        Long userId = currentUser.requireId();
         return ReadingSessionRewardResponse.from(readingSessionRewardService.grant(userId, readingSessionId));
     }
 }

@@ -4,6 +4,7 @@ import com.chaekdami.reward.application.BoosterService;
 import com.chaekdami.reward.application.BoosterUseResult;
 import com.chaekdami.reward.domain.RewardErrorCode;
 import com.chaekdami.reward.domain.RewardException;
+import com.chaekdami.user.application.CurrentUser;
 import com.chaekdami.user.presentation.GlobalExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -36,11 +38,15 @@ class BoosterControllerTest {
     @Mock
     private BoosterService boosterService;
 
+    @Mock
+    private CurrentUser currentUser;
+
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(new BoosterController(boosterService))
+        lenient().when(currentUser.requireId()).thenReturn(USER_ID);
+        mockMvc = MockMvcBuilders.standaloneSetup(new BoosterController(boosterService, currentUser))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
@@ -65,7 +71,7 @@ class BoosterControllerTest {
 
     @Test
     void 본문이_없으면_비교하지_않는다() throws Exception {
-        mockMvc.perform(post("/api/rewards/boosters/use").header("X-User-Id", USER_ID))
+        mockMvc.perform(post("/api/rewards/boosters/use"))
                 .andExpect(status().isOk());
 
         verify(boosterService).use(USER_ID, null);
@@ -114,7 +120,6 @@ class BoosterControllerTest {
 
     private MockHttpServletRequestBuilder use(String body) {
         return post("/api/rewards/boosters/use")
-                .header("X-User-Id", USER_ID)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body);
     }

@@ -48,7 +48,7 @@ API 요청 → 401
 
 ### X-User-Id 헤더 (과도기)
 
-독서(`reading`)·보상(`reward`) 컨트롤러는 아직 `@RequestHeader("X-User-Id")`로 사용자를 받는다.
+독서(`reading`) 컨트롤러는 아직 `@RequestHeader("X-User-Id")`로 사용자를 받는다. 보상(`reward`)·D-day(`dday`)·리뷰·알림·회원 컨트롤러는 `CurrentUser.requireId()`로 토큰의 사용자를 읽는다.
 **앱은 이 헤더를 보내지 않아도 된다.** `JwtAuthenticationFilter`가 클라이언트가 보낸 값은 버리고, 토큰의 사용자 번호를 이 헤더 값으로 넣어 준다. 컨트롤러를 `CurrentUser`로 바꾸면 이 처리를 없앤다 (⏳ [TODO-16](../known-issues.md#todo-16)).
 
 ## 3. 요청·응답 형식

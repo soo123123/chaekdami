@@ -3,10 +3,10 @@ package com.chaekdami.reward.presentation;
 import com.chaekdami.reward.application.BoosterService;
 import com.chaekdami.reward.application.BoosterUseResult;
 import com.chaekdami.reward.presentation.dto.BoosterUseRequest;
+import com.chaekdami.user.application.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -20,10 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class BoosterController {
 
     private final BoosterService boosterService;
+    private final CurrentUser currentUser;
 
     @PostMapping("/use")
-    public BoosterUseResult use(@RequestHeader("X-User-Id") Long userId,
-                                @RequestBody(required = false) BoosterUseRequest request) {
+    public BoosterUseResult use(@RequestBody(required = false) BoosterUseRequest request) {
+        Long userId = currentUser.requireId();
         return boosterService.use(userId, request == null ? null : request.ownedBoosters());
     }
 }
