@@ -1,4 +1,4 @@
-> 상태: approved · 작성: 2026-12-06 · 기준: main@227b6b2 · 담당: BE2 (+FE2) · 승인: BE2(2026-12-06), FE2(2026-12-06)
+> 상태: done · 작성: 2026-12-06 · 기준: main@227b6b2 · 담당: BE2 (+FE2) · 승인: BE2(2026-12-06), FE2(2026-12-06)
 > 요구사항: [requirements.md](./requirements.md)
 
 # 025 · 레벨 이름 — Design
@@ -72,7 +72,7 @@
 - [x] `docs/domains/reward/api.md` — `GET /api/rewards` 응답 예시와 필드 표
 - [x] `docs/domains/reward/rules.md` — 레벨 표의 "레벨 해금" 줄을 레벨 이름 표로
 - [x] `docs/domains/reward/overview.md` — 현재 상태의 TODO-6 레벨 해금 줄
-- [ ] `docs/known-issues.md` — (main에서) TODO-6 레벨 해금 부분 완료 기록. BUG-16은 FE2 화면이 병합된 뒤 해결
+- [x] `docs/known-issues.md` — (main에서) TODO-6 레벨 해금 부분 완료 기록. BUG-16은 FE2 화면이 병합된 뒤 해결
 
 ## ⑤ 남은 질문 (❓)
 
