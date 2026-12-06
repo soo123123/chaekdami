@@ -83,11 +83,11 @@ class ReadingSessionRewardServiceTest {
     void 첫_요청이면_독서_경험치_퀘스트_D_day를_세션이_끝난_날짜로_처리한다() {
         baseNotGrantedYet();
         when(rewardService.grantReadingExperience(USER_ID, session))
-                .thenReturn(new ReadingRewardResult(34, false, 0, 1));
+                .thenReturn(new ReadingRewardResult(34, false, 0));
         QuestResult firstSession = new QuestResult(11L, 1L, "오늘의 첫 독서 세션 시작하기", QuestType.DAILY,
                 1, 1, QuestStatus.REWARDED, 50, 10);
         when(questService.recordReadingSession(USER_ID, 1800, ENDED_AT)).thenReturn(new QuestSessionResult(
-                List.of(firstSession), List.of(new QuestRewardResult(11L, 50, 10, 0, 50, 1))));
+                List.of(firstSession), List.of(new QuestRewardResult(11L, 50, 10, 0))));
         when(streakService.settleBefore(USER_ID, READING_DATE)).thenReturn(1);
         when(streakService.refundShieldIfProtected(USER_ID, READING_DATE)).thenReturn(true);
 
@@ -166,7 +166,7 @@ class ReadingSessionRewardServiceTest {
     void 사진_인증_조회가_실패해도_기본_보상은_지급하고_추가_보상만_빠진다() {
         baseNotGrantedYet();
         when(rewardService.grantReadingExperience(USER_ID, session))
-                .thenReturn(new ReadingRewardResult(34, false, 0, 1));
+                .thenReturn(new ReadingRewardResult(34, false, 0));
         when(questService.recordReadingSession(USER_ID, 1800, ENDED_AT))
                 .thenReturn(new QuestSessionResult(List.of(), List.of()));
         when(photoCertificationChecker.isPhotoCertified(USER_ID, SESSION_ID))
@@ -215,7 +215,7 @@ class ReadingSessionRewardServiceTest {
         when(readingSessionReader.findOwnSession(USER_ID, SESSION_ID)).thenReturn(Optional.of(minimumSession));
         baseNotGrantedYet();
         when(rewardService.grantReadingExperience(USER_ID, minimumSession))
-                .thenReturn(new ReadingRewardResult(3, false, 0, 1));
+                .thenReturn(new ReadingRewardResult(3, false, 0));
         when(questService.recordReadingSession(USER_ID, 180, ENDED_AT))
                 .thenReturn(new QuestSessionResult(List.of(), List.of()));
 

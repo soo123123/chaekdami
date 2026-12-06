@@ -26,7 +26,7 @@ public record WeeklyRankingResult(
     }
 
     /**
-     * @param rank 이번 주 점수가 0이면 null (순위 없음)
+     * @param rank 이번 주 점수가 0이거나 랭킹 대상이 아니면(정지 회원·관리자) null (순위 없음)
      */
     public record MyRanking(Integer rank, String nickname, int level, long score) {
     }

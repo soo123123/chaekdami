@@ -123,7 +123,7 @@ public class QuestService {
                     account, quest.getRewardExperience(), TransactionReason.DAILY_QUEST, userQuest.getId());
         }
         return new QuestRewardResult(userQuest.getId(), quest.getRewardCurrency(), quest.getRewardExperience(),
-                promotionReward, account.getCurrency(), account.getLevel());
+                promotionReward);
     }
 
     private List<UserQuest> getOrCreateDailyQuests(Long userId, LocalDateTime now) {

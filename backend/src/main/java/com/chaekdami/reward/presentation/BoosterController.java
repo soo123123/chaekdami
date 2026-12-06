@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 경험치 부스터 사용 API. 보유한 부스터 1개를 써서 30분 동안 독서 경험치를 2배로 만든다.
+ * 경험치 부스터 사용 API. 보유한 부스터 1개를 써서 독서 30분만큼 경험치를 2배로 만든다 (책을 읽는 동안에만 줄어든다, 스펙 009).
  * 부스터가 없으면 400 REWARD_006. 보낸 보유 개수가 서버와 다르면 409 REWARD_008 (스펙 015).
  */
 @RestController

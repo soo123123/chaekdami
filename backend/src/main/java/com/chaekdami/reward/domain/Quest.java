@@ -34,7 +34,7 @@ public class Quest extends BaseTimeEntity {
     private Long id;
 
     /**
-     * 퀘스트 고유 코드 (DailyQuest 의 상수 이름). 진행도 계산 기준을 이 코드로 찾는다.
+     * 퀘스트 고유 코드 (DailyQuest·WeeklyQuest 의 상수 이름). 진행도 계산 기준을 이 코드로 찾는다.
      * 코드 컬럼이 생기기 전에 만들어진 행이 있을 수 있어 nullable 로 두고, 시더가 채운다.
      */
     @Column(name = "code", length = 50)
