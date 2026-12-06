@@ -1,7 +1,9 @@
 package com.chaekdami.reward.domain;
 
+import java.util.List;
+
 /**
- * 레벨업 필요 경험치와 승급 보상 재화 규칙
+ * 레벨업 필요 경험치, 승급 보상 재화, 레벨 구간 이름 규칙
  */
 public final class LevelPolicy {
 
@@ -17,7 +19,64 @@ public final class LevelPolicy {
     /** Lv.20 이상 구간의 레벨당 필요 경험치 */
     private static final int MAX_TIER_REQUIRED_EXPERIENCE = 450;
 
+    /**
+     * 레벨 구간 이름 (스펙 025). 시작 레벨 오름차순. 마지막 구간은 그 위 모든 레벨에 쓴다.
+     * 구간을 늘리면 이 표에 한 줄만 더한다.
+     */
+    private static final List<LevelName> LEVEL_NAMES = List.of(
+            new LevelName(1, "견습 책다듬이"),
+            new LevelName(10, "초보 책다듬이"),
+            new LevelName(20, "중견 책다듬이"),
+            new LevelName(30, "숙련 책다듬이"),
+            new LevelName(40, "고수 책다듬이"),
+            new LevelName(50, "명인 책다듬이")
+    );
+
+    private record LevelName(int startLevel, String name) {
+    }
+
     private LevelPolicy() {
+    }
+
+    /**
+     * level 이 속한 구간의 이름
+     */
+    public static String levelName(int level) {
+        validateLevel(level);
+        String name = LEVEL_NAMES.get(0).name();
+        for (LevelName levelName : LEVEL_NAMES) {
+            if (levelName.startLevel() > level) {
+                break;
+            }
+            name = levelName.name();
+        }
+        return name;
+    }
+
+    /**
+     * level 다음 구간의 이름. 마지막 구간이면 null
+     */
+    public static String nextLevelName(int level) {
+        LevelName next = nextLevelNameOf(level);
+        return next == null ? null : next.name();
+    }
+
+    /**
+     * level 다음 구간이 시작되는 레벨. 마지막 구간이면 null
+     */
+    public static Integer nextLevelNameAt(int level) {
+        LevelName next = nextLevelNameOf(level);
+        return next == null ? null : next.startLevel();
+    }
+
+    private static LevelName nextLevelNameOf(int level) {
+        validateLevel(level);
+        for (LevelName levelName : LEVEL_NAMES) {
+            if (levelName.startLevel() > level) {
+                return levelName;
+            }
+        }
+        return null;
     }
 
     /**

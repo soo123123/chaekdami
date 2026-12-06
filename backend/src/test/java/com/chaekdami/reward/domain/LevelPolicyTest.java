@@ -33,9 +33,37 @@ class LevelPolicyTest {
         assertThat(LevelPolicy.promotionReward(reachedLevel)).isEqualTo(expected);
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "1, 견습 책다듬이, 초보 책다듬이, 10",
+            "9, 견습 책다듬이, 초보 책다듬이, 10",
+            "10, 초보 책다듬이, 중견 책다듬이, 20",
+            "19, 초보 책다듬이, 중견 책다듬이, 20",
+            "20, 중견 책다듬이, 숙련 책다듬이, 30",
+            "29, 중견 책다듬이, 숙련 책다듬이, 30",
+            "30, 숙련 책다듬이, 고수 책다듬이, 40",
+            "40, 고수 책다듬이, 명인 책다듬이, 50",
+            "49, 고수 책다듬이, 명인 책다듬이, 50"
+    })
+    void 레벨_구간_이름과_다음_이름(int level, String name, String nextName, int nextAt) {
+        assertThat(LevelPolicy.levelName(level)).isEqualTo(name);
+        assertThat(LevelPolicy.nextLevelName(level)).isEqualTo(nextName);
+        assertThat(LevelPolicy.nextLevelNameAt(level)).isEqualTo(nextAt);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"50", "51", "73", "200"})
+    void 마지막_구간은_명인이고_다음_이름이_없다(int level) {
+        assertThat(LevelPolicy.levelName(level)).isEqualTo("명인 책다듬이");
+        assertThat(LevelPolicy.nextLevelName(level)).isNull();
+        assertThat(LevelPolicy.nextLevelNameAt(level)).isNull();
+    }
+
     @Test
     void 잘못된_레벨은_거부한다() {
         assertThatThrownBy(() -> LevelPolicy.requiredExperience(0)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> LevelPolicy.promotionReward(1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> LevelPolicy.levelName(0)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> LevelPolicy.nextLevelName(0)).isInstanceOf(IllegalArgumentException.class);
     }
 }

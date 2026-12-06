@@ -70,7 +70,10 @@ public class RewardService {
                 ownedShieldCount,
                 boosterRemainingSeconds > 0,
                 boosterRemainingSeconds,
-                LevelPolicy.promotionReward(account.getLevel() + 1)
+                LevelPolicy.promotionReward(account.getLevel() + 1),
+                LevelPolicy.levelName(account.getLevel()),
+                LevelPolicy.nextLevelName(account.getLevel()),
+                LevelPolicy.nextLevelNameAt(account.getLevel())
         );
     }
 
