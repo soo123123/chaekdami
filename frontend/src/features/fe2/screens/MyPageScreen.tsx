@@ -114,6 +114,28 @@ function notify(title: string, message: string) {
   Alert.alert(title, message);
 }
 
+function confirmLogoutAll(): Promise<boolean> {
+  const title = '모든 기기에서 로그아웃';
+  const message = '이 계정으로 로그인한 모든 기기(이 기기 포함)에서 로그아웃할까요?';
+
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    return Promise.resolve(window.confirm(`${title}
+${message}`));
+  }
+
+  return new Promise((resolve) => {
+    Alert.alert(
+      title,
+      message,
+      [
+        { text: '취소', style: 'cancel', onPress: () => resolve(false) },
+        { text: '로그아웃', style: 'destructive', onPress: () => resolve(true) },
+      ],
+      { cancelable: false }
+    );
+  });
+}
+
 // app.json의 버전 (고객센터 문의 때 알려 주는 값)
 const APP_VERSION = Constants.expoConfig?.version ?? null;
 
@@ -316,6 +338,25 @@ export default function MyPageScreen() {
       resetRootTo('auth/login');
     } catch (error) {
       notify('변경 실패', errorMessage(error, '비밀번호를 변경하지 못했습니다.'));
+    } finally {
+      setAccountBusy(false);
+    }
+  };
+
+  /** 모든 기기에서 로그아웃 (TODO-13). 서버가 모든 토큰을 무효로 만들어 이 기기도 다시 로그인해야 한다 */
+  const handleLogoutAll = async () => {
+    if (accountBusy) return;
+    if (!(await confirmLogoutAll())) return;
+
+    setAccountBusy(true);
+
+    try {
+      await apiClient.post('/api/auth/logout-all');
+      await clearTokens();
+      notify('로그아웃 완료', '모든 기기에서 로그아웃했어요. 다시 로그인해 주세요.');
+      resetRootTo('auth/login');
+    } catch (error) {
+      notify('로그아웃 실패', errorMessage(error, '모든 기기에서 로그아웃하지 못했어요.'));
     } finally {
       setAccountBusy(false);
     }
@@ -743,6 +784,12 @@ export default function MyPageScreen() {
             icon="person-outline"
             title="비밀번호 변경"
             onPress={() => setShowPasswordForm((open) => !open)}
+          />
+
+          <SettingsRow
+            icon="phone-portrait-outline"
+            title="모든 기기에서 로그아웃"
+            onPress={() => void handleLogoutAll()}
           />
 
           <SettingsRow
