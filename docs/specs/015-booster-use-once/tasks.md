@@ -41,7 +41,7 @@ PR 55 (`fix/fe2-booster-retry`)로 main에 병합됨 (2026-11-28). 실제 서버
 
 - [x] 9.1 전체 테스트 — 검증: `cd backend && ./gradlew test` (2026-11-29 009 위에서 Java 21·H2로 직접 실행 476/476, 앱 실행 테스트 포함)
 - [x] 9.2 계약 검사 — 검증: `python3 scripts/harness/contract-check.py`
-- [ ] 9.3 실제 PostgreSQL에서 동시 요청 확인 — R1.3
+- [ ] 9.3 실제 PostgreSQL에서 동시 요청 확인 — R1.3. 앱 연타 확인(2026-12-06): 사용 확인 팝업과 앱 잠금으로 요청이 한 번만 가서 보유 1개만 줄어듦. 서버 동시 요청은 실기기로는 확인 안 함
 - [x] 9.4 FE2에게 필드 이름과 에러 코드 확인
       검증: FE2 답변
 - [x] 9.5 **docs 반영** (reward api·rules. known-issues 해결 처리는 병합 뒤): design ④의 문서 전부 수정 — 검증: `python3 scripts/harness/docs-check.py`

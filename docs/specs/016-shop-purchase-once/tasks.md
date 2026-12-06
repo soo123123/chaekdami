@@ -35,6 +35,6 @@
 
 - [x] 9.1 전체 테스트 — 검증: `cd backend && ./gradlew test` (2026-11-25 javac·JUnit 직접 실행 394개 통과, `ChaekdamiApplicationTests` 제외)
 - [x] 9.2 계약 검사 — 검증: `python3 scripts/harness/contract-check.py`
-- [ ] 9.3 실제 PostgreSQL에서 동시 요청 확인 — R1.3
+- [ ] 9.3 실제 PostgreSQL에서 동시 요청 확인 — R1.3. 앱 연타 확인(2026-12-06): 앱 잠금으로 요청이 한 번만 가서 재화 200만 줄어듦. 서버 동시 요청은 실기기로는 확인 안 함
 - [x] 9.4 **docs 반영** (서버. 앱 반영과 known-issues 해결 처리는 앱 병합 뒤): design ④의 문서 전부 수정 — 검증: `python3 scripts/harness/docs-check.py`
 - [ ] 9.5 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신
