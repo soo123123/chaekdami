@@ -38,6 +38,7 @@
 
 | 스펙 | 대상 | 담당 | 브랜치 | 건드리는 곳 | 갱신 |
 |---|---|---|---|---|---|
+| 025 | TODO-6 (레벨 해금) | BE2 (+FE2) | feature/025-level-name | `backend/src/main/java/com/chaekdami/reward/domain/LevelPolicy.java`, `backend/src/main/java/com/chaekdami/reward/application/RewardStatusResult.java`, `backend/src/main/java/com/chaekdami/reward/application/RewardService.java`, `backend/src/test/java/com/chaekdami/reward/domain/LevelPolicyTest.java`, `backend/src/test/java/com/chaekdami/reward/application/RewardServiceTest.java`, `frontend/src/features/fe2/api/rewardApi.ts`, `frontend/src/features/fe2/screens/RewardScreen.tsx` | 2026-12-06 |
 
 ---
 
@@ -63,7 +64,7 @@
 |---|---|---|---|---|---|---|---|
 | <a id="todo-2"></a>TODO-2 | BE1 | 세션 요청의 사진 저장 | 열림 | `photos` 받기만 하고 저장 안 함 (사진 저장소 없음). `photoVerificationId`는 스펙 004에서 연결됨 | `CreateReadingSessionRequest` | [reading/api](./domains/reading/api.md#post-apireading-sessions) |
 | <a id="todo-4"></a>TODO-4 | BE1 | AI 기능 (독후감 피드백, 문장 인증) | 열림 | 없음. `book_reports.revision`만 준비. 책 추천은 TODO-27로 분리 | — | [review/rules](./domains/review/rules.md#3-독후감) |
-| <a id="todo-6"></a>TODO-6 | BE2 (+FE1, BE1) | (확정) 주간 독서 랭킹, 레벨 해금 | 진행 중 (스펙 005) | 서버 랭킹 API 2개(경험치·독서 시간)는 main에 있음 (PR 35, 2026-11-26 병합). 랭킹 화면(TODO-30)과 레벨 해금은 없음. 기획(2026-11-23): 전체 사용자 주간 독서 순위 화면을 새로 만들고 하단 탭에 랭킹 버튼 추가. 집계는 reading 세션을 port로 받음. 화면은 TODO-30으로 분리. 레벨 화면의 해금 혜택 표시는 ISSUE-BUG-16 | — | [reward/rules](./domains/reward/rules.md#2-경험치) | 랭킹 API 병합 완료 (PR 35). 스펙 005의 실제 DB 확인(10.1)·FE1 확인(10.2) 남음. 레벨 해금 미착수 → ASK-24 결정(2026-12-05): 우선 레벨 구간 이름만 (스펙 필요). 정지 회원·관리자 제외(ASK-14, ASK-18)는 PR 35에 반영됨. 공개 전 결정: ISSUE-SEC-3. 보강: TODO-43 |
+| <a id="todo-6"></a>TODO-6 | BE2 (+FE1, BE1) | (확정) 주간 독서 랭킹, 레벨 해금 | 진행 중 (스펙 005, 025) | 서버 랭킹 API 2개(경험치·독서 시간)는 main에 있음 (PR 35, 2026-11-26 병합). 랭킹 화면(TODO-30)과 레벨 해금은 없음. 기획(2026-11-23): 전체 사용자 주간 독서 순위 화면을 새로 만들고 하단 탭에 랭킹 버튼 추가. 집계는 reading 세션을 port로 받음. 화면은 TODO-30으로 분리. 레벨 화면의 해금 혜택 표시는 ISSUE-BUG-16 | — | [reward/rules](./domains/reward/rules.md#2-경험치) | 랭킹 API 병합 완료 (PR 35). 스펙 005의 실제 DB 확인(10.1)·FE1 확인(10.2) 남음. 레벨 해금 미착수 → ASK-24 결정(2026-12-05): 우선 레벨 구간 이름만 (스펙 필요). 정지 회원·관리자 제외(ASK-14, ASK-18)는 PR 35에 반영됨. 공개 전 결정: ISSUE-SEC-3. 보강: TODO-43 |
 | <a id="todo-7"></a>TODO-7 | FE1 (+BE2) | 서재 꾸미기 저장·구매 | 열림 | 테마 3종이 기기에만 계정별로 저장됨 (PR 64) | 앱 `themeStore` | [reading/overview](./domains/reading/overview.md#현재-상태) | PR 64(2026-11-29 병합): 테마 저장 키에 계정(토큰의 사용자 번호)을 붙임. 서버 저장·구매는 그대로 남음 |
 | <a id="todo-11"></a>TODO-11 | FE1 | 바코드 스캔 검색 | 열림 | 앱에 "준비 중" 안내 | 앱 `BookSearchScreen` | [reading/overview](./domains/reading/overview.md#현재-상태) |
 | <a id="todo-12"></a>TODO-12 | BE1 (+BE2, FE2) | 독서 통계 목표·D-day 완료 권수 연결 | 열림 | 통계 `goalBooks`·`goalTarget` 항상 0, D-day 완료 권수는 사용자 입력 | `ReadingStatsService`, `DdayService` | [reading/api](./domains/reading/api.md#get-apimereading-stats), [dday/rules](./domains/dday/rules.md#1-목표) |
