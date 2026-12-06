@@ -40,4 +40,4 @@
 - [x] 9.1 전체 테스트 — 검증: `cd backend && ./gradlew test` (2026-12-04 Java 21·H2로 직접 실행 578/578)
 - [x] 9.2 계약 검사 — 검증: `python3 scripts/harness/contract-check.py`
 - [x] 9.3 **docs 반영**: design ④의 문서 전부 수정 (해결 처리는 병합 뒤 main에서). `architecture.md` 4.1 독서 → 보상 흐름에도 한 줄 추가 — 검증: `python3 scripts/harness/docs-check.py`
-- [x] 9.4 PR 만들기 (사람). 병합 뒤 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신, ISSUE-LIMIT-4 해결 처리, 진행 중 표 행 삭제 — PR 94 병합 (2026-12-05), known-issues b4f9f8e. 실기기 정산 확인은 남음
+- [x] 9.4 PR 만들기 (사람). 병합 뒤 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신, ISSUE-LIMIT-4 해결 처리, 진행 중 표 행 삭제 — PR 94 병합 (2026-12-05), known-issues b4f9f8e. 실기기 정산 확인 (2026-12-06): 보상 요청을 실패시킨 세션이 10분 뒤 레벨 화면 조회 때 일일·주간 퀘스트·승급 보상까지 정산됨
