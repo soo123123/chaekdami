@@ -42,6 +42,14 @@
         }
       ],
       [
+        "expo-camera",
+        {
+          "cameraPermission": "책 뒷면의 바코드(ISBN)를 읽어 책을 검색하기 위해 카메라를 사용합니다.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
