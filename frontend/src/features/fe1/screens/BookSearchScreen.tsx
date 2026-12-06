@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { readingApi } from '@/features/fe1/api/readingApi';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { BarcodeScannerModal } from '../components/book/BarcodeScannerModal';
 import { BookCard } from '../components/book/BookCard';
 import { BookCategoryTab } from '../components/book/BookCategoryTab';
 import { ManualRegisterButton } from '../components/book/ManualRegisterButton';
@@ -36,8 +37,12 @@ export function BookSearchScreen() {
     return (item: BookSearchItem) =>
       byItemId.get(item.itemId) ?? (item.isbn ? byIsbn.get(item.isbn.replace(/[-\s]/g, '')) : undefined);
   }, [libraryBooks]);
-  // 바코드 스캔은 카메라 의존성(expo-camera) 도입 후 연결한다.
-  const [scanNotice, setScanNotice] = useState<string | null>(null);
+  // 바코드 스캔 (TODO-11): 읽은 ISBN을 검색어로 넣어 바로 검색한다
+  const [isScanning, setIsScanning] = useState(false);
+  const handleScanned = (isbn: string) => {
+    setIsScanning(false);
+    search.selectRecentSearch(isbn);
+  };
 
   const handleOpenInfo = (itemId: string) => router.push({ pathname: FE1_ROUTES.info, params: { itemId } });
   const handleRegister = (itemId: string) => router.push({ pathname: FE1_ROUTES.register, params: { itemId } });
@@ -79,9 +84,8 @@ export function BookSearchScreen() {
         value={search.searchKeyword}
         onChange={search.setSearchKeyword}
         onSearch={search.searchBooks}
-        onPressScan={() => setScanNotice('바코드 스캔은 준비 중이에요. ISBN을 직접 입력해 검색해주세요.')}
+        onPressScan={() => setIsScanning(true)}
       />
-      {scanNotice ? <Text style={styles.notice} accessibilityLiveRegion="polite">{scanNotice}</Text> : null}
       <BookCategoryTab
         categories={SEARCH_CATEGORIES}
         selectedCategory={search.selectedCategory}
@@ -138,6 +142,7 @@ export function BookSearchScreen() {
         onEndReachedThreshold={0.5}
         ListFooterComponent={search.isLoadingMore ? <ActivityIndicator color={colors.primary} style={styles.more} /> : null}
       />
+      <BarcodeScannerModal visible={isScanning} onClose={() => setIsScanning(false)} onScanned={handleScanned} />
     </ScreenContainer>
   );
 }
@@ -146,7 +151,6 @@ const styles = StyleSheet.create({
   list: { paddingBottom: spacing.xl },
   more: { paddingVertical: spacing.md },
   top: { gap: spacing.md + 4, paddingBottom: spacing.xs },
-  notice: { fontSize: 13, color: colors.secondaryText, marginTop: -spacing.sm },
   resultHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, flexWrap: 'wrap', marginTop: spacing.sm },
   resultTitle: { fontSize: 21, fontWeight: '800', color: colors.text },
   resultActions: { flexDirection: 'row', gap: spacing.sm },
