@@ -82,8 +82,9 @@ let refreshRequest: {
   promise: Promise<string | null>;
 } | null = null;
 
-// 비밀번호 변경은 로그인이 필요한 API라 /api/auth/ 중에서도 갱신 대상이다
+// 비밀번호 변경·모든 기기 로그아웃은 로그인이 필요한 API라 /api/auth/ 중에서도 갱신 대상이다
 const PASSWORD_CHANGE_PATH = '/api/auth/password';
+const LOGOUT_ALL_PATH = '/api/auth/logout-all';
 
 // 세션 종료: 토큰을 지우고 로그인 화면으로 보낸다
 // 이미 로그아웃했거나 새로 로그인했으면 아무것도 하지 않는다
@@ -173,7 +174,7 @@ apiClient.interceptors.response.use(
       // 로그인하지 않은 요청이거나 비밀번호가 틀린 응답이면 갱신하지 않는다
       original.headers.has('Authorization') &&
       error.response.data?.code !== 'INVALID_CREDENTIALS' &&
-      (!url.includes('/api/auth/') || url === PASSWORD_CHANGE_PATH);
+      (!url.includes('/api/auth/') || url === PASSWORD_CHANGE_PATH || url === LOGOUT_ALL_PATH);
 
     if (canRefresh && original) {
       const session = getSessionId();
