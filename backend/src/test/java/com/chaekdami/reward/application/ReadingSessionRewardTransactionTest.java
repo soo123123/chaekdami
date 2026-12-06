@@ -65,7 +65,7 @@ class ReadingSessionRewardTransactionTest {
         when(rewardLedger.lockAccount(USER_ID)).thenReturn(RewardAccount.builder().userId(USER_ID).build());
         when(sessionReader.findOwnSession(USER_ID, SESSION_ID)).thenReturn(Optional.of(session));
         when(rewardService.grantReadingExperience(USER_ID, session))
-                .thenReturn(new ReadingRewardResult(34, false, 0, 1));
+                .thenReturn(new ReadingRewardResult(34, false, 0));
         when(questService.recordReadingSession(eq(USER_ID), anyInt(), any()))
                 .thenReturn(new QuestSessionResult(List.of(), List.of()));
         when(streakService.summarize(eq(USER_ID), any())).thenReturn(new StreakCalculator.Summary(3, 5));

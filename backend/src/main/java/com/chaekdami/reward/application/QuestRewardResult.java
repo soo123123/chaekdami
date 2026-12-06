@@ -9,8 +9,6 @@ public record QuestRewardResult(
         Long userQuestId,
         int rewardCurrency,
         int rewardExperience,
-        int promotionReward,
-        int currency,
-        int level
+        int promotionReward
 ) {
 }

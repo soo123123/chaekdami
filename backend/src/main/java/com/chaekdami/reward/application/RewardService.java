@@ -92,6 +92,6 @@ public class RewardService {
 
         int promotionReward = rewardLedger.addExperienceFor(
                 account, experience, TransactionReason.READING_COMPLETE, session.id());
-        return new ReadingRewardResult(experience, boosted, promotionReward, account.getLevel());
+        return new ReadingRewardResult(experience, boosted, promotionReward);
     }
 }

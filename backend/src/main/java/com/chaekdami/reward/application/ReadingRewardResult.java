@@ -10,7 +10,6 @@ package com.chaekdami.reward.application;
 public record ReadingRewardResult(
         int experience,
         boolean boosted,
-        int promotionReward,
-        int level
+        int promotionReward
 ) {
 }
