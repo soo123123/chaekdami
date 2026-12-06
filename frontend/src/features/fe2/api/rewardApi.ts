@@ -29,6 +29,10 @@ interface RewardStatusResult {
   boosterRemainingSeconds?: number;
   // 다음 레벨에 오르면 받는 승급 보상 재화. 레벨업 때 실제로 주는 값과 같다 (스펙 022)
   nextPromotionReward?: number;
+  // 레벨 구간 이름. 다음 이름·시작 레벨은 마지막 구간이면 null (스펙 025)
+  levelName?: string | null;
+  nextLevelName?: string | null;
+  nextLevelNameAt?: number | null;
 }
 
 export interface QuestView {
@@ -53,6 +57,15 @@ export interface RewardStatusView {
   boosterRemainingSeconds: number;
   /** 다음 레벨 승급 보상 재화. 서버가 주지 않으면 null (앱은 규칙을 계산하지 않는다) */
   nextPromotionReward: number | null;
+  /** 지금 레벨 구간 이름. 서버가 주지 않으면 null (앱은 레벨표를 들고 있지 않는다, 스펙 025) */
+  levelName: string | null;
+  /** 다음 구간 이름과 시작 레벨. 마지막 구간이거나 서버가 주지 않으면 둘 다 null */
+  nextLevelName: string | null;
+  nextLevelNameAt: number | null;
+}
+
+function toText(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
 }
 
 function toQuestView(quest: QuestResult): QuestView {
@@ -95,8 +108,20 @@ export const getRewardStatus =
         data.nextPromotionReward > 0
           ? Math.floor(data.nextPromotionReward)
           : null,
+      levelName: toText(data.levelName),
+      ...toNextLevelName(data.nextLevelName, data.nextLevelNameAt),
     };
   };
+
+/** 다음 이름과 시작 레벨은 둘 다 있을 때만 쓴다 */
+function toNextLevelName(name: unknown, at: unknown) {
+  const nextLevelName = toText(name);
+  const nextLevelNameAt =
+    typeof at === 'number' && Number.isInteger(at) && at > 0 ? at : null;
+  return nextLevelName !== null && nextLevelNameAt !== null
+    ? { nextLevelName, nextLevelNameAt }
+    : { nextLevelName: null, nextLevelNameAt: null };
+}
 
 export const getQuests = async (): Promise<QuestView[]> => {
   const response =

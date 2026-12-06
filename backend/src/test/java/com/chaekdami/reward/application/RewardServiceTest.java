@@ -104,6 +104,30 @@ class RewardServiceTest {
         assertThat(paid).isEqualTo(shown);
     }
 
+    @Test
+    void 레벨_이름과_다음_이름을_함께_준다() {
+        reachLevel(12);
+
+        RewardStatusResult result = rewardService.getRewardStatus(USER_ID);
+
+        assertThat(result.level()).isEqualTo(12);
+        assertThat(result.levelName()).isEqualTo("초보 책다듬이");
+        assertThat(result.nextLevelName()).isEqualTo("중견 책다듬이");
+        assertThat(result.nextLevelNameAt()).isEqualTo(20);
+        assertThat(result.nextPromotionReward()).isEqualTo(150);
+    }
+
+    @Test
+    void 마지막_구간이면_다음_이름은_비어_있다() {
+        reachLevel(50);
+
+        RewardStatusResult result = rewardService.getRewardStatus(USER_ID);
+
+        assertThat(result.levelName()).isEqualTo("명인 책다듬이");
+        assertThat(result.nextLevelName()).isNull();
+        assertThat(result.nextLevelNameAt()).isNull();
+    }
+
     /** 그 레벨에 막 도달한 상태로 만든다. */
     private void reachLevel(int level) {
         if (level > 1) {

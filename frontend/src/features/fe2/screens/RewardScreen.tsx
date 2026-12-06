@@ -30,6 +30,9 @@ type RewardStatus = {
   expBuffActive?: boolean;
   boosterRemainingSeconds?: number;
   nextPromotionReward?: number | null;
+  levelName?: string | null;
+  nextLevelName?: string | null;
+  nextLevelNameAt?: number | null;
 };
 
 function formatReadingTime(totalMinutes: number) {
@@ -265,6 +268,13 @@ export default function RewardScreen() {
                 <Text style={styles.heroLevel}>
                   Lv. {level}
                 </Text>
+
+                {/* 레벨 구간 이름은 서버 값 그대로 (스펙 025). 없으면 표시하지 않는다 */}
+                {reward.levelName ? (
+                  <Text style={styles.heroLevelName} numberOfLines={1}>
+                    {reward.levelName}
+                  </Text>
+                ) : null}
               </View>
             </View>
 
@@ -357,6 +367,16 @@ export default function RewardScreen() {
                   ? `다음 레벨에 오르면 재화 ${reward.nextPromotionReward.toLocaleString()}개를 받아요.`
                   : '레벨이 오르면 재화를 받아요.'}
               </Text>
+
+              {reward.nextLevelName != null && reward.nextLevelNameAt != null ? (
+                <Text style={styles.cheerLevelName}>
+                  {`Lv.${reward.nextLevelNameAt}이 되면 '${reward.nextLevelName}'가 돼요.`}
+                </Text>
+              ) : reward.levelName ? (
+                <Text style={styles.cheerLevelName}>
+                  {`가장 높은 단계 '${reward.levelName}'예요.`}
+                </Text>
+              ) : null}
             </View>
           </View>
         </View>
@@ -488,6 +508,13 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: COLORS.text,
     marginTop: 9,
+  },
+
+  heroLevelName: {
+    marginTop: 4,
+    fontSize: 14,
+    fontWeight: '800',
+    color: COLORS.green,
   },
 
   heroCat: {
@@ -644,6 +671,13 @@ const styles = StyleSheet.create({
 
   cheerReward: {
     marginTop: 8,
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.green,
+  },
+
+  cheerLevelName: {
+    marginTop: 4,
     fontSize: 12,
     fontWeight: '700',
     color: COLORS.green,

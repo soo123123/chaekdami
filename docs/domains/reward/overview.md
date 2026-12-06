@@ -59,7 +59,7 @@ backend/src/main/java/com/chaekdami/reward/
 - ✅ 보상 상태, 독서 완료 보상, 받지 못한 보상의 조회 때 정산([specs/023](../../specs/023-reward-settlement/)), 일일·주간 퀘스트([specs/013](../../specs/013-weekly-quest/)), 상점, 부스터, 방어권 자동 정산, 주간 랭킹 ([specs/005](../../specs/005-weekly-ranking/))
 - ✅ 홈 보유 아이템 표시와 부스터 사용, 부스터 남은 시간 표시 (앱. 위젯은 책을 읽는 동안에만 줄어든다, 스펙 009)
 - ⚠️ [ISSUE-DATA-3](../../known-issues.md#issue-data-3) 책 삭제 시 보상 내역이 지워진 세션을 가리킨 채 남음
-- ⏳ [TODO-6](../../known-issues.md#todo-6) 레벨 해금 — 미구현
+- ✅ 레벨 구간 이름 ([specs/025](../../specs/025-level-name/), [TODO-6](../../known-issues.md#todo-6) 레벨 해금). 다른 해금은 없음 (서재 테마는 ⏳ [TODO-7](../../known-issues.md#todo-7)과 함께 나중에)
 - 랭킹 화면(앱)은 FE1 `/fe1/ranking` ([specs/008](../../specs/008-ranking-screen/))
 - ⏳ [TODO-28](../../known-issues.md#todo-28) 랜덤박스 · [TODO-29](../../known-issues.md#todo-29) 칭호
 - 결정 배경: [decisions/0003](../../decisions/0003-reward-on-complete-screen.md), [decisions/0004](../../decisions/0004-dday-records.md)
