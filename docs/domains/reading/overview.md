@@ -85,9 +85,9 @@ backend/src/main/java/com/chaekdami/reading/
 - ✅ 검색, 서재(등록·목록·상세·삭제·상태 필터), 독서 기록(회차·페이지·목표·메모·완독·다회독), 세션 저장·목록, 오늘·통계, 독서 인증(서버)
 - ✅ 세션과 문장을 한 번에 저장, 책 삭제·탈퇴 시 관련 데이터 정리 (스펙 003)
 - ✅ 내 서재 기반 책 추천 3권, 도서 검색 화면 (스펙 020)
+- ✅ 바코드 스캔 검색 (ISBN-13). 개발 빌드에서 실기기 확인 남음
 - ⚠️ [ISSUE-BUG-3](../../known-issues.md#issue-bug-3) 응답만 끊긴 뒤 다시 저장하면 세션 중복
 - ⏳ [TODO-23](../../known-issues.md#todo-23) 독서 인증 429 임시 규칙 (통과, 보상 제외)
 - ⏳ [TODO-24](../../known-issues.md#todo-24) AI 장애를 앱에 따로 알리지 않음
 - ⏳ [TODO-2](../../known-issues.md#todo-2) 세션 요청의 `photos` 저장 안 함
 - ⏳ [TODO-7](../../known-issues.md#todo-7) 서재 테마 저장 API 없음 (기기에 계정별로 저장)
-- ⏳ [TODO-11](../../known-issues.md#todo-11) 바코드 스캔 검색 미구현
