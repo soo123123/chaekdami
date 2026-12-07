@@ -130,7 +130,7 @@
 
 | 규칙 | 값 | 코드 위치 | 상태 |
 |---|---|---|---|
-| 한 주 | 한국 시간 월요일 0시 ~ 다음 월요일 0시 직전 (주간 랭킹과 같음). 일일은 서버 시간대 날짜 기준 | `RankingWeek`, `QuestService.findWeeklyQuests` | ✅ |
+| 한 주 | 한국 시간 월요일 0시 ~ 다음 월요일 0시 직전 (주간 랭킹과 같음). 일일도 한국 시간 날짜 기준 (서버 기본 시간대를 한국 시간으로 고정) | `RankingWeek`, `QuestService.findWeeklyQuests` | ✅ |
 | 출제 | 그 주에 처음 `GET /api/quests`를 부르거나 독서 완료 보상을 받을 때 목록 전부 생성 (랜덤 없음) | `QuestService.getOrCreateWeeklyQuests` | ✅ |
 | 동시 첫 요청 | 보상 계정을 잠근 뒤 다시 확인하고 만들어 한 벌만 생김 | `QuestService.getOrCreate` | ✅ |
 | 진행 반영 | 세션 종료 시각이 속한 주의 퀘스트에 반영. 지난 주 퀘스트를 새로 만들지는 않음. 분 계산은 일일과 같음 | `QuestService.recordReadingSession` | ✅ |
