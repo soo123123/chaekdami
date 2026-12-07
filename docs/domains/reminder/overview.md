@@ -52,4 +52,4 @@ backend/src/main/java/com/chaekdami/reminder/
 
 - ✅ 알림용 상태 조회, 설정 저장 API, 앱 예약·취소, 설정 화면 (스펙 014, 병합 전)
 - Expo Go(Android)에서 확인 (2026-11-28). iOS·개발 빌드는 아직
-- ⏳ [TODO-46](../../known-issues.md#todo-46) 여러 기기 동기화. 일반 회원은 단일 기기 로그인이라 다른 기기에서 로그인하면 이 기기의 예약은 앱을 다시 열어 401을 받을 때 취소된다 (스펙 [018](../../specs/018-single-device-login/))
+- 여러 기기 동기화는 만들지 않는다. 일반 회원은 단일 기기 로그인이라 다른 기기에서 로그인하면 이 기기의 예약은 앱을 다시 열어 401을 받을 때 취소된다 (스펙 [018](../../specs/018-single-device-login/))

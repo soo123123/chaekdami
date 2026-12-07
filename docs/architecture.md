@@ -136,7 +136,7 @@ frontend/src/
 | FE1 | 서재, 도서 검색·등록, 서재 꾸미기, 독서 시작·종료, 커뮤니티, 랭킹 | `features/fe1/screens` |
 | FE2 | 홈, 로그인·가입, 마이페이지, 독서 통계, D-day, 보상·퀘스트·상점, 독서 완료, 독후감 | `features/fe2/screens` |
 
-`features/fe1`과 `features/fe2`는 서로 가져다 쓰지 않는다. 함께 쓰는 코드는 `src/`의 공용 폴더에 두고, 공용 코드는 두 파트를 가져오지 않는다 ([스펙 026](./specs/026-fe-part-decoupling/)).
+`features/fe1`과 `features/fe2`는 서로 가져다 쓰지 않는다. 함께 쓰는 코드는 `src/`의 공용 폴더에 두고, 공용 코드는 두 파트를 가져오지 않는다 ([스펙 027](./specs/027-fe-part-decoupling/)).
 
 ### 라우트
 

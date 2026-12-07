@@ -1,7 +1,7 @@
 > 상태: approved · 작성: 2026-12-07 · 기준: main@1889b88 · 담당: FE1 (+FE2) · 승인: FE1, FE2
 > 요구사항: [requirements.md](./requirements.md)
 
-# 026 · FE1↔FE2 직접 의존 정리 — Design
+# 027 · FE1↔FE2 직접 의존 정리 — Design
 
 ## ① 흐름
 
@@ -52,4 +52,4 @@ features/fe1 ──▶ src/{api,components,constants,types,utils} ◀── feat
 
 | 날짜 | 바뀐 내용 | 이유 | 결정 |
 |---|---|---|---|
-| | | | |
+| 2026-12-07 | 스펙 번호 026 → 027 (내용 변경 없음) | TODO-12 스펙(`026-dday-goal-progress`)과 번호가 겹침 | FE1 |
