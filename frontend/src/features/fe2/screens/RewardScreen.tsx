@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ROUTES } from '@/constants/routes';
 import { goBackOr } from '@/utils/navigation';
 import { HIT_SLOP } from '@/constants/layout';
+import { formatMinutes } from '@/utils/date';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { getDday } from '../api/ddayApi';
@@ -34,14 +35,6 @@ type RewardStatus = {
   nextLevelName?: string | null;
   nextLevelNameAt?: number | null;
 };
-
-function formatReadingTime(totalMinutes: number) {
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  if (hours <= 0) return `${minutes}분`;
-  if (minutes === 0) return `${hours}시간`;
-  return `${hours}시간 ${minutes}분`;
-}
 
 const COLORS = {
   background: '#FBF7F2',
@@ -326,7 +319,7 @@ export default function RewardScreen() {
           <StatItem
             image={ART.clock}
             label="독서 시간"
-            value={activity.totalMinutes === null ? '-' : formatReadingTime(activity.totalMinutes)}
+            value={activity.totalMinutes === null ? '-' : formatMinutes(activity.totalMinutes)}
           />
 
           <View style={styles.statDivider} />

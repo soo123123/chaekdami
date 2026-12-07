@@ -1,49 +1,6 @@
 import apiClient from '@/api/apiClient';
 
 // ========================================
-// 문장 저장 관련 기능
-// 현재 FE1 담당
-// 기존 코드이므로 임의로 수정하지 않음
-// ========================================
-
-export const getSentences = async (
-  readingRecordId: number
-) => {
-  const response = await apiClient.get(
-    `/api/reading-records/${readingRecordId}/sentences`
-  );
-
-  return response.data;
-};
-
-
-export const createSentence = async (
-  readingRecordId: number,
-  content: string,
-  pageNumber: number
-) => {
-  const response = await apiClient.post(
-    `/api/reading-records/${readingRecordId}/sentences`,
-    {
-      content,
-      pageNumber,
-    }
-  );
-
-  return response.data;
-};
-
-
-export const deleteSentence = async (
-  sentenceId: number
-) => {
-  await apiClient.delete(
-    `/api/sentences/${sentenceId}`
-  );
-};
-
-
-// ========================================
 // 독후감 관련 기능 (FE2)
 // 백엔드 명세: docs/review-api-for-frontend.md (be/feat/sentence-review 브랜치) 3장
 // - 독후감은 회차(readingRecordId)당 1개, 완독한 회차에서만 저장된다.

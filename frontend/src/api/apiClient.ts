@@ -4,6 +4,7 @@ import axios, {
   isAxiosError,
   type InternalAxiosRequestConfig,
 } from 'axios';
+import { API_BASE_URL } from './baseUrl';
 import { resetRootTo } from '../utils/rootNavigation';
 
 import { showToast } from '../components/Toast';
@@ -16,17 +17,6 @@ import {
   getSessionId,
   replaceTokens,
 } from '../utils/tokenStorage';
-
-// .env 파일에서 백엔드 서버 주소 가져오기
-const RAW_API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_BASE_URL ??
-  'http://localhost:8080';
-
-// API 주소 끝의 /api 및 / 제거
-const API_BASE_URL = RAW_API_BASE_URL
-  .trim()
-  .replace(/\/+$/, '')
-  .replace(/\/api$/i, '');
 
 // 공통 Axios 인스턴스
 const apiClient = create({

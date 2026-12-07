@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { MAX_READING_SECONDS } from '@/constants/reading';
 import {
-  getReadingTimerState,
   publishTimer,
-  subscribeReadingTimer,
   type TimerSnapshot,
 } from '@/utils/readingTimerStore';
 
@@ -11,11 +9,6 @@ const TICK_MS = 250;
 const MAX_MS = MAX_READING_SECONDS * 1000;
 
 export type { TimerSnapshot };
-
-/** 컴포넌트에서 지금 독서 타이머 상태를 읽는다. 독서 화면 밖이면 null */
-export function useReadingTimerState(): TimerSnapshot | null {
-  return useSyncExternalStore(subscribeReadingTimer, getReadingTimerState, getReadingTimerState);
-}
 
 /**
  * 독서 타이머.
