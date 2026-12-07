@@ -1,3 +1,4 @@
+import { parseDate } from '@/utils/date';
 import { ABSENCE_STAGES, reminderText, toContent } from './reminderMessages';
 import type { PlannedReminder, ReminderKind, ReminderStatus } from './types';
 
@@ -165,11 +166,6 @@ function isQuiet(date: Date): boolean {
 
 function idOf(kind: ReminderKind, date: Date): string {
   return `reminder:${kind}:${toKey(date)}`;
-}
-
-export function parseDate(key: string): Date {
-  const [year, month, day] = key.split('-').map(Number);
-  return new Date(year, month - 1, day);
 }
 
 export function toKey(date: Date): string {

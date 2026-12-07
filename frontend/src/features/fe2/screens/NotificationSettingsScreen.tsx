@@ -17,7 +17,6 @@ import { showToast } from '@/components/Toast';
 import { HIT_SLOP } from '@/constants/layout';
 import { ROUTES } from '@/constants/routes';
 import { getReminderStatus, saveReminderSettings } from '@/features/reminder/reminderApi';
-import { formatMinutes } from '@/features/reminder/reminderMessages';
 import {
   getReminderPermissionState,
   requestReminderPermissionIfNeeded,
@@ -26,6 +25,7 @@ import {
 } from '@/features/reminder/reminderScheduler';
 import type { ReminderSettings } from '@/features/reminder/types';
 import { goBackOr } from '@/utils/navigation';
+import { formatMinutes } from '@/utils/date';
 
 /**
  * 독서 알림 설정 (스펙 014 R4.5~R4.8, R8.5).

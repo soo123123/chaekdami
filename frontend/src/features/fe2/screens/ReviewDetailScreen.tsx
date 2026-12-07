@@ -33,12 +33,9 @@ import {
   type ReadingReviewResponse,
 } from '../api/reviewApi';
 import { useBookTitle } from '../hooks/useBookTitle';
+import { formatDotDate } from '@/utils/date';
 
 /** "2026-11-09T01:58:43" → "2026.11.09" */
-function formatDate(value: string) {
-  return value.slice(0, 10).replace(/-/g, '.');
-}
-
 function confirmDelete(): Promise<boolean> {
   const title = '독후감 삭제';
   const message = '이 독후감을 삭제할까요? 삭제하면 되돌릴 수 없어요.';
@@ -281,8 +278,8 @@ const ReviewDetailScreen = () => {
         <Text style={styles.reviewContent}>{report.content}</Text>
 
         <Text style={styles.date}>
-          작성일 {formatDate(report.createdAt)}
-          {report.revision > 1 ? ` · 수정 ${formatDate(report.updatedAt)}` : ''}
+          작성일 {formatDotDate(report.createdAt)}
+          {report.revision > 1 ? ` · 수정 ${formatDotDate(report.updatedAt)}` : ''}
         </Text>
       </View>
 

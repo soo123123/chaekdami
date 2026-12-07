@@ -20,6 +20,7 @@ import {
   type SentenceCollectionSummary,
 } from '../api/sentenceCollectionApi';
 import { LoadFailedView } from '../components/LoadFailedView';
+import { formatDotDate } from '@/utils/date';
 
 const COLORS = {
   background: '#FAF7F1',
@@ -34,10 +35,6 @@ const COLORS = {
 const PAGE_SIZE = 20;
 
 /** "2026-11-09" → "2026.11.09" */
-function formatDate(value: string | null) {
-  return value ? value.slice(0, 10).replace(/-/g, '.') : '';
-}
-
 /**
  * 내 문장 모음집 목록 (TODO-13)
  * 문장을 하나 이상 남긴 회차를 마지막 기록일 최신순으로 보여주고, 누르면 회차 모음집으로 간다.
@@ -168,7 +165,7 @@ export default function SentenceCollectionsScreen() {
               <View style={styles.cardBottom}>
                 <Text style={styles.meta}>문장 {item.sentenceCount}개</Text>
                 {item.lastReadDate ? (
-                  <Text style={styles.meta}>마지막 기록 {formatDate(item.lastReadDate)}</Text>
+                  <Text style={styles.meta}>마지막 기록 {formatDotDate(item.lastReadDate)}</Text>
                 ) : null}
               </View>
             </TouchableOpacity>

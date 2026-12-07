@@ -20,6 +20,7 @@ import {
   type SentenceCollection,
 } from '../api/sentenceCollectionApi';
 import { LoadFailedView } from '../components/LoadFailedView';
+import { formatDotDate } from '@/utils/date';
 
 const COLORS = {
   background: '#FAF7F1',
@@ -32,10 +33,6 @@ const COLORS = {
 };
 
 /** "2026-11-09" → "2026.11.09" */
-function formatDate(value: string | null) {
-  return value ? value.slice(0, 10).replace(/-/g, '.') : '';
-}
-
 function readNumber(value: string | string[] | undefined): number | null {
   const raw = Array.isArray(value) ? value[0] : value;
   const parsed = Number(raw);
@@ -116,8 +113,8 @@ export default function SentenceCollectionScreen() {
               <Text style={styles.badge}>{collection.isPublic ? '커뮤니티 공개' : '비공개'}</Text>
             </View>
             <Text style={styles.period}>
-              {formatDate(collection.startedAt)}
-              {collection.completedAt ? ` ~ ${formatDate(collection.completedAt)}` : ' ~ 읽는 중'}
+              {formatDotDate(collection.startedAt)}
+              {collection.completedAt ? ` ~ ${formatDotDate(collection.completedAt)}` : ' ~ 읽는 중'}
             </Text>
             <View style={styles.stats}>
               <Stat label="읽은 기간" value={`${collection.readingPeriodDays}일`} />
@@ -133,7 +130,7 @@ export default function SentenceCollectionScreen() {
               <View key={day.readDate} style={styles.day}>
                 <View style={styles.dayHeader}>
                   <Text style={styles.dayNumber}>{day.dayNumber}일차</Text>
-                  <Text style={styles.dayDate}>{formatDate(day.readDate)}</Text>
+                  <Text style={styles.dayDate}>{formatDotDate(day.readDate)}</Text>
                 </View>
                 {day.sentences.map((sentence) => (
                   <View key={sentence.sentenceId} style={styles.sentence}>

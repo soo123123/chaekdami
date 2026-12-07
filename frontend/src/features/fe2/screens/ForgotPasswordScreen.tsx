@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -16,18 +15,10 @@ import {
   AuthApiError,
   requestPasswordReset,
 } from '../../../api/authApi';
+import { notify } from '@/utils/alert';
 
 const GREEN = '#405F4B';
 const BG = '#FAF7F1';
-
-function showMessage(title: string, message: string) {
-  if (Platform.OS === 'web') {
-    window.alert(`${title}\n${message}`);
-    return;
-  }
-
-  Alert.alert(title, message);
-}
 
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState('');
@@ -37,7 +28,7 @@ export default function ForgotPasswordScreen() {
     if (loading) return;
 
     if (!email.trim()) {
-      showMessage('입력 확인', '가입한 이메일을 입력해주세요.');
+      notify('입력 확인', '가입한 이메일을 입력해주세요.');
       return;
     }
 
@@ -45,7 +36,7 @@ export default function ForgotPasswordScreen() {
 
     try {
       await requestPasswordReset(email.trim());
-      showMessage(
+      notify(
         '메일을 확인해주세요',
         '비밀번호 재설정 메일을 보냈습니다. 메일의 링크에서 새 비밀번호를 설정할 수 있습니다.'
       );
@@ -55,7 +46,7 @@ export default function ForgotPasswordScreen() {
         error instanceof AuthApiError
           ? error.message
           : '재설정 메일을 보내지 못했습니다.';
-      showMessage('요청 실패', message);
+      notify('요청 실패', message);
     } finally {
       setLoading(false);
     }

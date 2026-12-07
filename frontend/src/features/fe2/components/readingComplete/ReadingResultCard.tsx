@@ -2,18 +2,11 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/common/Icon';
 import type { CompleteRecord } from '../../types/readingComplete';
 import { cardStyle, COMPLETE_COLORS } from './theme';
+import { formatMinutes } from '@/utils/date';
 
 type Props = { record: CompleteRecord };
 
 /** 분 → "1시간 20분" */
-function formatMinutes(minutes: number) {
-  const total = Math.max(0, Math.floor(minutes));
-  const hours = Math.floor(total / 60);
-  const rest = total % 60;
-  if (hours === 0) return `${rest}분`;
-  return rest === 0 ? `${hours}시간` : `${hours}시간 ${rest}분`;
-}
-
 /** 오늘의 독서 기록: 독서 시간 / 읽은 페이지 */
 export function ReadingResultCard({ record }: Props) {
   return (

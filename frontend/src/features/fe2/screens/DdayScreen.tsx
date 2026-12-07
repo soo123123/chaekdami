@@ -20,29 +20,11 @@ import { HIT_SLOP } from '@/constants/layout';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Icon } from '@/components/common/Icon';
-import { isAxiosError } from 'axios';
 import { getDday, saveDday, type DdayGoalInput } from '../api/ddayApi';
 import { summarizeDday } from '../api/ddayStreak';
-
-function notify(title: string, message: string) {
-  if (Platform.OS === 'web' && typeof window !== 'undefined') {
-    window.alert(message ? `${title}\n${message}` : title);
-    return;
-  }
-
-  Alert.alert(title, message);
-}
-
-function failureMessage(error: unknown, fallback: string) {
-  if (isAxiosError(error)) {
-    const message = error.response?.data?.message;
-    if (typeof message === 'string' && message.length > 0) {
-      return message;
-    }
-  }
-
-  return fallback;
-}
+import { notify } from '@/utils/alert';
+import { serverMessage } from '@/utils/serverMessage';
+import { parseDate, toIsoDate } from '@/utils/date';
 
 // 두 목표 목록이 같은지 (새 목표는 번호가 없으므로 번호 대신 내용으로 비교한다)
 function sameGoalLists(a: Goal[], b: Goal[]): boolean {
@@ -98,25 +80,12 @@ const ART = {
   missed: require('../../../../assets/images/dday/dday-missed.png'),
 };
 
-function dateString(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-
-  return `${year}-${month}-${day}`;
-}
-
-function parseDate(value: string): Date {
-  const [year, month, day] = value.split('-').map(Number);
-  return new Date(year, month - 1, day);
-}
-
 function validDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false;
   }
 
-  return dateString(parseDate(value)) === value;
+  return toIsoDate(parseDate(value)) === value;
 }
 
 function daysRemaining(value: string): number {
@@ -161,7 +130,7 @@ export default function DdayScreen() {
   });
 
   const [selectedDate, setSelectedDate] = useState(
-    dateString(new Date())
+    toIsoDate(new Date())
   );
 
   const [goals, setGoals] = useState<Goal[]>([]);
@@ -192,7 +161,7 @@ export default function DdayScreen() {
     modalOpenRef.current = modalOpen;
   }, [modalOpen]);
 
-  const today = dateString(new Date());
+  const today = toIsoDate(new Date());
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
 
@@ -213,7 +182,7 @@ export default function DdayScreen() {
       if (loadId !== loadIdRef.current) return;
 
       if (!loadedRef.current) setLoadState('error');
-      notify('불러오기 실패', failureMessage(e, 'D-day 기록을 불러오지 못했습니다.'));
+      notify('불러오기 실패', serverMessage(e, 'D-day 기록을 불러오지 못했습니다.'));
     }
   }, []);
 
@@ -255,7 +224,7 @@ export default function DdayScreen() {
       try {
         latest = await getDday();
       } catch {
-        notify('저장 실패', failureMessage(e, 'D-day 기록을 저장하지 못했습니다.'));
+        notify('저장 실패', serverMessage(e, 'D-day 기록을 저장하지 못했습니다.'));
         return false;
       }
 
@@ -266,7 +235,7 @@ export default function DdayScreen() {
 
       notify(
         '저장 실패',
-        `${failureMessage(e, 'D-day 기록을 저장하지 못했습니다.')}\n최신 목표 목록을 다시 불러왔어요. 확인한 뒤 다시 시도해 주세요.`
+        `${serverMessage(e, 'D-day 기록을 저장하지 못했습니다.')}\n최신 목표 목록을 다시 불러왔어요. 확인한 뒤 다시 시도해 주세요.`
       );
       return false;
     } finally {
@@ -312,7 +281,7 @@ export default function DdayScreen() {
     const lastDay = new Date(year, month + 1, 0).getDate();
 
     for (let day = 1; day <= lastDay; day++) {
-      const date = dateString(new Date(year, month, day));
+      const date = toIsoDate(new Date(year, month, day));
 
       if (date > today) {
         continue;
@@ -492,7 +461,7 @@ export default function DdayScreen() {
       );
     }
 
-    const date = dateString(new Date(year, month, day));
+    const date = toIsoDate(new Date(year, month, day));
     const status = getStatus(date);
     const selected = selectedDate === date;
     const isToday = date === today;

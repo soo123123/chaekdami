@@ -1,6 +1,7 @@
 /**
  * 독서 알림 문구 (스펙 014 알림 목록, 단계별 문구, R5.4~R5.6)
  */
+import { formatMinutes } from '@/utils/date';
 
 /** 이 길이(공백 포함) 이하인 문구는 제목으로만 보낸다 */
 export const SHORT_TEXT_MAX = 25;
@@ -15,16 +16,6 @@ export function toContent(text: string, nickname: string): ReminderContent {
   if (text.length <= SHORT_TEXT_MAX) return { title: text };
   const name = nickname.trim() || '독자';
   return { title: `책다듬이가 ${name}님을 찾고 있어요`, body: text };
-}
-
-/** 260 → "4시간 20분", 40 → "40분", 120 → "2시간" */
-export function formatMinutes(minutes: number): string {
-  const safe = Math.max(0, Math.floor(minutes));
-  const hours = Math.floor(safe / 60);
-  const rest = safe % 60;
-  if (hours === 0) return `${rest}분`;
-  if (rest === 0) return `${hours}시간`;
-  return `${hours}시간 ${rest}분`;
 }
 
 export const reminderText = {

@@ -1,4 +1,7 @@
 /** 순수 포맷/계산 보조 함수 */
+import { toIsoDate } from '@/utils/date';
+
+export { toIsoDate };
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -47,11 +50,6 @@ export function kstToday(now = Date.now()): string {
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
-
-/** Date → yyyy-MM-dd (로컬 기준, ISO 8601 날짜) */
-export function toIsoDate(date: Date): string {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
 
 /** yyyy-MM-dd(또는 ISO 일시) → Date(로컬 자정) */
 export function parseIsoDate(value: string): Date | null {
