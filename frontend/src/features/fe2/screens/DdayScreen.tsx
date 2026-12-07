@@ -427,7 +427,8 @@ export default function DdayScreen() {
     };
 
     if (Platform.OS === 'web') {
-      remove();
+      // 웹은 Alert 버튼을 쓸 수 없어 브라우저 확인 창으로 묻는다 (ISSUE-BUG-40)
+      if (window.confirm('이 목표를 삭제할까요?')) remove();
     } else {
       Alert.alert(
         '목표 삭제',
