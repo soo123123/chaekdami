@@ -10,7 +10,7 @@ import { RewardCoinCard } from '../components/readingComplete/RewardCoinCard';
 import { RewardStateNotice } from '../components/readingComplete/RewardStateNotice';
 import { StreakLevelCard } from '../components/readingComplete/StreakLevelCard';
 import { COMPLETE_COLORS } from '../components/readingComplete/theme';
-import { WriteReviewButton } from '../components/readingComplete/WriteReviewButton';
+import { WriteReviewButton } from '@/components/WriteReviewButton';
 import { useReadingComplete } from '../hooks/useReadingComplete';
 
 /**

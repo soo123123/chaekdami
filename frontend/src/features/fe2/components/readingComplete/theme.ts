@@ -1,22 +1,7 @@
 /** 독서 완료 화면 색·이미지 (UI 시안 기준) */
+import { COMPLETE_COLORS } from '@/constants/completeColors';
 
-export const COMPLETE_COLORS = {
-  background: '#FBF8F3',
-  card: '#FFFFFF',
-  border: '#EFE7DC',
-  text: '#2B2925',
-  secondary: '#8C877F',
-  green: '#3F5E4A',
-  title: '#4E7556',
-  paleGreen: '#EEF2EA',
-  track: '#E6E4DF',
-  pill: '#ECF1E8',
-  cream: '#F8EBD6',
-  creamBorder: '#F1DFC2',
-  brown: '#9A6A2F',
-  gold: '#E2B44D',
-  greyButton: '#EDEAE4',
-} as const;
+export { COMPLETE_COLORS };
 
 /**
  * 임시 이미지: FE2 원본이 오기 전까지 FE2 다른 화면 이미지를 복사해 둔 것.

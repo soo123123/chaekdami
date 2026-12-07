@@ -5,6 +5,7 @@
  * - 데이터는 앱 실행 중 메모리에만 유지되며, 새로고침하면 초기화된다.
  * - 응답 구조는 FE1 타입(types/reading.ts) 기준이며 백엔드 계약을 의미하지 않는다.
  */
+import { devMockLibrary, fetchDevMockLibraryBooks } from '@/api/libraryApi';
 import type { ReadingApi } from './readingApi';
 import type {
   BookCatalogDetail,
@@ -96,7 +97,7 @@ function toMockReadingRound(round: MockRound): ReadingRound {
   };
 }
 
-const library: RegisteredBook[] = [];
+const library = devMockLibrary;
 const sentencesByBook = new Map<number, Sentence[]>();
 const secondsByBook = new Map<number, number>();
 const readingDaysByBook = new Map<number, Set<string>>();
@@ -210,10 +211,7 @@ export const devMockReadingApi: ReadingApi = {
     return book;
   },
 
-  async getLibraryBooks() {
-    await wait();
-    return library.map(b => ({ ...b }));
-  },
+  getLibraryBooks: fetchDevMockLibraryBooks,
 
   async getBookDetail(bookId) {
     await wait();

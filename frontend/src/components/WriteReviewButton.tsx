@@ -1,7 +1,16 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/components/common/Icon';
-import type { CompleteReviewState } from '../../types/readingComplete';
-import { COMPLETE_COLORS } from './theme';
+import { COMPLETE_COLORS } from '@/constants/completeColors';
+
+/** 독후감 작성 버튼 상태 */
+export type CompleteReviewState = {
+  /** 완독한 회차인지 (FE1 저장 결과와 서버 canWrite를 모두 만족해야 true) */
+  canWrite: boolean;
+  /** 이 회차에 이미 독후감이 있는지 (서버 응답 기준) */
+  hasReport: boolean;
+  /** 완독 전 남은 페이지 (모르면 null) */
+  remainingPages: number | null;
+};
 
 type Props = {
   review: CompleteReviewState;

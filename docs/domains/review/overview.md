@@ -35,7 +35,7 @@ backend/src/main/java/com/chaekdami/review/
 
 프론트:
 - FE1 커뮤니티: `features/fe1/api/communityApi.ts`, `CommunityScreen` (한줄평·별점, 내 리뷰 삭제, 완독자 기록 `useCommunityEntries`·`CommunityEntrySheet`, 독후감·문장 신고)
-- FE2 독후감: `features/fe2/api/reviewApi.ts`, `ReviewWriteScreen` · `ReviewDetailScreen` (조회·작성은 회차 API, 상세 화면의 공개 전환은 `PATCH /api/book-reports/{id}`, 삭제는 `DELETE /api/book-reports/{id}`, 화면 위 책 제목은 `GET /api/books/{bookId}` — `hooks/useBookTitle.ts`). 작성 화면은 저장하지 않은 내용이 있으면 나갈 때 확인한다
+- FE2 독후감: `src/api/reviewApi.ts`(공용), `ReviewWriteScreen` · `ReviewDetailScreen` (조회·작성은 회차 API, 상세 화면의 공개 전환은 `PATCH /api/book-reports/{id}`, 삭제는 `DELETE /api/book-reports/{id}`, 화면 위 책 제목은 `GET /api/books/{bookId}` — `hooks/useBookTitle.ts`). 작성 화면은 저장하지 않은 내용이 있으면 나갈 때 확인한다
 - FE2 문장 모음집: `features/fe2/api/sentenceCollectionApi.ts`, 마이페이지 "내 문장 모음집" → `SentenceCollectionsScreen`(`GET /api/me/sentence-collections`, 20개씩 이어 받기) → `SentenceCollectionScreen`(`GET /api/reading-records/{id}/sentence-collection`, 날짜별 N일차, 읽기 전용)
 - 문장: `features/fe1/api/readingApi.ts` (독서 종료·책 상세)
 

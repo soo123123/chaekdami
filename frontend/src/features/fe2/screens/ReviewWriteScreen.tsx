@@ -34,7 +34,7 @@ import {
   BOOK_REPORT_MAX_LENGTH,
   getReadingReview,
   saveBookReport,
-} from '../api/reviewApi';
+} from '@/api/reviewApi';
 import { useBookTitle } from '../hooks/useBookTitle';
 
 /** 저장하지 않은 내용이 있을 때 나갈지 묻는다 (TODO-31) */

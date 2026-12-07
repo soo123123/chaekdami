@@ -32,7 +32,7 @@ import {
   readingElapsedSeconds,
   subscribeReadingTimer,
   type TimerSnapshot,
-} from '@/features/fe1/hooks/reading/useReadingTimer';
+} from '@/utils/readingTimerStore';
 import { getAccessToken } from '@/utils/tokenStorage';
 
 /**

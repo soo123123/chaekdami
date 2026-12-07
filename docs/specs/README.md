@@ -72,3 +72,4 @@
 | 023 | [reward-settlement](./023-reward-settlement/) — 받지 못한 독서 보상을 보상 조회 때 서버가 정산 (ISSUE-LIMIT-4) | done | FE2 (+BE2) |
 | 024 | [reading-stats-past-period](./024-reading-stats-past-period/) — 독서 통계에 기준 날짜, 지난 기간 이동 (ISSUE-BUG-17) | done | FE2 (+BE1) |
 | 025 | [level-name](./025-level-name/) — 레벨 구간 이름을 보상 조회로 내려줌 (TODO-6 레벨 해금, ASK-24) | done | BE2 (+FE2) |
+| 026 | [fe-part-decoupling](./026-fe-part-decoupling/) — FE1↔FE2 직접 의존 정리 | approved | FE1 (+FE2) |

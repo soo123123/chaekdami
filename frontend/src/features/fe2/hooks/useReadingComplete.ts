@@ -1,6 +1,6 @@
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { getReadingReview, type ReadingReviewResponse } from '../api/reviewApi';
+import { getReadingReview, type ReadingReviewResponse } from '@/api/reviewApi';
 import {
   claimReadingSessionReward,
   getQuests,
