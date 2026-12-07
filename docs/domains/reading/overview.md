@@ -32,8 +32,8 @@ backend/src/main/java/com/chaekdami/reading/
 ├── domain/          Book, ReadingRecord, ReadingSession, ReadingStatus, Certification, CertificationStatus
 └── infrastructure/  BookRepository, ReadingRecordRepository, ReadingSessionRepository,
                      CertificationRepository, yes24/Yes24Client,
-                     ai/{PageTextExtractor, GeminiPageTextExtractor, MockPageTextExtractor,
-                        BookRecommender, GeminiBookRecommender, MockBookRecommender}
+                     ai/{PageTextExtractor, GeminiPageTextExtractor,
+                        BookRecommender, GeminiBookRecommender}
 ```
 
 프론트 (FE1): `frontend/src/features/fe1/` — `api/readingApi.ts`, 화면 `BookSearch` · `BookInfo` · `BookRegister` · `ManualRegister` · `Library` · `LibraryCustomize` · `BookDetail` · `ReadingStart` · `ReadingEnd`

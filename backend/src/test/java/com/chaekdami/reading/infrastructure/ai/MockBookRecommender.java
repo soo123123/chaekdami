@@ -5,10 +5,10 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-// 개발용 가짜 추천기 (reading.recommend.provider=mock, 기본값). 서재와 상관없이 고정 후보 6권
+// 테스트용 가짜 추천기 (reading.recommend.provider=mock). 서재와 상관없이 고정 후보 6권
 // 실제 책인지 확인(YES24)과 서재 책 제외는 서비스가 똑같이 한다
 @Component
-@ConditionalOnProperty(name = "reading.recommend.provider", havingValue = "mock", matchIfMissing = true)
+@ConditionalOnProperty(name = "reading.recommend.provider", havingValue = "mock")
 public class MockBookRecommender implements BookRecommender {
 
     private static final List<Candidate> CANDIDATES = List.of(

@@ -79,7 +79,7 @@
 | 확인 불가: 글자 부족 | 읽은 글자(정규화 후)가 20자 미만 | `CertificationVerifier.MIN_TEXT_LENGTH` | ✅ |
 | 확인 불가: 쪽 번호 범위 밖 | 읽은 범위 ±3쪽 밖. `startPage`·`endPage`를 둘 다 보냈을 때만 비교, 쪽 번호를 못 찾으면 통과. **앱은 범위를 보내지 않으므로** 앱 인증에서는 비교하지 않는다 | `CertificationVerifier.PAGE_MARGIN` | ✅ |
 | 문장 확인 | 문장의 3글자 조각 60% 이상이 사진에 있으면 찾은 것. 판정에는 영향 없음 | `CertificationVerifier.SENTENCE_MATCH` | ✅ |
-| AI 선택 | `OCR_PROVIDER=gemini` + `GEMINI_API_KEY`면 Gemini, 아니면 Mock (항상 책 페이지, 쪽 번호 없음) | `GeminiPageTextExtractor`, `MockPageTextExtractor` | ✅ |
+| AI 선택 | Gemini (`GEMINI_API_KEY`가 없으면 서버가 시작되지 않음). 테스트만 가짜 추출기(항상 책 페이지, 쪽 번호 없음)를 씀 | `GeminiPageTextExtractor`, 테스트 `MockPageTextExtractor` | ✅ |
 | AI 다시 시도 | 연결 실패·서버 오류(5xx)면 첫 호출 시작부터 4초 안에 실패했을 때만 1초 쉬고 한 번 더 (최대 2번, 전체 약 40초) | `GeminiRetryPolicy`, `GeminiPageTextExtractor.extract` | ✅ |
 | AI 장애 | 응답 시간 초과(30초)·그 밖의 실패, 다시 시도해도 실패하면 빈 결과로 처리 → 글자 부족으로 `UNVERIFIED` (앱은 다시 찍게 안내) | `GeminiPageTextExtractor.extract` | ✅ ⏳ [TODO-24](../../known-issues.md#todo-24) |
 | AI 사용 한도 초과(429) | 다시 시도 없이 다른 검사도 건너뛰고 `PASSED` + "AI 확인 없이 통과" 문구, `ai_skipped = true`. Gemini가 임시 API라 둔 **임시 규칙** | `GeminiRetryPolicy`, `CertificationVerifier.verify` | ✅ ⏳ [TODO-23](../../known-issues.md#todo-23) |
@@ -98,7 +98,7 @@
 | 규칙 | 값 | 코드 위치 | 상태 |
 |---|---|---|---|
 | 추천 기준 | 내 서재 최근 등록 30권의 제목·저자·읽기 상태(최근 회차). 완독 → 읽는 중 → 읽기 전 순서로 보낸다. 사용자 번호·닉네임은 보내지 않는다 | `BookRecommendationService` | ✅ |
-| 추천기 선택 | `reading.recommend.provider`(환경변수 `RECOMMEND_PROVIDER`): `gemini`면 Gemini(키·모델은 독서 인증과 같음), 기본 `mock`은 고정 후보 6권 | `GeminiBookRecommender`, `MockBookRecommender` | ✅ |
+| 추천기 선택 | Gemini (키·모델은 독서 인증과 같음). 테스트만 고정 후보 6권을 주는 가짜 추천기를 씀 | `GeminiBookRecommender`, 테스트 `MockBookRecommender` | ✅ |
 | AI 후보 | 6권 (한국에서 구할 수 있는 책, 서재 책 제외, 같은 시리즈 최대 1권, 이유 60자). temperature 0.7, 응답 15초, 다시 시도 없음 | `GeminiBookRecommender` | ✅ |
 | 실제 책 확인 | 후보 제목으로 YES24 검색(5건). 제목이 완전히 같으면 그 책, 일부만 같으면 저자 이름도 겹쳐야 한다(어느 한쪽에 저자가 없으면 제목만). ISBN 없는 상품 제외 | `BookRecommendationService.search` | ✅ |
 | 제외 | 서재에 있는 책(같은 `item_id`·ISBN·제목)과 이미 고른 책 | `BookRecommendationService.findBooks` | ✅ |
