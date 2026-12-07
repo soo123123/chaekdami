@@ -21,6 +21,7 @@ import {
 } from '../api/readingStatsApi';
 import { getDday } from '../api/ddayApi';
 import { LoadFailedView } from '../components/LoadFailedView';
+import { formatMinutes } from '@/utils/date';
 
 type Period = 'day' | 'week' | 'month';
 
@@ -49,17 +50,6 @@ const ART = {
   bookshelf: require('../../../../assets/images/stats/stats-bookshelf.png'),
   chart: require('../../../../assets/images/stats/stats-chart-icon.png'),
 };
-
-function formatMinutes(value: number): string {
-  const minutes = Math.max(0, Math.round(value || 0));
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-
-  if (hours === 0) return `${rest}분`;
-  if (rest === 0) return `${hours}시간`;
-
-  return `${hours}시간 ${rest}분`;
-}
 
 /**
  * 보고 있는 기간의 첫날 (그날 / 그 주 월요일 / 그달 1일)
@@ -483,7 +473,7 @@ export default function ReadingStatsScreen() {
               </Text>
 
               <Text style={styles.totalValue}>
-                {chartStats ? formatMinutes(totalMinutes) : '-'}
+                {chartStats ? formatMinutes(Math.round(totalMinutes || 0)) : '-'}
               </Text>
             </View>
 
@@ -533,7 +523,7 @@ export default function ReadingStatsScreen() {
                 ? '일'
                 : ''}
               {' · '}
-              {formatMinutes(selected.minutes)}
+              {formatMinutes(Math.round(selected.minutes || 0))}
             </Text>
           )}
 
@@ -555,7 +545,7 @@ export default function ReadingStatsScreen() {
             </View>
 
             <Text style={styles.infoValue}>
-              {formatMinutes(stats.averageMinutes)}
+              {formatMinutes(Math.round(stats.averageMinutes || 0))}
             </Text>
 
             <Text style={styles.infoDescription}>

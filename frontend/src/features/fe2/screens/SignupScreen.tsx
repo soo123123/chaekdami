@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -19,18 +18,10 @@ import {
 } from '../../../api/authApi';
 import { saveTokens } from '../../../utils/tokenStorage';
 import { rescheduleReminders } from '@/features/reminder/reminderScheduler';
+import { notify } from '@/utils/alert';
 
 const GREEN = '#405F4B';
 const BG = '#FAF7F1';
-
-function showMessage(title: string, message: string) {
-  if (Platform.OS === 'web') {
-    window.alert(`${title}\n${message}`);
-    return;
-  }
-
-  Alert.alert(title, message);
-}
 
 export default function SignupScreen() {
   const [email, setEmail] = useState('');
@@ -42,7 +33,7 @@ export default function SignupScreen() {
     if (loading) return;
 
     if (!email.trim() || !nickname.trim() || !password) {
-      showMessage('입력 확인', '이메일, 닉네임, 비밀번호를 모두 입력해주세요.');
+      notify('입력 확인', '이메일, 닉네임, 비밀번호를 모두 입력해주세요.');
       return;
     }
 
@@ -67,7 +58,7 @@ export default function SignupScreen() {
         error instanceof AuthApiError
           ? error.message
           : '회원가입에 실패했습니다.';
-      showMessage('회원가입 실패', message);
+      notify('회원가입 실패', message);
     } finally {
       setLoading(false);
     }

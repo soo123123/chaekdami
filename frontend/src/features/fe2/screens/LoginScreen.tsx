@@ -12,7 +12,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
-  Alert,
   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,6 +20,7 @@ import { login, AuthApiError } from '../../../api/authApi';
 import { saveTokens } from '../../../utils/tokenStorage';
 import { Icon } from '@/components/common/Icon';
 import { rescheduleReminders } from '@/features/reminder/reminderScheduler';
+import { notify } from '@/utils/alert';
 
 const GREEN = '#405F4B';
 const DARK_GREEN = '#2E503D';
@@ -42,19 +42,11 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const showMessage = (title: string, message: string) => {
-    if (Platform.OS === 'web') {
-      window.alert(`${title}\n${message}`);
-    } else {
-      Alert.alert(title, message);
-    }
-  };
-
   const handleLogin = async () => {
     if (loading) return;
 
     if (!email.trim() || !password.trim()) {
-      showMessage(
+      notify(
         '입력 확인',
         '이메일과 비밀번호를 모두 입력해주세요.'
       );
@@ -77,7 +69,7 @@ export default function LoginScreen() {
           '[LOGIN] 응답에 필요한 토큰이 없습니다.'
         );
 
-        showMessage(
+        notify(
           '로그인 오류',
           '로그인 응답에서 인증 토큰을 확인할 수 없습니다.'
         );
@@ -100,23 +92,23 @@ export default function LoginScreen() {
           error.status === 401 ||
           error.code === 'INVALID_CREDENTIALS'
         ) {
-          showMessage(
+          notify(
             '로그인 실패',
             '이메일 또는 비밀번호를 확인해주세요.'
           );
         } else if (error.status === 429) {
-          showMessage(
+          notify(
             '잠시 후 다시 시도해주세요',
             '로그인 요청이 너무 많습니다.'
           );
         } else {
-          showMessage(
+          notify(
             '로그인 오류',
             error.message
           );
         }
       } else {
-        showMessage(
+        notify(
           '오류 발생',
           error instanceof Error
             ? error.message

@@ -20,7 +20,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import { resetRootTo } from '@/utils/rootNavigation';
 import { Ionicons } from '@expo/vector-icons';
-import { isAxiosError } from 'axios';
 import apiClient from '@/api/apiClient';
 import { logout } from '@/api/authApi';
 import { clearTokens, getRefreshToken } from '@/utils/tokenStorage';
@@ -31,6 +30,8 @@ import EditNicknameModal from '../components/EditNicknameModal';
 import { getDday } from '../api/ddayApi';
 import { getMyProfile } from '../api/userApi';
 import { getQuests, getRewardStatus } from '../api/rewardApi';
+import { notify } from '@/utils/alert';
+import { serverMessage } from '@/utils/serverMessage';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -72,17 +73,6 @@ const EMPTY_STATS: PageStats = {
   quest: null,
 };
 
-function errorMessage(error: unknown, fallback: string) {
-  if (isAxiosError(error)) {
-    const message = error.response?.data?.message;
-    if (typeof message === 'string' && message.length > 0) {
-      return message;
-    }
-  }
-
-  return fallback;
-}
-
 // 이미지 경로: frontend/assets/images/mypage/
 const ART = {
   profileBanner: require('../../../../assets/images/mypage/profile-banner.png'),
@@ -103,15 +93,6 @@ const ART = {
 
 function goTo(path: string) {
   router.push(path as any);
-}
-
-function notify(title: string, message: string) {
-  if (Platform.OS === 'web' && typeof window !== 'undefined') {
-    window.alert(message ? `${title}\n${message}` : title);
-    return;
-  }
-
-  Alert.alert(title, message);
 }
 
 function confirmLogoutAll(): Promise<boolean> {
@@ -337,7 +318,7 @@ export default function MyPageScreen() {
       notify('변경 완료', '비밀번호를 변경했습니다. 다시 로그인해 주세요.');
       resetRootTo('auth/login');
     } catch (error) {
-      notify('변경 실패', errorMessage(error, '비밀번호를 변경하지 못했습니다.'));
+      notify('변경 실패', serverMessage(error, '비밀번호를 변경하지 못했습니다.'));
     } finally {
       setAccountBusy(false);
     }
@@ -356,7 +337,7 @@ export default function MyPageScreen() {
       notify('로그아웃 완료', '모든 기기에서 로그아웃했어요. 다시 로그인해 주세요.');
       resetRootTo('auth/login');
     } catch (error) {
-      notify('로그아웃 실패', errorMessage(error, '모든 기기에서 로그아웃하지 못했어요.'));
+      notify('로그아웃 실패', serverMessage(error, '모든 기기에서 로그아웃하지 못했어요.'));
     } finally {
       setAccountBusy(false);
     }
@@ -379,7 +360,7 @@ export default function MyPageScreen() {
       await clearTokens();
       resetRootTo('auth/login');
     } catch (error) {
-      notify('탈퇴 실패', errorMessage(error, '회원 탈퇴에 실패했습니다.'));
+      notify('탈퇴 실패', serverMessage(error, '회원 탈퇴에 실패했습니다.'));
     } finally {
       setAccountBusy(false);
     }

@@ -1,17 +1,12 @@
-export type DdayRecordMap = Record<string, 'read' | 'protected'>;
+import { toIsoDate } from '@/utils/date';
 
-function dateString(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
+export type DdayRecordMap = Record<string, 'read' | 'protected'>;
 
 function shiftDate(date: string, days: number): string {
   const [year, month, day] = date.split('-').map(Number);
   const next = new Date(year, (month ?? 1) - 1, day ?? 1);
   next.setDate(next.getDate() + days);
-  return dateString(next);
+  return toIsoDate(next);
 }
 
 function isActive(records: DdayRecordMap, date: string): boolean {
@@ -23,7 +18,7 @@ function isActive(records: DdayRecordMap, date: string): boolean {
  * 연속 일수(currentStreak, longestStreak)는 서버 값(GET /api/dday)을 쓴다.
  * 여기서 계산하는 연속 일수는 방어한 날도 +1로 세서 서버와 다를 수 있으니 화면에 쓰지 않는다.
  */
-export function summarizeDday(records: DdayRecordMap, today = dateString(new Date())) {
+export function summarizeDday(records: DdayRecordMap, today = toIsoDate(new Date())) {
   const dates = Object.keys(records).filter((date) => isActive(records, date)).sort();
 
   let longestStreak = 0;
