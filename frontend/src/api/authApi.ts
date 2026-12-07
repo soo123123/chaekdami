@@ -1,13 +1,4 @@
-const RAW_API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_BASE_URL ??
-  'http://localhost:8080';
-
-// API 주소 끝의 /api 및 / 제거
-// 예: http://localhost:8080/api → http://localhost:8080
-const API_BASE_URL = RAW_API_BASE_URL
-  .trim()
-  .replace(/\/+$/, '')
-  .replace(/\/api$/i, '');
+import { API_BASE_URL } from './baseUrl';
 
 // 로그인 요청 데이터
 export interface LoginRequest {

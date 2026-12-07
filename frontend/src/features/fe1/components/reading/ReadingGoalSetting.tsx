@@ -17,7 +17,7 @@ type ReadingGoalSettingProps = {
 
 /**
  * 독서 목표(선택) — 목표 날짜/목표 페이지.
- * 검증 규칙(백엔드 확정 전 임시): 날짜는 오늘 이후, 페이지는 현재 페이지 초과 ~ 전체 페이지 이하.
+ * 검증 규칙: 날짜는 오늘 이후, 페이지는 현재 페이지 초과 ~ 전체 페이지 이하.
  */
 export function ReadingGoalSetting({ goalDate, goalPage, currentPage, totalPages, onDateChange, onPageChange }: ReadingGoalSettingProps) {
   const [isDateOpen, setIsDateOpen] = useState(false);

@@ -1,4 +1,4 @@
-import { parseDate } from '@/utils/date';
+import { parseDate, toIsoDate } from '@/utils/date';
 import { ABSENCE_STAGES, reminderText, toContent } from './reminderMessages';
 import type { PlannedReminder, ReminderKind, ReminderStatus } from './types';
 
@@ -54,7 +54,7 @@ export function buildReminderPlan(input: ReminderPlanInput): PlannedReminder[] {
   const todayDay = buildDay({
     date: today,
     read: status.readToday || readingInProgress,
-    saturdayRead: today.getDay() === SUNDAY ? status.weekReadDates.includes(toKey(addDays(today, -1))) : false,
+    saturdayRead: today.getDay() === SUNDAY ? status.weekReadDates.includes(toIsoDate(addDays(today, -1))) : false,
     streak: status.currentStreak,
     weekMinutes: status.weekMinutes,
     goalNearAllowed: !wasGoalNearSentThisWeek(goalNearDate, status.weekStart, status.today),
@@ -165,13 +165,7 @@ function isQuiet(date: Date): boolean {
 }
 
 function idOf(kind: ReminderKind, date: Date): string {
-  return `reminder:${kind}:${toKey(date)}`;
-}
-
-export function toKey(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
+  return `reminder:${kind}:${toIsoDate(date)}`;
 }
 
 function addDays(date: Date, days: number): Date {

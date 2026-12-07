@@ -1,5 +1,6 @@
 
 import apiClient from '@/api/apiClient';
+import { formatMinutes } from '@/utils/date';
 
 type QuestType = 'DAILY' | 'WEEKLY';
 type QuestStatus = 'IN_PROGRESS' | 'COMPLETED' | 'REWARDED';
@@ -219,14 +220,7 @@ export function formatBoosterRemaining(
     return '1분 미만';
   }
 
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-
-  if (hours === 0) {
-    return `${minutes}분`;
-  }
-
-  return rest === 0 ? `${hours}시간` : `${hours}시간 ${rest}분`;
+  return formatMinutes(minutes);
 }
 
 export interface ReadingSessionRewardResult {

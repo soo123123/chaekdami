@@ -21,13 +21,12 @@ type ErrorProps = {
 };
 
 export function ErrorView({ error, onRetry, onBack }: ErrorProps) {
-  const title = error.kind === 'pending' ? '아직 준비 중인 기능이에요' : '문제가 발생했어요';
   return (
     <View style={styles.container} accessibilityRole="alert">
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.title}>문제가 발생했어요</Text>
       <Text style={styles.message}>{error.message}</Text>
       <View style={styles.actions}>
-        {onRetry && error.kind !== 'pending' ? (
+        {onRetry ? (
           <AppButton size="md" onPress={onRetry}>다시 시도</AppButton>
         ) : null}
         {onBack ? (

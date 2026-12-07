@@ -2,7 +2,8 @@ import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { getAccessToken, getSessionId } from '@/utils/tokenStorage';
-import { buildReminderPlan, toKey } from './buildReminderPlan';
+import { toIsoDate } from '@/utils/date';
+import { buildReminderPlan } from './buildReminderPlan';
 import { getReminderStatus } from './reminderApi';
 import type { PlannedReminder } from './types';
 
@@ -51,7 +52,7 @@ export async function markReadingStarted(): Promise<void> {
   if (!isSupported) return;
   // 이미 돌고 있는 예약은 독서 중인 줄 모르고 오늘 알림을 다시 만들 수 있어, 끝난 뒤 한 번 더 예약한다
   if (running) rerunRequested = true;
-  const todayKey = toKey(new Date());
+  const todayKey = toIsoDate(new Date());
   await cancelWhere(id => [1, 2, 4].some(kind => id === `${ID_PREFIX}${kind}:${todayKey}`));
 }
 
@@ -83,12 +84,6 @@ export async function requestReminderPermissionIfNeeded(): Promise<void> {
   } catch (error) {
     console.warn('[Reminder] 알림 권한 요청 실패:', error);
   }
-}
-
-/** 지금 알림 권한이 있는지 (설정 화면 안내용) */
-export async function hasReminderPermission(): Promise<boolean> {
-  if (!isSupported) return false;
-  return isGranted(await Notifications.getPermissionsAsync());
 }
 
 /**
@@ -156,7 +151,7 @@ async function rescheduleOnce(): Promise<void> {
     }
     if (__DEV__) logPlan(plan, now);
     const goalNear = plan.find(reminder => reminder.kind === 5);
-    if (goalNear) await writeGoalNearDate(toKey(goalNear.date));
+    if (goalNear) await writeGoalNearDate(toIsoDate(goalNear.date));
   } catch (error) {
     console.warn('[Reminder] 알림 예약 실패, 기존 예약 유지:', error);
   }

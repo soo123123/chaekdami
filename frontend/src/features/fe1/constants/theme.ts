@@ -31,14 +31,6 @@ export const spacing = { xxs: 2, xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const
 
 export const radius = { card: 20, button: 14, input: 12, pill: 999, cover: 6 } as const;
 
-export const typography = {
-  title: { fontSize: 22, fontWeight: '700' },
-  heading: { fontSize: 18, fontWeight: '700' },
-  body: { fontSize: 15, fontWeight: '400' },
-  label: { fontSize: 14, fontWeight: '600' },
-  caption: { fontSize: 13, fontWeight: '400' },
-} as const;
-
 /** 인용문(인상 깊은 문장, 책 한 줄 소개)에 쓰는 명조 계열 글꼴 */
 export const serifFont = Platform.select<string | undefined>({
   web: '"Nanum Myeongjo", "AppleMyungjo", "Batang", serif',

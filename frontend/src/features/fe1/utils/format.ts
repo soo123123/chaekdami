@@ -1,5 +1,5 @@
 /** 순수 포맷/계산 보조 함수 */
-import { toIsoDate } from '@/utils/date';
+import { pad, toIsoDate } from '@/utils/date';
 
 export { toIsoDate };
 
@@ -48,8 +48,6 @@ export function formatDurationWithSeconds(totalSeconds: number): string {
 export function kstToday(now = Date.now()): string {
   return new Date(now + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
-
-const pad = (n: number) => String(n).padStart(2, '0');
 
 /** yyyy-MM-dd(또는 ISO 일시) → Date(로컬 자정) */
 export function parseIsoDate(value: string): Date | null {

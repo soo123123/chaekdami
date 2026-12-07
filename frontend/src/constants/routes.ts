@@ -59,10 +59,6 @@ export const toReadingStart = (bookId: number): Href => ({
   params: { bookId: String(bookId) },
 });
 
-/** 커뮤니티 (FE1) — 특정 완독 도서를 선택한 채로 열 때 bookId를 넘긴다 */
-export const toCommunity = (bookId?: number): Href =>
-  bookId === undefined ? ROUTES.fe1.community : { pathname: ROUTES.fe1.community, params: { bookId: String(bookId) } };
-
 /**
  * 독서 완료 (FE2) — 독서 종료(FE1)에서 기록 저장 성공 후 이동한다.
  * - readingRecordId: 저장된 독서 기록 ID

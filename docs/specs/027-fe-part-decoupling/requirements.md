@@ -1,4 +1,4 @@
-> 상태: approved · 작성: 2026-12-07 · 기준: main@1889b88 · 담당: FE1 (+FE2) · 승인: FE1, FE2
+> 상태: in-progress · 작성: 2026-12-07 · 기준: main@1889b88 · 담당: FE1 (+FE2) · 승인: FE1, FE2
 
 # 027 · FE1↔FE2 직접 의존 정리 — Requirements
 

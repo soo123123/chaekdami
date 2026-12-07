@@ -21,7 +21,7 @@ import {
 } from '../api/readingStatsApi';
 import { getDday } from '../api/ddayApi';
 import { LoadFailedView } from '../components/LoadFailedView';
-import { formatMinutes } from '@/utils/date';
+import { formatMinutes, toIsoDate } from '@/utils/date';
 
 type Period = 'day' | 'week' | 'month';
 
@@ -72,13 +72,6 @@ function getPeriodStart(period: Period, offset: number): Date {
   const monday = new Date(today);
   monday.setDate(today.getDate() - ((today.getDay() + 6) % 7) + offset * 7);
   return monday;
-}
-
-/** 서버 date 쿼리 값 (기기 시간 기준 YYYY-MM-DD) */
-function toDateParam(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 function getPeriodTitle(period: Period, offset: number): string {
@@ -264,7 +257,7 @@ export default function ReadingStatsScreen() {
 
   // 지난 기간: 그 기간의 첫날을 date로 보내 차트 값만 다시 받는다.
   // 지금 기간(offset 0)은 처음 받은 값을 쓰고 date를 보내지 않는다 (기기·서버 날짜 차이로 미래 날짜 400 방지)
-  const pastDate = offset < 0 ? toDateParam(getPeriodStart(period, offset)) : null;
+  const pastDate = offset < 0 ? toIsoDate(getPeriodStart(period, offset)) : null;
   const pastKey = pastDate === null ? null : `${pastDate}#${pastRetryKey}`;
 
   useEffect(() => {

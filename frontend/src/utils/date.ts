@@ -1,4 +1,4 @@
-const pad = (n: number) => String(n).padStart(2, '0');
+export const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Date → yyyy-MM-dd (로컬 기준) */
 export function toIsoDate(date: Date): string {
