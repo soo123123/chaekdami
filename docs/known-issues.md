@@ -38,6 +38,7 @@
 
 | 스펙 | 대상 | 담당 | 브랜치 | 건드리는 곳 | 갱신 |
 |---|---|---|---|---|---|
+| - | TODO-61, TODO-65 | FE1 (+FE2) | `chore/fe-cleanup` | `frontend/src/constants`, `frontend/src/api`, `frontend/src/utils`, `frontend/src/features/fe1`, `frontend/src/features/reminder`, `frontend/src/features/fe2`, `frontend/package.json`, `frontend/README.md` | 2026-12-07 |
 
 ---
 
@@ -92,11 +93,11 @@
 | <a id="todo-58"></a>TODO-58 | BE2 (+BE3) | reward·dday 코드·문서 정리 | 열림 | 코드: `GlobalExceptionHandler.handleReward`가 `handleBusiness`와 같음, reward 서비스가 `ReadingSession` 상수를 직접 참조, `DdayService`가 presentation DTO를 직접 사용, 서버가 무시하는 `DdaySaveRequest.records`. 문서: 상점 중복 구매 방지의 "앱 반영 전" 표시, dday 개요의 `ReadingRewardSettler` 누락, known-issues의 TODO-6 비고 | `com.chaekdami.reward`, `com.chaekdami.dday`, `docs/domains/reward`, `docs/domains/dday` | 2026-12-07 코드·docs 정리 점검. `records` 제거는 API 변경이라 스펙 필요 |
 | <a id="todo-59"></a>TODO-59 | BE3 | user·review·reminder 코드·문서 정리 | 열림 | 코드: 안 쓰는 `ReviewLikeRepository.existsByReview_IdAndUserId`와 import, 신고 관리 서비스 2개 중복, `UserService` 비대(424줄), 메일 발신 계정이 설정 파일에 직접 적힘, `show_sql`이 기본으로 켜짐, 지난 `auth.http` 예시, `.gitignore`와 추적 파일 불일치, 남은 `.gitkeep`. 문서: 알림의 "병합 전" 표시, 여러 문서의 reminder 도메인 누락, 용어집의 블라인드 설명, user 개요의 상태 줄 중복, 스펙 014·018 상태 줄 | `com.chaekdami.user`, `com.chaekdami.review`, `application.properties`, `docs/domains/{user,review,reminder}` | 2026-12-07 코드·docs 정리 점검. 메일 계정을 환경변수로 옮기면 공용 서버에도 값 필요 (제안) |
 | <a id="todo-60"></a>TODO-60 | BE1·BE2·BE3 | 백엔드 계층·패키지 구조 통일 | 열림 | application이 presentation DTO를 직접 참조(reading·dday·user), `result` 폴더·DTO 배치가 도메인마다 다름, AI port가 `infrastructure`에 있음, `config`와 `global/config`가 둘 다 있음 | `backend/src/main/java/com/chaekdami` | 2026-12-07 코드·docs 정리 점검. 큰 작업, 방식은 팀 합의 필요. TODO-15와 겹침 |
-| <a id="todo-61"></a>TODO-61 | FE1 | FE1 코드·문서 정리 | 열림 | 안 쓰는 `toCommunity`·`useReadingTimerState`·`typography`·`reviewApi`의 문장 함수 3개, 실행되지 않는 `ContractPendingError` 분기, 안 쓰는 `wall.webp`, 낡은 `ReadingGoalSetting` 주석. 문서: 스펙 008·027 상태 줄 | 앱 `features/fe1`, `src/api/reviewApi.ts`, `constants/routes.ts`, `docs/specs` | 2026-12-07 코드·docs 정리 점검 |
+| <a id="todo-61"></a>TODO-61 | FE1 | FE1 코드·문서 정리 | 진행 중 | 안 쓰는 `toCommunity`·`useReadingTimerState`·`typography`·`reviewApi`의 문장 함수 3개, 실행되지 않는 `ContractPendingError` 분기, 안 쓰는 `wall.webp`, 낡은 `ReadingGoalSetting` 주석. 문서: 스펙 008·027 상태 줄 | 앱 `features/fe1`, `src/api/reviewApi.ts`, `constants/routes.ts`, `docs/specs` | 2026-12-07 코드·docs 정리 점검. FE1 확인(2026-12-07): 스펙 027은 화면 확인이 남아 in-progress로만 바꿈 |
 | <a id="todo-62"></a>TODO-62 | FE2 | FE2 안 쓰는 코드·이미지 삭제 | 열림 | 안 쓰는 이미지(`home/level-clock`·`shop-exp-1`·`shop-shield-1`, `shop/level-clock`), 나오지 않는 연속 일수 "+N일" 분기, 낡은 주석(`useReadingComplete`·`ReviewDetailScreen`·`reviewApi`) | 앱 `features/fe2`, `assets/images` | 2026-12-07 코드·docs 정리 점검 |
 | <a id="todo-63"></a>TODO-63 | FE2 | FE2 경로·중복 코드 정리 | 열림 | 경로 문자열 직접 사용(`ROUTES` 미사용), 레벨 화면 라우트 2개, `app/home.tsx`에 화면 구현, 마이페이지가 API를 직접 호출, 확인 창 함수 4벌, 서버 오류 문구 추출 중복, 보상·퀘스트 타입 재선언, 퀘스트를 제목 문자열로 찾음 | 앱 `features/fe2`, `src/app` | 2026-12-07 코드·docs 정리 점검 |
 | <a id="todo-64"></a>TODO-64 | FE2 | FE2 큰 화면 분리와 색상 통합 | 열림 | 700~1,570줄 화면 7개, 화면마다 색상 상수를 따로 선언 | 앱 `features/fe2/screens` | 2026-12-07 코드·docs 정리 점검. 큰 작업 |
-| <a id="todo-65"></a>TODO-65 | FE1·FE2 | 프론트 공통 정리 | 열림 | 템플릿 잔재(`constants/theme.ts`·`global.css`·`README.md`), 안 쓰는 `hasReminderPermission`, API 주소 정리·날짜 포맷 중복, 내용이 같은 이미지 중복, 남은 `.gitkeep`, import 없는 npm 패키지(`expo-device` 등) | `frontend/` | 2026-12-07 코드·docs 정리 점검. 패키지 제거는 개발 빌드 확인 필요 |
+| <a id="todo-65"></a>TODO-65 | FE1·FE2 | 프론트 공통 정리 | 진행 중 | 템플릿 잔재(`constants/theme.ts`·`global.css`·`README.md`), 안 쓰는 `hasReminderPermission`, API 주소 정리·날짜 포맷 중복, 내용이 같은 이미지 중복, 남은 `.gitkeep`, import 없는 npm 패키지(`expo-device` 등) | `frontend/` | 2026-12-07 코드·docs 정리 점검. 패키지 제거는 개발 빌드 확인 필요. FE1 확인(2026-12-07, FE2 동의): 패키지는 `expo-device`만 제거, 중복 이미지는 이번에 제외, `.gitkeep`은 파일 있는 폴더만, README는 루트 문서 링크로 |
 
 ## 3. ❓ 질문
 
