@@ -20,21 +20,11 @@ import {
 
 import { getMyProfile } from '../features/fe2/api/userApi';
 
-// 개발 중 홈 화면 UI 테스트를 위한 설정
-// true: 개발 모드에서 로그인 없이 홈 화면 접근
-// false: 개발 모드에서도 정상 로그인 인증 진행
-const ENABLE_DEV_HOME_PREVIEW = true;
-
 export default function HomePage() {
-  const devPreviewEnabled =
-    __DEV__ && ENABLE_DEV_HOME_PREVIEW;
-
-  const [checking, setChecking] = useState<boolean>(
-    !devPreviewEnabled
-  );
+  const [checking, setChecking] = useState<boolean>(true);
 
   const [authenticated, setAuthenticated] =
-    useState<boolean>(devPreviewEnabled);
+    useState<boolean>(false);
 
   const [errorMessage, setErrorMessage] =
     useState<string | null>(null);
@@ -49,14 +39,6 @@ export default function HomePage() {
   };
 
   useEffect(() => {
-    // 개발 모드 UI 미리보기에서는 인증 요청 생략
-    if (devPreviewEnabled) {
-      console.log(
-        '[DEV] 로그인 없이 FE2 홈 화면 미리보기'
-      );
-      return;
-    }
-
     let active = true;
 
     const checkLogin = async () => {
@@ -114,7 +96,7 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, [devPreviewEnabled, attempt]);
+  }, [attempt]);
 
   // 인증 확인 중
   if (checking) {
