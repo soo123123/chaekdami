@@ -53,8 +53,8 @@
 | <a id="issue-limit-1"></a>ISSUE-LIMIT-1 | BE1 | 중간 | 열림 | 서버는 독서 시간이 3분~2시간인지만 검증한다 | 앱 종료 화면은 측정 시간 이내로 막지만, 측정값이 없을 때나 API를 직접 부를 때는 실제보다 긴 시간이 저장될 수 있다 (쪽수·겹치는 세션은 ISSUE-SEC-3) | `ReadingSession.of` | [reading/rules](./domains/reading/rules.md#3-독서-세션) | — |
 | <a id="issue-limit-3"></a>ISSUE-LIMIT-3 | BE1 | 낮음 | 열림 | 세션 목록 응답의 `status`·`currentPage`·`progressRate`는 회차에서 읽는다 | 저장 당시 값이 아니라 회차의 현재 값이 나온다 | `ReadingSessionResponse` | [reading/api](./domains/reading/api.md#get-apireading-recordsidsessions) | — |
 | <a id="issue-limit-9"></a>ISSUE-LIMIT-9 | BE2 | 낮음 | 열림 | 상점 구매 중복 방지는 앱이 보낸 `ownedQuantity`와 서버의 보유 개수를 비교한다 (스펙 016) | 방어권 자동 차감과 겹치면 ① 자동 차감 뒤 예전 화면에서 구매하면 한 번 409가 난다 (다시 조회하면 살 수 있고 재화는 차감되지 않음) ② 구매가 처리된 뒤 자동 차감으로 개수가 원래대로 돌아오면 다시 보낸 요청을 막지 못한다 | `ShopService.purchase` | [reward/rules](./domains/reward/rules.md) | 016 | 스펙 016 requirements "범위 밖"의 한계. 여러 기기에서 개수가 우연히 같아지는 경우는 TODO-47(단일 기기 로그인)로 사라질 예정이라 제외 (일반 회원은 스펙 018, PR 69로 해결. 관리자는 여러 기기 허용). PR 57로 main에 들어옴 (2026-11-26). 도메인 문서 ⚠️ 표시는 PR 61로 추가 (reward/rules 5장). 캡스톤 기간에는 알려진 한계로 두고, 이후 구매 요청마다 고유 키(멱등 키)를 받는 방식으로 해결 예정 (BE2, 2026-12-05) |
-| <a id="issue-bug-39"></a>ISSUE-BUG-39 | FE2 | 낮음 | 열림 | 부스터 위젯의 탭바 화면 목록(`TAB_BAR_PATHS`)에 랭킹이 없다 | 랭킹 화면에서 위젯이 하단 탭을 가릴 수 있다 | 앱 `BoosterFloatingWidget` | — | — | 2026-12-07 코드·docs 정리 점검. 코드로 확인, 화면 재현은 안 함 |
-| <a id="issue-bug-40"></a>ISSUE-BUG-40 | FE2 | 낮음 | 열림 | D-day 목표 삭제가 웹에서는 확인 창 없이 실행된다 | 웹에서 삭제를 누르면 바로 지워진다 | 앱 `DdayScreen` | — | — | 2026-12-07 코드·docs 정리 점검. 코드로 확인, 웹 실행은 안 함 |
+| <a id="issue-bug-39"></a>ISSUE-BUG-39 | FE2 | 낮음 | 진행 중 | 부스터 위젯의 탭바 화면 목록(`TAB_BAR_PATHS`)에 랭킹이 없다 | 랭킹 화면에서 위젯이 하단 탭을 가릴 수 있다 | 앱 `BoosterFloatingWidget` | — | — | 2026-12-07 코드·docs 정리 점검. 코드로 확인, 화면 재현은 안 함. PR 121(2026-12-07): `TAB_BAR_PATHS`에 랭킹 추가, 웹 목 서버로 탭바 위에서 멈추는 것 확인 |
+| <a id="issue-bug-40"></a>ISSUE-BUG-40 | FE2 | 낮음 | 진행 중 | D-day 목표 삭제가 웹에서는 확인 창 없이 실행된다 | 웹에서 삭제를 누르면 바로 지워진다 | 앱 `DdayScreen` | — | — | 2026-12-07 코드·docs 정리 점검. 코드로 확인, 웹 실행은 안 함. PR 121(2026-12-07): 웹에서 `window.confirm` 확인 뒤 삭제, 웹 목 서버로 취소·확인 확인 |
 
 ## 2. ⏳ 할 일
 
