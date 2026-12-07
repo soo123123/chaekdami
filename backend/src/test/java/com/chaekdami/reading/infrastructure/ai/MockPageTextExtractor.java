@@ -7,11 +7,11 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
-// 실제 AI 연결 전까지 쓰는 가짜 추출기 (reading.ocr.provider=mock 이거나 설정이 없을 때)
+// 테스트용 가짜 추출기 (reading.ocr.provider=mock, src/test/resources/config/application.properties)
 // - 항상 "책 페이지"로 판단, 페이지 번호는 못 찾은 것으로 처리
 // - 글자는 사진 내용으로 만든 해시를 넣어서, 같은 사진을 두 번 올리면 재사용으로 걸리게 함
 @Component
-@ConditionalOnProperty(name = "reading.ocr.provider", havingValue = "mock", matchIfMissing = true)
+@ConditionalOnProperty(name = "reading.ocr.provider", havingValue = "mock")
 public class MockPageTextExtractor implements PageTextExtractor {
 
     @Override

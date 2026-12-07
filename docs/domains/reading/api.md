@@ -112,7 +112,7 @@ YES24를 검색한다. "이 책이 맞나?" 확인용 정보만 주고, 쪽수·
 - 서재가 비었거나, 추천을 못 찾았거나, AI·YES24가 실패해도 **항상 200**이고 `items`가 빈 배열이다. 앱은 빈 배열이면 추천 영역을 숨긴다.
 - `reason`은 최대 60자, `null`일 수 있다. Gemini를 부르면 몇 초 걸릴 수 있다.
 
-코드: `BookController.getRecommendations` → `BookRecommendationService.recommend` → `BookRecommender`(`GeminiBookRecommender`·`MockBookRecommender`), `Yes24Client`
+코드: `BookController.getRecommendations` → `BookRecommendationService.recommend` → `BookRecommender`(`GeminiBookRecommender`), `Yes24Client`
 
 ## 서재
 

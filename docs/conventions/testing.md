@@ -24,9 +24,9 @@
 | `YES24_API_KEY` | YES24 도서 검색 | ✅ |
 | `JWT_SECRET` | JWT 서명 | ✅ |
 | `MAIL_PASSWORD` | 비밀번호 재설정 메일 발송 | 메일 기능 |
-| `OCR_PROVIDER` | 독서 인증 AI 선택: `gemini` 또는 `mock`(기본) | |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | 독서 인증·책 추천 Gemini 키·모델 (`OCR_PROVIDER`나 `RECOMMEND_PROVIDER`가 `gemini`일 때 키 필수) | 인증·추천 AI |
-| `RECOMMEND_PROVIDER` | 책 추천 AI 선택: `gemini` 또는 `mock`(기본, 고정 후보). 팀 공통으로 `gemini` 사용 | 추천 AI |
+| `OCR_PROVIDER` | 독서 인증 AI 선택: 기본 `gemini`. `mock`은 테스트 코드에만 있어 서버 실행에는 쓸 수 없음 | |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | 독서 인증·책 추천 Gemini 키·모델 (키가 없으면 서버가 시작되지 않음. 테스트는 키 없이 돌아감) | ✅ (`GEMINI_API_KEY`) |
+| `RECOMMEND_PROVIDER` | 책 추천 AI 선택: 기본 `gemini`. `mock`은 테스트 코드에만 있음 | |
 | `EXPO_PUBLIC_API_BASE_URL` | 앱이 부를 서버 주소 | 실기기 테스트 시 |
 
 프로필 기본값은 `dev`다 (`spring.profiles.active=dev`). 로컬 DB를 쓰려면 `local` 프로필로 실행한다.
