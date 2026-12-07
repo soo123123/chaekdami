@@ -1,4 +1,4 @@
-> 상태: in-progress · 작성: 2026-11-25 · 기준: main@4cc8ce1 · 담당: BE2 (+FE2)
+> 상태: done · 작성: 2026-11-25 · 기준: main@4cc8ce1 · 담당: BE2 (+FE2)
 > 요구사항: [requirements.md](./requirements.md) · 설계: [design.md](./design.md)
 
 # 016 · 상점 구매 중복 방지 — Tasks
@@ -35,6 +35,6 @@
 
 - [x] 9.1 전체 테스트 — 검증: `cd backend && ./gradlew test` (2026-11-25 javac·JUnit 직접 실행 394개 통과, `ChaekdamiApplicationTests` 제외)
 - [x] 9.2 계약 검사 — 검증: `python3 scripts/harness/contract-check.py`
-- [ ] 9.3 실제 PostgreSQL에서 동시 요청 확인 — R1.3. 앱 연타 확인(2026-12-06): 앱 잠금으로 요청이 한 번만 가서 재화 200만 줄어듦. 서버 동시 요청은 실기기로는 확인 안 함
+- [x] 9.3 실제 PostgreSQL에서 동시 요청 확인 — R1.3. 앱 연타 확인(2026-12-06): 앱 잠금으로 요청이 한 번만 가서 재화 200만 줄어듦. 서버 동시 요청(2026-12-07, 공유 DB에 연결한 로컬 서버에 방어권 1개 구매 2개를 동시에 보냄): 200 하나 + 409 `SHOP_002` 하나, 재화 275 → 75, 보유 1 → 2
 - [x] 9.4 **docs 반영** (서버. 앱 반영과 known-issues 해결 처리는 앱 병합 뒤): design ④의 문서 전부 수정 — 검증: `python3 scripts/harness/docs-check.py`
-- [ ] 9.5 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신
+- [x] 9.5 상태 줄을 done으로, `docs/specs/README.md` 목록 갱신
