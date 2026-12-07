@@ -38,7 +38,6 @@
 
 | 스펙 | 대상 | 담당 | 브랜치 | 건드리는 곳 | 갱신 |
 |---|---|---|---|---|---|
-| - | TODO-61, TODO-65 | FE1 (+FE2) | `chore/fe-cleanup` | `frontend/src/constants`, `frontend/src/api`, `frontend/src/utils`, `frontend/src/features/fe1`, `frontend/src/features/reminder`, `frontend/src/features/fe2`, `frontend/package.json`, `frontend/README.md` | 2026-12-07 |
 
 ---
 
@@ -93,11 +92,9 @@
 | <a id="todo-58"></a>TODO-58 | BE2 (+BE3) | reward·dday 코드·문서 정리 | 열림 | 코드: `GlobalExceptionHandler.handleReward`가 `handleBusiness`와 같음, reward 서비스가 `ReadingSession` 상수를 직접 참조, `DdayService`가 presentation DTO를 직접 사용, 서버가 무시하는 `DdaySaveRequest.records`. 문서: 상점 중복 구매 방지의 "앱 반영 전" 표시, dday 개요의 `ReadingRewardSettler` 누락, known-issues의 TODO-6 비고 | `com.chaekdami.reward`, `com.chaekdami.dday`, `docs/domains/reward`, `docs/domains/dday` | 2026-12-07 코드·docs 정리 점검. `records` 제거는 API 변경이라 스펙 필요 |
 | <a id="todo-59"></a>TODO-59 | BE3 | user·review·reminder 코드·문서 정리 | 열림 | 코드: 안 쓰는 `ReviewLikeRepository.existsByReview_IdAndUserId`와 import, 신고 관리 서비스 2개 중복, `UserService` 비대(424줄), 메일 발신 계정이 설정 파일에 직접 적힘, `show_sql`이 기본으로 켜짐, 지난 `auth.http` 예시, `.gitignore`와 추적 파일 불일치, 남은 `.gitkeep`. 문서: 알림의 "병합 전" 표시, 여러 문서의 reminder 도메인 누락, 용어집의 블라인드 설명, user 개요의 상태 줄 중복, 스펙 014·018 상태 줄 | `com.chaekdami.user`, `com.chaekdami.review`, `application.properties`, `docs/domains/{user,review,reminder}` | 2026-12-07 코드·docs 정리 점검. 메일 계정을 환경변수로 옮기면 공용 서버에도 값 필요 (제안) |
 | <a id="todo-60"></a>TODO-60 | BE1·BE2·BE3 | 백엔드 계층·패키지 구조 통일 | 열림 | application이 presentation DTO를 직접 참조(reading·dday·user), `result` 폴더·DTO 배치가 도메인마다 다름, AI port가 `infrastructure`에 있음, `config`와 `global/config`가 둘 다 있음 | `backend/src/main/java/com/chaekdami` | 2026-12-07 코드·docs 정리 점검. 큰 작업, 방식은 팀 합의 필요. TODO-15와 겹침 |
-| <a id="todo-61"></a>TODO-61 | FE1 | FE1 코드·문서 정리 | 진행 중 | 안 쓰는 `toCommunity`·`useReadingTimerState`·`typography`·`reviewApi`의 문장 함수 3개, 실행되지 않는 `ContractPendingError` 분기, 안 쓰는 `wall.webp`, 낡은 `ReadingGoalSetting` 주석. 문서: 스펙 008·027 상태 줄 | 앱 `features/fe1`, `src/api/reviewApi.ts`, `constants/routes.ts`, `docs/specs` | 2026-12-07 코드·docs 정리 점검. FE1 확인(2026-12-07): 스펙 027은 화면 확인이 남아 in-progress로만 바꿈 |
 | <a id="todo-62"></a>TODO-62 | FE2 | FE2 안 쓰는 코드·이미지 삭제 | 열림 | 안 쓰는 이미지(`home/level-clock`·`shop-exp-1`·`shop-shield-1`, `shop/level-clock`), 나오지 않는 연속 일수 "+N일" 분기, 낡은 주석(`useReadingComplete`·`ReviewDetailScreen`·`reviewApi`) | 앱 `features/fe2`, `assets/images` | 2026-12-07 코드·docs 정리 점검 |
 | <a id="todo-63"></a>TODO-63 | FE2 | FE2 경로·중복 코드 정리 | 열림 | 경로 문자열 직접 사용(`ROUTES` 미사용), 레벨 화면 라우트 2개, `app/home.tsx`에 화면 구현, 마이페이지가 API를 직접 호출, 확인 창 함수 4벌, 서버 오류 문구 추출 중복, 보상·퀘스트 타입 재선언, 퀘스트를 제목 문자열로 찾음 | 앱 `features/fe2`, `src/app` | 2026-12-07 코드·docs 정리 점검 |
 | <a id="todo-64"></a>TODO-64 | FE2 | FE2 큰 화면 분리와 색상 통합 | 열림 | 700~1,570줄 화면 7개, 화면마다 색상 상수를 따로 선언 | 앱 `features/fe2/screens` | 2026-12-07 코드·docs 정리 점검. 큰 작업 |
-| <a id="todo-65"></a>TODO-65 | FE1·FE2 | 프론트 공통 정리 | 진행 중 | 템플릿 잔재(`constants/theme.ts`·`global.css`·`README.md`), 안 쓰는 `hasReminderPermission`, API 주소 정리·날짜 포맷 중복, 내용이 같은 이미지 중복, 남은 `.gitkeep`, import 없는 npm 패키지(`expo-device` 등) | `frontend/` | 2026-12-07 코드·docs 정리 점검. 패키지 제거는 개발 빌드 확인 필요. FE1 확인(2026-12-07, FE2 동의): 패키지는 `expo-device`만 제거, 중복 이미지는 이번에 제외, `.gitkeep`은 파일 있는 폴더만, README는 루트 문서 링크로 |
 
 ## 3. ❓ 질문
 
@@ -116,6 +113,8 @@
 
 | ID | 해결 | 날짜 | 스펙 |
 |---|---|---|---|
+| TODO-65 프론트 공통 정리 | 템플릿 파일(`constants/theme.ts`·`global.css`)·`hasReminderPermission`·`expo-device`·파일 있는 폴더의 `.gitkeep` 제거, API 주소 처리와 날짜·시간 포맷 중복 통합, 앱 README 교체 (PR 122). 내용이 같은 이미지 중복과 다른 미사용 패키지 후보는 이번에 제외. 앱 화면·개발 빌드 확인은 하지 않음 | 2026-12-07 | — |
+| TODO-61 FE1 코드·문서 정리 | 안 쓰는 함수·상수·`ContractPendingError` 분기·`wall.webp` 삭제, 낡은 주석 정리, 스펙 008 상태 done (PR 122). 스펙 027은 화면 확인이 남아 in-progress | 2026-12-07 | — |
 | TODO-56 가짜 AI를 테스트 코드로 옮기기 | 가짜 사진 글자 추출기·책 추천기를 테스트 폴더로 옮기고 서버 기본값을 `gemini`로 변경 (PR 120). 서버를 띄우려면 `GEMINI_API_KEY` 필요, `OCR_PROVIDER`·`RECOMMEND_PROVIDER`에 `mock`을 넣어 둔 환경은 지워야 함. 테스트는 키 없이 통과. 실제 키로 서버를 띄운 확인은 하지 않음 | 2026-12-07 | — |
 | TODO-55 쓰지 않는 목업·더미 코드 정리 | 안 쓰는 이미지 42개, 독후감 Mock·부스터 테스트 모드·홈 로그인 건너뛰기, 지난 주석 제거 (PR 119). 꺼진 개발용 Mock API(서재·독서·커뮤니티·랭킹·사진 인증)는 개발 도구로 남기기로 함. 앱 화면 실행 확인은 하지 않음 | 2026-12-07 | — |
 | TODO-13 앱에서 아직 안 쓰는 API 연결 | 커뮤니티 요약·항목·상세와 리뷰 삭제(FE1, PR 64), 독후감 삭제·공개 전환(PR 53·88), 문장 모음집(PR 102), 모든 기기에서 로그아웃(PR 111) 연결. 완독 수동 버튼은 두지 않고 자동 완독을 유지하며 완독 API는 서버에 남김 (FE1 결정). 관리자 API는 ASK-25. 문장 모음집·모든 기기 로그아웃의 실기기 확인은 남음 | 2026-12-07 | — |
