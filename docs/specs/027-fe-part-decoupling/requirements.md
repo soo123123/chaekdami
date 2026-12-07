@@ -1,6 +1,6 @@
 > 상태: approved · 작성: 2026-12-07 · 기준: main@1889b88 · 담당: FE1 (+FE2) · 승인: FE1, FE2
 
-# 026 · FE1↔FE2 직접 의존 정리 — Requirements
+# 027 · FE1↔FE2 직접 의존 정리 — Requirements
 
 ## 1. 배경
 
