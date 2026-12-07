@@ -86,17 +86,10 @@ export type BookReportInput = {
 
 export const BOOK_REPORT_MAX_LENGTH = 2000;
 
-/**
- * 개발용 Mock 사용 여부. false면 독후감을 서버에 저장한다.
- */
-const REVIEW_USE_DEV_MOCK = false;
-
 /** 회차의 독후감 상태 조회 (없으면 bookReport가 null, 404 아님) */
 export const getReadingReview = async (
   readingRecordId: number
 ): Promise<ReadingReviewResponse> => {
-  if (REVIEW_USE_DEV_MOCK) return devMockReview.get(readingRecordId);
-
   const response = await apiClient.get<ReadingReviewResponse>(
     `/api/reading-records/${readingRecordId}/review`
   );
@@ -109,8 +102,6 @@ export const saveBookReport = async (
   readingRecordId: number,
   input: BookReportInput
 ): Promise<ReadingReviewResponse> => {
-  if (REVIEW_USE_DEV_MOCK) return devMockReview.put(readingRecordId, input);
-
   const response = await apiClient.put<ReadingReviewResponse>(
     `/api/reading-records/${readingRecordId}/review`,
     { bookReport: input }
@@ -123,8 +114,6 @@ export const saveBookReport = async (
 export const deleteBookReport = async (
   bookReportId: number
 ): Promise<void> => {
-  if (REVIEW_USE_DEV_MOCK) return devMockReview.remove(bookReportId);
-
   await apiClient.delete(
     `/api/book-reports/${bookReportId}`
   );
@@ -138,83 +127,10 @@ export const updateBookReportVisibility = async (
   bookReportId: number,
   isPublic: boolean
 ): Promise<BookReport> => {
-  if (REVIEW_USE_DEV_MOCK) return devMockReview.setPublic(bookReportId, isPublic);
-
   const response = await apiClient.patch<BookReport>(
     `/api/book-reports/${bookReportId}`,
     { isPublic }
   );
 
   return response.data;
-};
-
-// ----------------------------------------
-// ⚠️ 개발 전용 Mock — 앱 실행 중 메모리에만 저장된다.
-// 회차 완독 여부를 알 수 없어 canWrite는 항상 true다
-// (독서 완료 화면은 FE1이 넘긴 완독 여부를 함께 확인한다).
-// ----------------------------------------
-
-const mockReports = new Map<number, BookReport>();
-let mockNextReportId = 1;
-
-const devMockReview = {
-  async get(readingRecordId: number): Promise<ReadingReviewResponse> {
-    await new Promise(resolve => setTimeout(resolve, 300));
-    return {
-      readingRecordId,
-      round: 1,
-      bookId: 0,
-      canWrite: true,
-      review: null,
-      bookReport: mockReports.get(readingRecordId) ?? null,
-    };
-  },
-
-  async put(readingRecordId: number, input: BookReportInput): Promise<ReadingReviewResponse> {
-    await new Promise(resolve => setTimeout(resolve, 500));
-    const now = new Date().toISOString();
-    const existing = mockReports.get(readingRecordId);
-    if (!input.content) {
-      mockReports.delete(readingRecordId);
-    } else if (existing) {
-      mockReports.set(readingRecordId, {
-        ...existing,
-        content: input.content,
-        isPublic: input.isPublic,
-        revision: existing.content === input.content ? existing.revision : existing.revision + 1,
-        updatedAt: now,
-      });
-    } else {
-      mockReports.set(readingRecordId, {
-        bookReportId: mockNextReportId++,
-        readingRecordId,
-        bookId: 0,
-        content: input.content,
-        isPublic: input.isPublic,
-        revision: 1,
-        createdAt: now,
-        updatedAt: now,
-      });
-    }
-    return devMockReview.get(readingRecordId);
-  },
-
-  async remove(bookReportId: number): Promise<void> {
-    await new Promise(resolve => setTimeout(resolve, 500));
-    for (const [readingRecordId, report] of mockReports) {
-      if (report.bookReportId === bookReportId) mockReports.delete(readingRecordId);
-    }
-  },
-
-  async setPublic(bookReportId: number, isPublic: boolean): Promise<BookReport> {
-    await new Promise(resolve => setTimeout(resolve, 300));
-    for (const [readingRecordId, report] of mockReports) {
-      if (report.bookReportId === bookReportId) {
-        const updated = { ...report, isPublic, updatedAt: new Date().toISOString() };
-        mockReports.set(readingRecordId, updated);
-        return updated;
-      }
-    }
-    throw Object.assign(new Error('BOOK_REPORT_NOT_FOUND'), { response: { status: 404 } });
-  },
 };

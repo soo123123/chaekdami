@@ -14,8 +14,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * BE1 독서 도메인이 병합되기 전까지 books 테이블을 직접 읽는 임시 구현.
- * 병합 후에는 BE1 서비스를 호출하는 구현으로 교체하고 이 클래스는 삭제한다.
+ * 독서 도메인(BE1)의 books 테이블을 직접 읽는 구현.
  */
 @Component
 @RequiredArgsConstructor

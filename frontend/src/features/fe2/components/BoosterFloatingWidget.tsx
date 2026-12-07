@@ -35,15 +35,6 @@ import {
 } from '@/utils/readingTimerStore';
 import { getAccessToken } from '@/utils/tokenStorage';
 
-/**
- * 개발 전용 테스트 모드
- *
- * true  : 실제 부스터 없이 5분 동안 표시
- * false : 실제 서버 API 결과 사용
- */
-const TEST_MODE = false;
-const TEST_DURATION_MINUTES = 5;
-
 const BLUE_FLAME_IMAGE = require(
   '../../../../assets/images/blue-flame.png'
 );
@@ -176,8 +167,6 @@ export default function BoosterFloatingWidget() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
-  const isTestMode = __DEV__ && TEST_MODE;
-
   // 노치·제스처 바를 뺀 안전 영역 안에서만 움직인다
   // 하단 탭바가 있는 화면에서는 탭바 위까지만 움직인다
   const bottomInset = TAB_BAR_PATHS.includes(pathname)
@@ -236,9 +225,7 @@ export default function BoosterFloatingWidget() {
   const [booster, setBooster] = useState<BoosterState>(() =>
     nextReadingState(
       {
-        serverSeconds: isTestMode
-          ? TEST_DURATION_MINUTES * 60
-          : null,
+        serverSeconds: null,
         reading: null,
         pending: null,
       },
@@ -297,10 +284,6 @@ export default function BoosterFloatingWidget() {
    * 실제 서버에서 부스터 상태 조회
    */
   const refreshReward = useCallback(async () => {
-    if (isTestMode) {
-      return;
-    }
-
     const requestId = ++requestIdRef.current;
 
     try {
@@ -350,7 +333,7 @@ export default function BoosterFloatingWidget() {
         error
       );
     }
-  }, [isTestMode, hideWidget]);
+  }, [hideWidget]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -389,10 +372,6 @@ export default function BoosterFloatingWidget() {
    * 30초마다 서버 상태 갱신
    */
   useEffect(() => {
-    if (isTestMode) {
-      return;
-    }
-
     const interval = setInterval(() => {
       void refreshReward();
     }, REFRESH_INTERVAL);
@@ -400,16 +379,12 @@ export default function BoosterFloatingWidget() {
     return () => {
       clearInterval(interval);
     };
-  }, [isTestMode, refreshReward]);
+  }, [refreshReward]);
 
   /**
    * 앱이 활성화될 때 서버 상태 확인
    */
   useEffect(() => {
-    if (isTestMode) {
-      return;
-    }
-
     const subscription = AppState.addEventListener(
       'change',
       (state) => {
@@ -422,7 +397,7 @@ export default function BoosterFloatingWidget() {
     return () => {
       subscription.remove();
     };
-  }, [isTestMode, refreshReward]);
+  }, [refreshReward]);
 
   /**
    * 독서 타이머 상태 (FE1, 스펙 009 3.2). 독서 화면에 들어오고 나가거나 시작·일시정지할 때 바뀐다
@@ -587,12 +562,6 @@ export default function BoosterFloatingWidget() {
           >
             {formatRemainingTime(remaining * 1000)}
           </Text>
-
-          {isTestMode && (
-            <Text style={styles.testLabel}>
-              TEST
-            </Text>
-          )}
         </View>
       </Animated.View>
     </View>
@@ -640,13 +609,5 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '800',
     textAlign: 'center',
-  },
-
-  testLabel: {
-    color: '#6799BA',
-    fontSize: 7,
-    fontWeight: '700',
-    marginTop: 1,
-    letterSpacing: 0.5,
   },
 });
