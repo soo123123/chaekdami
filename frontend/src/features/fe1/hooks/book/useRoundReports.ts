@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getReadingReview } from '@/features/fe2/api/reviewApi';
+import { getReadingReview } from '@/api/reviewApi';
 import type { ReadingRound } from '../../types/reading';
 
 export type RoundReportState =

@@ -55,13 +55,12 @@ npx expo start -c            # 캐시 지우고 실행
 npx expo start --tunnel      # 같은 와이파이가 아닐 때 실기기
 ```
 
-### 개발용 스위치 (`frontend/src/features/fe1/constants/config.ts`)
+### 개발용 스위치 (`frontend/src/features/fe1/constants/config.ts`, `FE1_USE_DEV_MOCK`은 `frontend/src/constants/reading.ts`)
 
 | 상수 | 현재 | 뜻 |
 |---|---|---|
 | `FE1_USE_DEV_MOCK` | `false` | `true`면 서재·검색·독서·한줄평이 Mock 사용 |
 | `PHOTO_VERIFY_USE_MOCK` | `false` | `true`면 독서 인증 사진 검증을 Mock으로 (서버 미호출). Mock 인증 번호는 보상 확인에 쓰지 않는다 |
-| `REVIEW_USE_DEV_MOCK` (`fe2/api/reviewApi.ts`) | `false` | 독후감 Mock |
 
 ## 4. 테스트
 

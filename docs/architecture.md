@@ -122,10 +122,11 @@ frontend/src/
 ├── features/
 │   ├── fe1/             # api · components · hooks · screens · constants · types · utils · assets
 │   └── fe2/             # api · components · hooks · screens · types
-├── api/                 # apiClient.ts (공통 Axios), authApi.ts
-├── components/          # 공용 컴포넌트 (BottomTabBar, Toast …)
-├── constants/routes.ts  # 앱 전체 라우트 상수 ROUTES, to*() 이동 함수
-└── utils/               # tokenStorage(SecureStore), navigation
+├── api/                 # apiClient.ts (공통 Axios), authApi.ts, libraryApi.ts(서재 목록), reviewApi.ts(독후감)
+├── components/          # 공용 컴포넌트 (BottomTabBar, Toast, WriteReviewButton …)
+├── constants/           # routes.ts(라우트 상수 ROUTES, to*() 이동 함수), reading.ts, completeColors.ts
+├── types/               # 두 파트가 함께 쓰는 타입 (book.ts)
+└── utils/               # tokenStorage(SecureStore), navigation, alert, date, serverMessage, readingTimerStore
 ```
 
 ### 파트 나눔
@@ -134,6 +135,8 @@ frontend/src/
 |---|---|---|
 | FE1 | 서재, 도서 검색·등록, 서재 꾸미기, 독서 시작·종료, 커뮤니티, 랭킹 | `features/fe1/screens` |
 | FE2 | 홈, 로그인·가입, 마이페이지, 독서 통계, D-day, 보상·퀘스트·상점, 독서 완료, 독후감 | `features/fe2/screens` |
+
+`features/fe1`과 `features/fe2`는 서로 가져다 쓰지 않는다. 함께 쓰는 코드는 `src/`의 공용 폴더에 두고, 공용 코드는 두 파트를 가져오지 않는다 ([스펙 026](./specs/026-fe-part-decoupling/)).
 
 ### 라우트
 
@@ -159,13 +162,14 @@ frontend/src/
 | 모듈 | 부르는 API |
 |---|---|
 | `src/api/authApi.ts` | `/api/auth/*`, `/api/me` |
+| `src/api/libraryApi.ts` | 서재 목록 (`GET /api/books`) |
 | `features/fe1/api/readingApi.ts` | 검색, 서재, 독서 기록, 세션, 문장 |
 | `features/fe1/api/communityApi.ts` | 리뷰(평점·한줄평), 좋아요, 신고, 평점 요약 |
 | `features/fe1/api/rankingApi.ts` | 주간 랭킹 (경험치·독서 시간) |
 | `features/fe1/api/photoVerifyApi.ts` | `POST /api/reading-records/{id}/certifications` — 독서 인증 (가장 최근 회차) |
 | `features/fe2/api/rewardApi.ts` | 보상, 독서 완료 보상, 부스터, 퀘스트, 상점 |
 | `features/fe2/api/ddayApi.ts` | D-day |
-| `features/fe2/api/reviewApi.ts` | 독후감 |
+| `src/api/reviewApi.ts` | 독후감 |
 | `features/fe2/api/todayReadingApi.ts`, `readingStatsApi.ts` | 오늘 독서, 독서 통계 |
 | `features/fe2/api/userApi.ts` | 내 정보, 비밀번호 변경, 탈퇴 |
 | `features/reminder/reminderApi.ts` | 알림용 상태, 알림 설정 (BE3) |

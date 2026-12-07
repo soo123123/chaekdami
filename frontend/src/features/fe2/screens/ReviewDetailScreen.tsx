@@ -31,7 +31,7 @@ import {
   getReadingReview,
   updateBookReportVisibility,
   type ReadingReviewResponse,
-} from '../api/reviewApi';
+} from '@/api/reviewApi';
 import { useBookTitle } from '../hooks/useBookTitle';
 import { formatDotDate } from '@/utils/date';
 

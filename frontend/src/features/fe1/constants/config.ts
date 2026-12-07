@@ -1,17 +1,9 @@
-/**
- * 개발용 Mock API 사용 여부.
- * false면 서재·검색·한줄평이 실행 중인 백엔드를 호출한다.
- */
-export const FE1_USE_DEV_MOCK = false;
+import { FE1_USE_DEV_MOCK, MAX_READING_SECONDS } from '@/constants/reading';
+
+export { FE1_USE_DEV_MOCK, MAX_READING_SECONDS };
 
 /** 독서 종료 버튼이 활성화되기까지 필요한 최소 독서 시간(초). 3분. 백엔드 ReadingSession.MIN_SECONDS 와 같은 값으로 유지 */
 export const MIN_READING_SECONDS = 3 * 60;
-
-/**
- * 한 번에 기록할 수 있는 최대 독서 시간(초). 2시간. 백엔드 ReadingSession.MAX_SECONDS 와 같은 값으로 유지 (ISSUE-LIMIT-5, 상한 유지 여부는 ASK-2)
- * 타이머는 이 시간에 닿으면 멈추고, 종료 화면에서도 이보다 길게 입력할 수 없다.
- */
-export const MAX_READING_SECONDS = 2 * 60 * 60;
 
 /**
  * 독서 인증 사진 검증에 개발용 Mock을 쓸지 여부.

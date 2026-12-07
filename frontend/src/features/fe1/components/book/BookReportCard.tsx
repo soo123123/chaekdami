@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { WriteReviewButton } from '@/features/fe2/components/readingComplete/WriteReviewButton';
+import { WriteReviewButton } from '@/components/WriteReviewButton';
 import { HIT_SLOP } from '@/constants/layout';
 import { colors } from '../../constants/theme';
 import type { ReadingRound } from '../../types/reading';

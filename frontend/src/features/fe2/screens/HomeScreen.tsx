@@ -26,8 +26,8 @@ import { BottomTabBar } from '@/components/BottomTabBar';
 import { Icon, type IconName } from '@/components/common/Icon';
 import { showToast } from '@/components/Toast';
 import { ROUTES, toReadingStart } from '@/constants/routes';
-import { readingApi } from '@/features/fe1/api/readingApi';
-import type { RegisteredBook } from '@/features/fe1/types/reading';
+import { getLibraryBooks } from '@/api/libraryApi';
+import type { RegisteredBook } from '@/types/book';
 
 import { getDday } from '../api/ddayApi';
 import {
@@ -248,7 +248,7 @@ export default function HomeScreen() {
           getQuests(),
           getRewardStatus(),
           getDday(),
-          readingApi.getLibraryBooks(),
+          getLibraryBooks(),
           getShopItems(),
         ]);
 

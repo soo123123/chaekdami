@@ -5,6 +5,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getCurrentUserKey } from '@/features/fe1/utils/currentUser';
 import apiClient from '@/api/apiClient';
+import {
+  fetchLibraryBooks,
+  toRegisteredBook,
+  toStatus,
+  type BeBook,
+  type BeRecord,
+  type BeStatus,
+} from '@/api/libraryApi';
 import { MAX_SEARCH_PAGES, SEARCH_PAGE_SIZE } from '@/features/fe1/constants/options';
 import { devMockReadingApi } from '@/features/fe1/api/devMockReadingApi';
 import { FE1_USE_DEV_MOCK } from '@/features/fe1/constants/config';
@@ -15,7 +23,6 @@ import type {
   BookId,
   BookSearchQuery,
   BookSearchResult,
-  BookStatus,
   ItemId,
   ReadingRecordRequest,
   ReadingRecordResult,
@@ -64,42 +71,6 @@ export interface ReadingApi {
   saveLibraryTheme(themeId: string): Promise<void>;
 }
 
-type BeStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
-
-type BeCurrentReading = {
-  recordId: number;
-  round: number;
-  status: BeStatus;
-  currentPage: number;
-} | null;
-
-type BeBook = {
-  id: number;
-  itemId: number | null;
-  title: string;
-  author: string | null;
-  isbn: string | null;
-  publisher: string | null;
-  publishedDate: string | null;
-  coverUrl: string | null;
-  description: string | null;
-  totalPages: number;
-  currentReading: BeCurrentReading;
-};
-
-type BeRecord = {
-  id: number;
-  bookId: number;
-  round: number;
-  status: BeStatus;
-  currentPage: number;
-  goalDate: string | null;
-  goalPage: number | null;
-  isPublic: boolean;
-  startedAt: string | null;
-  completedAt: string | null;
-};
-
 type BeSession = {
   /** 세션 번호 (저장 응답에만 있음) */
   id?: number;
@@ -142,12 +113,6 @@ const SEARCH_SORT: Record<SearchSort, string> = {
   rating: 'RELATION',
 };
 
-function toStatus(status: BeStatus | undefined, currentPage: number): BookStatus {
-  if (status === 'COMPLETED') return 'COMPLETED';
-  if (status === 'IN_PROGRESS' || currentPage > 0) return 'READING';
-  return 'NOT_STARTED';
-}
-
 function dateKey(value: string | null | undefined): string {
   return value ? value.slice(0, 10) : '';
 }
@@ -158,32 +123,6 @@ function toReadingRound(record: BeRecord): ReadingRound {
     round: record.round,
     status: toStatus(record.status, record.currentPage),
     completedAt: record.completedAt ?? undefined,
-  };
-}
-
-function toRegisteredBook(book: BeBook, record?: BeRecord | null): RegisteredBook {
-  const current = record ?? null;
-  const reading = book.currentReading;
-  const currentPage = current?.currentPage ?? reading?.currentPage ?? 0;
-  const status = toStatus(current?.status ?? reading?.status, currentPage);
-  return {
-    bookId: book.id,
-    source: book.itemId == null ? 'MANUAL' : 'CATALOG',
-    itemId: book.itemId == null ? undefined : String(book.itemId),
-    title: book.title,
-    author: book.author ?? '',
-    publisher: book.publisher ?? undefined,
-    publishedDate: book.publishedDate ?? undefined,
-    isbn: book.isbn ?? undefined,
-    coverImageUrl: book.coverUrl ?? undefined,
-    totalPages: book.totalPages,
-    currentPage,
-    status,
-    isPublic: current?.isPublic ?? false,
-    goalDate: current?.goalDate ?? undefined,
-    goalPage: current?.goalPage ?? undefined,
-    startedAt: current?.startedAt ?? undefined,
-    createdAt: current?.startedAt ?? current?.completedAt ?? '',
   };
 }
 
@@ -330,10 +269,7 @@ const httpReadingApi: ReadingApi = {
     }, request);
   },
 
-  async getLibraryBooks() {
-    const { data } = await apiClient.get<BeBook[]>('/api/books');
-    return data.map(book => toRegisteredBook(book));
-  },
+  getLibraryBooks: fetchLibraryBooks,
 
   async getBookDetail(bookId) {
     const book = await getBook(bookId);

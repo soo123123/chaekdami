@@ -7,14 +7,9 @@
  * 두 값은 서로 대체할 수 없으므로 타입을 분리한다.
  */
 
-export type ItemId = string;
-export type BookId = number;
+import type { BookId, ItemId, BookSource, BookStatus, RegisteredBook } from '@/types/book';
 
-/** 서재 내 독서 상태 */
-export type BookStatus = 'READING' | 'COMPLETED' | 'NOT_STARTED';
-
-/** 등록 도서의 출처 */
-export type BookSource = 'CATALOG' | 'MANUAL';
+export type { BookId, ItemId, BookSource, BookStatus, RegisteredBook };
 
 /* ------------------------------------------------------------------ */
 /* 외부 도서 검색                                                        */
@@ -71,30 +66,6 @@ export type BookSearchResult = {
 /* ------------------------------------------------------------------ */
 /* 내 서재                                                              */
 /* ------------------------------------------------------------------ */
-
-export type RegisteredBook = {
-  bookId: BookId;
-  /** 등록은 됐지만 독서 설정(공개·목표·현재 쪽) 저장이 실패함. 책 상세에서 다시 저장하게 안내한다 (ISSUE-BUG-20) */
-  settingsSaveFailed?: boolean;
-  source: BookSource;
-  itemId?: ItemId;
-  title: string;
-  author: string;
-  publisher?: string;
-  publishedDate?: string;
-  isbn?: string;
-  coverImageUrl?: string;
-  categories?: string[];
-  format?: string;
-  totalPages?: number;
-  currentPage: number;
-  status: BookStatus;
-  isPublic: boolean;
-  goalDate?: string;
-  goalPage?: number;
-  startedAt?: string;
-  createdAt: string;
-};
 
 export type LibraryFilter = 'all' | BookStatus;
 export type LibrarySort = 'recent' | 'title' | 'progress';

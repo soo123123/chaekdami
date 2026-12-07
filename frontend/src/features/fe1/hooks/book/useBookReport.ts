@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getReadingReview } from '@/features/fe2/api/reviewApi';
+import { getReadingReview } from '@/api/reviewApi';
 
 /**
  * 책 상세의 독후감 버튼 상태 (FE2 독후감 API 사용).
