@@ -38,7 +38,6 @@
 
 | 스펙 | 대상 | 담당 | 브랜치 | 건드리는 곳 | 갱신 |
 |---|---|---|---|---|---|
-| 026 | - | FE1 (+FE2) | feature/026-fe-part-decoupling | `frontend/src/api/reviewApi.ts`, `frontend/src/components/WriteReviewButton.tsx`, `frontend/src/constants/completeColors.ts`, `frontend/src/api/libraryApi.ts`, `frontend/src/types/book.ts`, `frontend/src/utils/readingTimerStore.ts`, `frontend/src/constants/reading.ts`, `frontend/src/features/fe1/`, `frontend/src/features/fe2/` | 2026-12-07 |
 
 ---
 
