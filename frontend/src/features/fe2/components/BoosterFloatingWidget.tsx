@@ -52,6 +52,7 @@ const TAB_BAR_PATHS: string[] = [
   '/home',
   ROUTES.fe1.library,
   ROUTES.fe1.community,
+  ROUTES.fe1.ranking,
   ROUTES.fe2.mypage,
 ];
 
