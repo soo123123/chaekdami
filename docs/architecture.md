@@ -30,6 +30,8 @@ flowchart TB
 | domain | 핵심 규칙(페이지 범위, 경험치 계산 등)과 상태 변경 |
 | infrastructure | DB, 외부 API(YES24·메일), port 구현, 이벤트 리스너, 초기 데이터 |
 
+**시간대**: 서버는 시작할 때 기본 시간대를 `Asia/Seoul`로 고정한다 (`ChaekdamiApplication.useServerTimeZone`). 그래서 `LocalDate.now()`·`LocalDateTime.now()`와 DB에 저장하는 시각은 서버 PC·배포 환경과 관계없이 한국 시간이고, 하루는 0시에 바뀐다.
+
 ## 2. 백엔드 도메인
 
 | 도메인 | 패키지 | 담당 | 문서 |
