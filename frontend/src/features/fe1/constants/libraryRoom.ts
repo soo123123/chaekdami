@@ -108,7 +108,6 @@ export const LIBRARY_ROOMS: Partial<Record<string, LibraryRoomTheme>> = {
     },
     shadowColor: '#3C1E0A',
     // 책장 위 오브젝트는 서재 꾸미기에서 사용자가 고르는 기능이 생기면 채운다.
-    // 쓸 수 있는 이미지: assets/themes/warm-sunlight/bust.webp, cat.webp
     shelfTop: [],
   },
   'cosmic-night': {

@@ -39,7 +39,7 @@
 
 | 규칙 | 값 | 코드 위치 | 상태 |
 |---|---|---|---|
-| 최소 시간 | 3분 (프론트 종료 버튼도 3분 전에는 잠김) | `ReadingSession.MIN_SECONDS` ↔ 프론트 `MIN_READING_SECONDS` | ✅ |
+| 최소 시간 | 3분 (앱의 독서 시작 화면 종료 버튼도 3분 전에는 잠김. 독서 종료 화면의 시간 수정은 1분부터 받아, 3분 미만은 서버가 거부한다) | `ReadingSession.MIN_SECONDS` ↔ 프론트 `MIN_READING_SECONDS` | ✅ |
 | 최대 시간 | 2시간. 앱 타이머는 2시간에 닿으면 멈추고 안내하며, 종료 화면에서도 2시간보다 길게 입력할 수 없다 | `ReadingSession.MAX_SECONDS` ↔ 프론트 `MAX_READING_SECONDS` | ✅ ❓ [ASK-2](../../known-issues.md#ask-2) |
 | 페이지 | 시작 0 이상, 끝 ≥ 시작, 끝 ≤ 전체 쪽수 | `ReadingSession.of` | ✅ |
 | 시각 | 앱 값을 믿지 않고 서버 시각 기준. `ended_at` = 요청 받은 시각 | `ReadingSessionService.create` | ✅ |

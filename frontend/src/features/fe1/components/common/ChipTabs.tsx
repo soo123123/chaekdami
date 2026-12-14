@@ -6,8 +6,6 @@ type ChipTabsProps<T extends string> = {
   options: Option<T>[];
   selected: T;
   onChange: (value: T) => void;
-  /** 옵션별 개수 표시 (예: 읽는 중 3) */
-  counts?: Partial<Record<T, number>>;
   accessibilityLabel?: string;
   /** stretch: 칩이 가로 폭을 나눠 쓴다 (도서 검색 카테고리) */
   layout?: 'scroll' | 'stretch';
@@ -16,7 +14,7 @@ type ChipTabsProps<T extends string> = {
 };
 
 /** 카테고리/필터 탭 공용 컴포넌트 (BookCategoryTab, LibraryCategoryTab, ThemeCategoryTab) */
-export function ChipTabs<T extends string>({ options, selected, onChange, counts, accessibilityLabel, layout = 'scroll', size = 'md' }: ChipTabsProps<T>) {
+export function ChipTabs<T extends string>({ options, selected, onChange, accessibilityLabel, layout = 'scroll', size = 'md' }: ChipTabsProps<T>) {
   const isSmall = size === 'sm';
   const isStretch = layout === 'stretch';
   return (
@@ -31,7 +29,6 @@ export function ChipTabs<T extends string>({ options, selected, onChange, counts
     >
       {options.map(option => {
         const isSelected = option.value === selected;
-        const count = counts?.[option.value];
         return (
           <Pressable
             key={option.value}
@@ -42,7 +39,6 @@ export function ChipTabs<T extends string>({ options, selected, onChange, counts
           >
             <Text style={[styles.label, isSmall && styles.labelSmall, isSelected && styles.labelSelected]} numberOfLines={1}>
               {option.label}
-              {count !== undefined ? ` ${count}` : ''}
             </Text>
           </Pressable>
         );

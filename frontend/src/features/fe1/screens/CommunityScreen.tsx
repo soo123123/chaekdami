@@ -23,7 +23,6 @@ import { useBookReviews } from '../hooks/community/useBookReviews';
 import { useCommunityEntries } from '../hooks/community/useCommunityEntries';
 import { useCompletedBooks } from '../hooks/community/useCompletedBooks';
 import { useMyReview } from '../hooks/community/useMyReview';
-import { useBookIdParam } from '../hooks/common/useRouteParams';
 import type { PublicReview, ReviewReportRequest } from '../types/community';
 
 /**
@@ -33,7 +32,7 @@ import type { PublicReview, ReviewReportRequest } from '../types/community';
  * - 완독자 기록: 같은 책을 완독한 독자들이 공개한 문장 모음집·독후감을 보고 신고한다 (TODO-13, TODO-35).
  */
 export function CommunityScreen() {
-  const completed = useCompletedBooks(useBookIdParam());
+  const completed = useCompletedBooks();
   const book = completed.selectedBook;
   const reviews = useBookReviews(book?.isbn ?? null);
   const mine = useMyReview(book?.bookId ?? null, reviews.refresh);

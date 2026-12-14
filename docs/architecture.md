@@ -167,8 +167,8 @@ frontend/src/
 |---|---|
 | `src/api/authApi.ts` | `/api/auth/*`, `/api/me` |
 | `src/api/libraryApi.ts` | 서재 목록 (`GET /api/books`) |
-| `features/fe1/api/readingApi.ts` | 검색, 서재, 독서 기록, 세션, 문장 |
-| `features/fe1/api/communityApi.ts` | 리뷰(평점·한줄평), 좋아요, 신고, 평점 요약 |
+| `features/fe1/api/readingApi.ts` | 검색·추천, 서재, 독서 기록, 세션, 문장, 오늘·통계(독서 시작 화면의 시간 요약) |
+| `features/fe1/api/communityApi.ts` | 리뷰(평점·한줄평), 좋아요, 신고, 평점 요약, 완독자 커뮤니티(요약·항목), 독후감·문장 신고 |
 | `features/fe1/api/rankingApi.ts` | 주간 랭킹 (경험치·독서 시간) |
 | `features/fe1/api/photoVerifyApi.ts` | `POST /api/reading-records/{id}/certifications` — 독서 인증 (가장 최근 회차) |
 | `features/fe2/api/rewardApi.ts` | 보상, 독서 완료 보상, 부스터, 퀘스트, 상점 |

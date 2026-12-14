@@ -52,16 +52,6 @@ export function useLibraryBooks() {
     }, [reload, reloadTheme]),
   );
 
-  const counts = useMemo(() => {
-    const list = books ?? [];
-    return {
-      all: list.length,
-      READING: list.filter(b => b.status === 'READING').length,
-      COMPLETED: list.filter(b => b.status === 'COMPLETED').length,
-      NOT_STARTED: list.filter(b => b.status === 'NOT_STARTED').length,
-    } satisfies Record<LibraryFilter, number>;
-  }, [books]);
-
   const keyword = normalize(searchQuery);
   const isSearching = keyword.length > 0;
 
@@ -84,7 +74,6 @@ export function useLibraryBooks() {
   return {
     books,
     sections,
-    counts,
     theme,
     selectedCategory,
     sortType,

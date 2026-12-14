@@ -161,7 +161,6 @@ export const devMockReadingApi: ReadingApi = {
       return true;
     });
     if (sort === 'latest') items = [...items].sort((a, b) => (b.publishedDate ?? '').localeCompare(a.publishedDate ?? ''));
-    if (sort === 'rating') items = [...items].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
     return {
       totalCount: items.length,
       hasNext: false,
@@ -201,7 +200,7 @@ export const devMockReadingApi: ReadingApi = {
     const now = new Date().toISOString();
     const book: RegisteredBook = {
       bookId: nextBookId++, source: 'MANUAL', title: input.title, author: input.author, publisher: input.publisher,
-      publishedDate: input.publishedDate, isbn: input.isbn, coverImageUrl: input.coverImageUri,
+      publishedDate: input.publishedDate, isbn: input.isbn,
       totalPages: settings.totalPages, currentPage: settings.currentPage,
       status: statusOf(settings.currentPage, settings.totalPages), isPublic: settings.isPublic,
       goalDate: settings.goalDate, goalPage: settings.goalPage,
