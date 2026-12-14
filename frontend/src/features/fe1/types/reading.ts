@@ -16,7 +16,7 @@ export type { BookId, ItemId, BookSource, BookStatus, RegisteredBook };
 /* ------------------------------------------------------------------ */
 
 export type SearchCategory = 'all' | 'domestic' | 'foreign' | 'ebook';
-export type SearchSort = 'accuracy' | 'latest' | 'rating';
+export type SearchSort = 'accuracy' | 'latest';
 
 /** 외부 도서 검색 결과 항목. 외부 API가 제공하지 않는 값은 undefined로 둔다. */
 export type BookSearchItem = {
@@ -147,8 +147,6 @@ export type ManualBookInput = {
   publisher: string;
   publishedDate?: string;
   isbn?: string;
-  /** 로컬 이미지 URI. 업로드 방식은 백엔드 계약 확정 후 연결한다. */
-  coverImageUri?: string;
 };
 
 export type RegisterManualBookRequest = ReadingSettings & {

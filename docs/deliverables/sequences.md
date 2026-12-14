@@ -607,7 +607,7 @@ sequenceDiagram
     U->>H: 책 페이지 사진 촬영·선택
     H->>PV: verify(readingRecordId, uri, signal) - 앱 제한 시간 있음
     PV->>PV: shrinkPhoto - 크기 줄여 JPEG
-    PV->>CC: POST /api/reading-records/{id}/certifications (multipart)
+    PV->>CC: POST /api/reading-records/{id}/certifications (multipart, 앱은 image만 보냄)
     CC->>CS: certify(userId, recordId, image, startPage, endPage, sentence)
     rect rgb(232, 242, 255)
         CS->>CR: 내 회차인지 확인

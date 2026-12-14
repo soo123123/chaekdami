@@ -7,11 +7,10 @@ import { useAsyncResource } from '../common/useAsyncResource';
 /**
  * 커뮤니티에서 고를 수 있는 내 완독 도서 목록 + 선택 상태.
  * - 커뮤니티 API가 ISBN 기준이라, 직접 등록해 ISBN이 없는 완독 도서는 제외한다.
- * - initialBookId(라우트 파라미터)가 목록에 있으면 그 책을 처음 선택한다.
  */
-export function useCompletedBooks(initialBookId: BookId | null) {
+export function useCompletedBooks() {
   const { data: books, error, isLoading, reload } = useAsyncResource(() => readingApi.getLibraryBooks(), []);
-  const [selectedBookId, setSelectedBookId] = useState<BookId | null>(initialBookId);
+  const [selectedBookId, setSelectedBookId] = useState<BookId | null>(null);
 
   // 다른 화면에서 완독하고 돌아오면 목록을 다시 조회한다.
   const isFirstFocusRef = useRef(true);

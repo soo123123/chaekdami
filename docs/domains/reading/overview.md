@@ -64,14 +64,20 @@ backend/src/main/java/com/chaekdami/reading/
 | 화면 | 라우트 | 파라미터 |
 |---|---|---|
 | 검색 | `/fe1/book-search` | — |
-| 책 정보 · 등록 | `/fe1/book-info` · `/fe1/book-register` | `itemId` |
+| 책 정보 | `/fe1/book-info` | `itemId`, `registered=1`(이미 서재에 있는 책이면 등록 버튼을 막음) |
+| 등록 | `/fe1/book-register` | `itemId` |
 | 직접 등록 | `/fe1/manual-register` | — |
 | 서재 · 꾸미기 | `/fe1/library` · `/fe1/library-customize` | — |
-| 책 상세 · 독서 시작 | `/fe1/book-detail` · `/fe1/reading-start` | `bookId` |
+| 책 상세 | `/fe1/book-detail` | `bookId`, `mode=records`(독서 종료 화면의 "독서 기록 보기"로 들어온 조회 전용) |
+| 독서 시작 | `/fe1/reading-start` | `bookId` |
 | 독서 종료 | `/fe1/reading-end` | `bookId`, `elapsedTime`(초) |
+| 커뮤니티 | `/fe1/community` | — (가장 최근에 등록한 완독 책을 먼저 보여준다. ISBN 없는 직접 등록 책은 빠짐) |
+| 주간 랭킹 | `/fe1/ranking` | — |
+
+파라미터는 `features/fe1/hooks/common/useRouteParams.ts`에서 읽고 검사한다 (`bookId`는 양의 정수만).
 
 - `itemId`(YES24)와 `bookId`(내 서재)는 프론트 타입부터 분리돼 있다 (`features/fe1/types/reading.ts`).
-- 하단 탭바는 서재·커뮤니티 화면 맨 아래에 직접 붙인다. 레이아웃에 두면 화면 전환 때 서재 높이가 흔들리기 때문이다.
+- 하단 탭바(`src/components/BottomTabBar`)는 서재·커뮤니티·랭킹 화면 맨 아래에 직접 붙인다. 레이아웃에 두면 화면 전환 때 서재 높이가 흔들리기 때문이다.
 - 직접 등록 화면의 표지 사진은 "준비 중"으로 막아 두었다. 서버에 이미지 업로드가 없어 골라도 저장되지 않는다. 실제 업로드는 이미지 저장소가 필요해 [TODO-2](../../known-issues.md#todo-2)와 함께 남아 있다.
 - 책 정보 화면에는 찜하기가 없다 (FE1 결정, 2026-11-29).
 - 검색 화면에서 검색 전에는 최근 검색어 아래에 추천 도서(최대 3권, 표지·제목·저자·이유)를 보여준다. 불러오는 동안 로딩 표시, 실패하거나 0권이면 숨긴다 (`RecommendedBookList`).

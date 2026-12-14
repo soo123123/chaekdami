@@ -60,10 +60,10 @@ export interface ReadingApi {
   /**
    * 독서 기록 저장.
    * 응답의 readingRecordId는 회차 ID(백엔드 reading_records.id), round는 회독 수, isCompleted는 이번 저장 후 완독 여부.
-   * BE1 명세 예정: POST /api/reading-records/{readingRecordId}/sessions (회차 ID를 먼저 알아야 하므로 확정 시 요청 형식이 바뀔 수 있음)
+   * POST /api/reading-sessions 한 번으로 세션과 문장을 함께 저장한다 (스펙 003).
    */
   saveReadingRecord(request: ReadingRecordRequest): Promise<ReadingRecordResult>;
-  /** 오늘/이번 책/이번 주 독서 시간 (FE2 통계 담당 — 제공 방식 미확정) */
+  /** 오늘/이번 책/이번 주 독서 시간. 오늘·이번 주는 GET /api/me/reading-today·reading-stats, 이번 책은 회차별 세션 목록으로 계산한다 */
   getReadingTimeSummary(bookId: BookId): Promise<ReadingTimeSummary | null>;
   /** 현재 적용된 서재 테마 */
   getLibraryTheme(): Promise<string | null>;
@@ -110,7 +110,6 @@ const SEARCH_CATEGORY: Record<SearchCategory, string> = {
 const SEARCH_SORT: Record<SearchSort, string> = {
   accuracy: 'RELATION',
   latest: 'RECENT',
-  rating: 'RELATION',
 };
 
 function dateKey(value: string | null | undefined): string {

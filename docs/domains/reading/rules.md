@@ -39,7 +39,7 @@
 
 | 규칙 | 값 | 코드 위치 | 상태 |
 |---|---|---|---|
-| 최소 시간 | 3분 (프론트 종료 버튼도 3분 전에는 잠김) | `ReadingSession.MIN_SECONDS` ↔ 프론트 `MIN_READING_SECONDS` | ✅ |
+| 최소 시간 | 3분 (앱의 독서 시작 화면 종료 버튼도 3분 전에는 잠김. 독서 종료 화면의 시간 수정은 1분부터 받아, 3분 미만은 서버가 거부한다) | `ReadingSession.MIN_SECONDS` ↔ 프론트 `MIN_READING_SECONDS` | ✅ |
 | 최대 시간 | 2시간. 앱 타이머는 2시간에 닿으면 멈추고 안내하며, 종료 화면에서도 2시간보다 길게 입력할 수 없다 | `ReadingSession.MAX_SECONDS` ↔ 프론트 `MAX_READING_SECONDS` | ✅ ❓ [ASK-2](../../known-issues.md#ask-2) |
 | 페이지 | 시작 0 이상, 끝 ≥ 시작, 끝 ≤ 전체 쪽수 | `ReadingSession.of` | ✅ |
 | 시각 | 앱 값을 믿지 않고 서버 시각 기준. `ended_at` = 요청 받은 시각 | `ReadingSessionService.create` | ✅ |
@@ -53,6 +53,8 @@
 | 시간 입력 | 앱이 보낸 `readingTime`을 범위만 검증 | `ReadingSession.of` | ⚠️ [ISSUE-LIMIT-1](../../known-issues.md#issue-limit-1) |
 | 앱 종료·로그인 만료 시 | 재던 시간(시작·일시정지 때, 읽는 중 30초마다)과 종료 화면 입력값을 기기에 계정별로 보관한다. 로그인 세션이 끝나면(재발급 거절) 로그인 화면으로 가기 직전에 바로 보관하고 나가기 확인 창을 띄우지 않는다 (`utils/sessionEvents.ts`). 앱이 꺼져 있던 시간은 세지 않는다(마지막 보관 시각까지). 서재에 들어오면 "읽던 기록이 있어요"로 이어서 하기·버리기를 묻는다. 저장하거나 저장하지 않고 나가면 지우고, 책을 지웠거나 일주일이 지나면 버린다. 보관은 한 건뿐이라, 다른 책이나 저장하지 않은 기록이 남아 있으면 새로 읽기 전에 그 기록으로 갈지 지울지 묻는다. 사진 인증은 다시 해야 한다 | 앱 `utils/readingDraft.ts`, `ReadingDraftPrompt` | ✅ |
 | "상태 변경 5분" | 옛 기획의 문구, 의미 미정 | — | ❓ [ASK-1](../../known-issues.md#ask-1) |
+
+> ⚠️ [ISSUE-BUG-41](../../known-issues.md#issue-bug-41) — 독서 종료 화면은 시간을 1분부터 받아, 3분 미만은 저장 요청 뒤에야 실패
 
 ## 4. 오늘·통계
 
