@@ -21,6 +21,7 @@
 | [decisions/](./decisions/) | 설계를 왜 바꿨는지 | "왜 이렇게 됐지?" 싶을 때 |
 | [known-issues.md](./known-issues.md) | ⚠️ 문제(`ISSUE-`) · ⏳ 할 일(`TODO-`) · ❓ 질문(`ASK-`) 목록 | 작업 고를 때, 문제점 찾을 때 |
 | [specs/](./specs/) | 작업 계획서 (requirements → design → tasks) | 새 기능을 시작할 때 |
+| [deliverables/](./deliverables/) | 소프트웨어공학 설계 산출물 (요구사항·유스케이스·도메인 모델·상태·시퀀스·화면·테스트·배포·추적표) | 설계 전체를 볼 때, 보고서·발표 자료 만들 때 |
 | [archive/](./archive/) | 옛 설계서·기존 문서 목록과 최신 위치 | 과거 기록 확인 |
 
 ## 어떻게 나눴나

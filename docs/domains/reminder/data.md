@@ -1,10 +1,30 @@
-> 기준: feature/014-reading-reminder (스펙 014) · 최종 확인: 2026-11-28 · 담당: BE3
+> 기준: feature/014-reading-reminder (스펙 014) · 최종 확인: 2026-12-15 · 담당: BE3
 
 # reminder 데이터
 
 테이블은 JPA 엔티티로 생성된다 (`ddl-auto=update`). `BaseTimeEntity` (`created_at`, `updated_at`).
 `users`와 FK가 없어서 회원 탈퇴 시 `ReminderCleanupListener`가 지운다.
 독서 여부·독서량·연속 일수는 저장하지 않고 다른 도메인의 기록에서 계산한다.
+
+## 관계
+
+```mermaid
+erDiagram
+  users ||--o| reminder_settings : "알림 설정 (없으면 기본값)"
+  reminder_settings {
+    bigint id PK
+    bigint user_id UK
+    boolean enabled
+    boolean early_late_muted
+    int weekly_goal_minutes
+  }
+```
+
+| 관계 | 설명 |
+|---|---|
+| users 1 : 0..1 reminder_settings | `user_id` UNIQUE. 저장한 적이 없으면 행이 없고 기본값으로 본다. FK 없이 값만 저장 |
+
+알림 상태(`GET /api/me/reminder-status`)에 쓰는 독서 세션·연속 일수·방어권 수·닉네임은 이 도메인 테이블이 아니라 port로 읽는다 (`reading_sessions`, `dday_records`·`user_items`, `users`). 읽기만 하지만 연속 일수를 읽을 때 방어권 정산이 함께 일어난다.
 
 ## reminder_settings
 

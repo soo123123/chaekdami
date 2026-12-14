@@ -1,9 +1,39 @@
-> 기준: fix/fe1@ef397a6 · 최종 확인: 2026-11-22 · 담당: BE2
+> 기준: fix/fe1@ef397a6 · 최종 확인: 2026-12-15 · 담당: BE2
 
 # dday 데이터
 
 테이블은 JPA 엔티티로 생성된다 (`ddl-auto=update`). 두 테이블 모두 `BaseTimeEntity` (`created_at`, `updated_at`).
 `users`와 FK가 없어서 회원 탈퇴 시 `DdayCleanupListener`가 지운다.
+
+## 관계
+
+```mermaid
+erDiagram
+  users ||--o{ dday_goals : "D-day 목표"
+  users ||--o{ dday_records : "달력 (하루 한 건)"
+  dday_goals {
+    bigint id PK
+    bigint user_id
+    varchar title
+    date target_date
+    int target_books
+    int completed_books
+  }
+  dday_records {
+    bigint id PK
+    bigint user_id
+    date record_date
+    varchar status
+  }
+```
+
+| 관계 | 설명 |
+|---|---|
+| users 1 : N dday_goals | 회원이 목표를 여러 개 둔다. `PUT /api/dday`가 보낸 목록으로 맞춘다 |
+| users 1 : N dday_records | (user_id, record_date) UNIQUE라 하루 한 건. 기록이 없는 날은 빈 날 |
+
+두 테이블 모두 `user_id`는 값만 저장한다 (FK 없음). `dday_goals`와 `dday_records`는 서로 연결하지 않는다.
+`dday_records`는 reward가 port `DdayCalendar`로만 쓴다: 독서 완료 보상이 `READ`, 방어권 자동 차감이 `PROTECTED` ([상태 다이어그램](../../deliverables/state-diagrams.md#5-d-day-달력-ddayrecordstatus)).
 
 ## dday_goals
 

@@ -11,7 +11,7 @@ flowchart TB
     S --> A[도메인별 API 모듈<br/>features/*/api, src/api]
     A --> C[공통 Axios 클라이언트<br/>src/api/apiClient.ts]
   end
-  C -- "HTTPS / JSON · Bearer 토큰" --> F
+  C -- "HTTP / JSON · Bearer 토큰<br/>(운영 서버는 아직 HTTPS 없음)" --> F
   subgraph Server["서버 (Spring Boot 4.1 · Java 21)"]
     F[JwtAuthenticationFilter] --> P[presentation<br/>Controller · DTO]
     P --> AP[application<br/>Service · port · event]
@@ -21,6 +21,7 @@ flowchart TB
   I --> DB[(PostgreSQL<br/>Supabase)]
   I --> Y[YES24 Open API]
   I --> M[Gmail SMTP]
+  I --> G[Gemini API<br/>독서 인증·책 추천]
 ```
 
 | 계층 | 책임 |
@@ -28,7 +29,7 @@ flowchart TB
 | presentation | HTTP 요청·응답, 입력값 검증, DTO 변환. Entity를 그대로 응답하지 않는다 |
 | application | 유스케이스 실행, 트랜잭션, 다른 도메인과의 연결. 지연 로딩은 이 계층의 트랜잭션 안에서 끝낸다 (`open-in-view=false`) |
 | domain | 핵심 규칙(페이지 범위, 경험치 계산 등)과 상태 변경 |
-| infrastructure | DB, 외부 API(YES24·메일), port 구현, 이벤트 리스너, 초기 데이터 |
+| infrastructure | DB, 외부 API(YES24·메일·Gemini), port 구현, 이벤트 리스너, 초기 데이터 |
 
 **시간대**: 서버는 시작할 때 기본 시간대를 `Asia/Seoul`로 고정한다 (`ChaekdamiApplication.useServerTimeZone`). 그래서 `LocalDate.now()`·`LocalDateTime.now()`와 DB에 저장하는 시각은 서버 PC·배포 환경과 관계없이 한국 시간이고, 하루는 0시에 바뀐다.
 
@@ -56,7 +57,7 @@ flowchart LR
   reward -- "port: ReadingSessionReader, WeeklyReadingTimeReader" --> reading
   reward -- "port: UserNicknameReader, RankingTargetChecker (랭킹)" --> user
   reward -- "port: DdayCalendar" --> dday
-  dday -- "port: StreakReader" --> reward
+  dday -- "port: StreakReader, ReadingRewardSettler" --> reward
   reading -. "직접: SentenceRepository (오늘 메모 수)" .-> review
   reading -- "port: SessionSentenceRecorder, BookActivityCleaner" --> review
   reminder -- "port: ReminderReadingReader, ReminderStreakReader, ReminderUserReader" --> reading & reward & user
@@ -75,6 +76,7 @@ flowchart LR
 | 보상 → 사진 인증 여부 | port (`PhotoCertificationChecker`) — 세션에 연결된 독서 인증 조회 | `CertificationPhotoChecker` → `CertificationService.isPhotoCertified` |
 | 보상 → D-day 달력 (읽음·방어 기록, 달력 읽기) | port (`DdayCalendar`), 같은 트랜잭션 | `reward/infrastructure/RewardDdayCalendar` → `DdayCalendarService` |
 | D-day → 방어권 정산·연속 일수 | port (`StreakReader`), 같은 트랜잭션 | `dday/infrastructure/DdayStreakReader` → `StreakService` |
+| D-day 조회 → 받지 못한 독서 보상 정산 | port (`ReadingRewardSettler`) | `dday/infrastructure/DdayReadingRewardSettler` → `ReadingRewardSettlementService` |
 | 알림 → 독서 세션·연속 독서·닉네임 | port (`ReminderReadingReader`, `ReminderStreakReader`, `ReminderUserReader`), 읽기만 (연속은 방어권 정산 포함) | `reminder/infrastructure/*ReminderReader` |
 | 독서 → 문장 수 | 직접 참조 | `TodayReadingService` |
 | 독후활동 이벤트 (`ReviewCreatedEvent` 등) | 발행만 하고 받는 곳 없음 | `review/application/event` |

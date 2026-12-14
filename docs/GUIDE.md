@@ -1,4 +1,4 @@
-> 기준: fix/fe1@ef397a6 · 최종 확인: 2026-11-22 · 담당: BE1
+> 기준: main@cac7097 · 최종 확인: 2026-12-15 · 담당: BE1
 
 # 책다듬이 문서 안내서 (처음 읽는 사람용)
 
@@ -123,7 +123,6 @@ AI가 규칙을 지키며 일하도록 만든 문서와 도구 목록이다. 위
 |---|---|
 | [AGENTS.md](../AGENTS.md) | AI가 가장 먼저 읽는 작업 지도. 믿는 순서, 작업별로 읽을 문서, 작업 원칙, 검증 명령, 하지 않는 것 |
 | [CLAUDE.md](../CLAUDE.md) | Claude 전용 메모. AGENTS.md를 불러오고, 한국어로 답하기·스펙 이어가기 같은 몇 줄만 더한다 |
-| [.cursor/rules/](../.cursor/rules/) | Cursor용 규칙. `agents.mdc`는 AGENTS.md 요약, `commit-message.mdc`는 커밋 메시지 형식 |
 | [docs/README.md](./README.md) | `docs/` 폴더 소개. 폴더별 내용, 도메인 나누는 법, 문서 쓰는 규칙(상태 줄 등) |
 | [docs/GUIDE.md](./GUIDE.md) | 지금 이 문서. 처음 합류한 사람용 안내서 |
 | [specs/README.md](./specs/README.md) | 스펙 절차와 규칙(S1~S11). 언제 스펙을 쓰는지, 승인·변경 기록 방법 |
@@ -134,7 +133,8 @@ AI가 규칙을 지키며 일하도록 만든 문서와 도구 목록이다. 위
 | [conventions/git.md](./conventions/git.md) | 브랜치·커밋 메시지 규칙 |
 | `.claude/hooks/`, `.claude/settings.json` | Claude Code가 저장소를 열면 자동으로 켜지는 검사·차단 (자세히: harness.md 1장) |
 | `.claude/skills/` | "새 스펙: ○○", "문제점 알려줘"처럼 말하면 따르는 작업 절차 4개 (자세히: harness.md 2장) |
-| `scripts/harness/` | 문서 상태(`docs-check.py`)와 앱↔백엔드 API 경로(`contract-check.py`) 검사 스크립트. 사람도 직접 실행할 수 있다 |
+| `scripts/harness/` | 검사·작업 스크립트. 문서 상태(`docs-check.py`), 앱↔백엔드 API 경로(`contract-check.py`), known-issues 조회·기록·겹침 확인(`known-issues.py`), main 업데이트 알림(`main-news.py`). 사람도 직접 실행할 수 있다 (자세히: harness.md 3장) |
+| [deliverables/harness.md](./deliverables/harness.md) | 하네스를 개발 프로세스·품질 보증 관점에서 그린 산출물. 구성도, 검사 흐름, 스펙·문제 기록의 상태 |
 
 하네스 자체를 처음 만든 과정은 [specs/000-harness-bootstrap/](./specs/000-harness-bootstrap/)에 있다.
 
