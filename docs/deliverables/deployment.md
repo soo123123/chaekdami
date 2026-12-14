@@ -178,7 +178,7 @@ flowchart TB
 | DB 마이그레이션 없음 | `ddl-auto=update`만 쓴다 | [TODO-18](../known-issues.md#todo-18) |
 | DB 연결 수 | Supabase Session pooler 전체 연결이 적어 서버 하나당 3개로 제한한다. 팀원이 각자 서버를 띄우면 같은 한도를 나눠 쓴다 | [conventions/testing.md](../conventions/testing.md) 3절 |
 | 재설정 링크 주소 | 기본값이 `localhost`. 운영 서버에서 바꾸지 않으면 메일 링크가 열리지 않는다 | [TODO-36](../known-issues.md#todo-36) |
-| 클라이언트 IP | 로그인·재설정 제한은 `request.getRemoteAddr()`로 IP를 본다. nginx 뒤에서는 전달 헤더 설정이 없으면 모든 요청이 nginx의 주소로 보여, IP별 제한이 사용자 모두에게 함께 걸릴 수 있다 (추정. 서버 설정 미확인) | `user/presentation/ClientAddress` |
-| 업로드 크기 | 서버는 사진 10MB까지 받지만, nginx는 따로 정하지 않으면 요청 본문을 1MB로 막는다. 앱이 사진을 줄여 보내긴 하지만 1MB를 넘으면 413이 날 수 있다 (추정. nginx 설정 미확인) | `application.properties` multipart, `photoVerifyApi.shrinkPhoto` |
+| 클라이언트 IP | 로그인·재설정 제한은 "이메일 + IP"로 세고 IP는 `request.getRemoteAddr()`로 본다. 서버에 전달 헤더를 믿는 설정이 없어, nginx 뒤에서는 모든 요청이 nginx의 주소로 보인다. 제한이 사실상 이메일 단위가 되어 다른 곳의 실패 시도로 본인 로그인도 막힐 수 있다 | `user/presentation/ClientAddress`, [ISSUE-BUG-42](../known-issues.md#issue-bug-42) |
+| 업로드 크기 | 서버는 사진 10MB까지 받지만, nginx는 따로 정하지 않으면 요청 본문을 1MB로 막는다. 앱이 사진을 줄여 보내긴 하지만 1MB를 넘으면 413이 날 수 있다 (추정. nginx 설정 미확인) | `application.properties` multipart, `photoVerifyApi.shrinkPhoto`, [TODO-72](../known-issues.md#todo-72) |
 | 서버 한 대 | 서버·프로세스가 하나라 재시작 동안 서비스가 멈춘다. 서버 재부팅 뒤 자동 시작 여부는 확인하지 않았다 (systemd 미확인) | 2절 |
 | Supabase 무료 플랜 | 오래 안 쓰면 일시정지된다. 연결 오류가 나면 대시보드에서 복구한다 | [conventions/testing.md](../conventions/testing.md) 3절 |
