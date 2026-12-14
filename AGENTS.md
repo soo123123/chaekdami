@@ -1,6 +1,6 @@
 # AGENTS.md — 책다듬이 작업 지도
 
-AI(Claude, Cursor 등)와 팀원이 작업을 시작할 때 가장 먼저 읽는 파일이다. 짧게 유지한다. 자세한 내용은 링크한 문서에 있다.
+AI(Claude 등)와 팀원이 작업을 시작할 때 가장 먼저 읽는 파일이다. 짧게 유지한다. 자세한 내용은 링크한 문서에 있다.
 
 ## 1. 무엇을 믿나 (순서)
 
@@ -87,4 +87,4 @@ Claude Code에서는 문서·API 파일을 고치면 hook이 위 두 검사를 �
 
 ## 8. 커밋 메시지
 
-`.cursor/rules/commit-message.mdc` — 제목 `타입: 요약`, 본문 `- ` 목록, 명사로 끝냄, 공동 작성자 줄 없음. 자세히: [docs/conventions/git.md](docs/conventions/git.md)
+[docs/conventions/git.md](docs/conventions/git.md#커밋-메시지) — 제목 `타입: 요약`, 본문 `- ` 목록, 명사로 끝냄, 공동 작성자 줄 없음

@@ -1,4 +1,4 @@
-> 기준: main@82df578 + 스펙 004 · 최종 확인: 2026-11-22 · 담당: BE1
+> 기준: main@cac7097 · 최종 확인: 2026-12-15 · 담당: BE1
 
 # 하네스 도구 — hooks · skills · 검사 스크립트
 
@@ -9,9 +9,12 @@ AI(Claude)가 이 저장소 규칙([AGENTS.md](../../AGENTS.md))을 지키도록
 | hooks | `.claude/settings.json`, `.claude/hooks/` | Claude Code (저장소를 열면 자동 적용) |
 | skills | `.claude/skills/<이름>/SKILL.md` | Claude Code |
 | 검사 스크립트 | `scripts/harness/` | 누구나 직접 실행 가능 |
-| Cursor 규칙 | `.cursor/rules/` | Cursor (hooks·skills 없음) |
 
 개인 설정은 `.claude/settings.local.json`에 둔다 (git 제외).
+
+AI 도구는 Claude Code만 지원한다. Cursor 규칙(`.cursor/rules/`)은 없앴다 ([decisions/0013](../decisions/0013-remove-cursor-rules.md)).
+
+구성도와 검사 흐름 다이어그램은 [deliverables/harness.md](../deliverables/harness.md)에 있다.
 
 ## 1. hooks — 자동 검사와 금지
 
@@ -45,11 +48,11 @@ Claude에게 아래처럼 말하면 해당 skill을 따른다. `/이름`으로 �
 |---|---|
 | `python3 scripts/harness/docs-check.py` | 상태 줄, 링크, 문서에 빠진 API, 비밀값, 문제 ID 연결(origin/main ID 포함), 브랜치가 known-issues를 고쳤는지 |
 | `python3 scripts/harness/known-issues.py show·open·push·discard` | known-issues를 main 작업 공간에서 고치고 바로 main에 올림 ([git.md](./git.md#known-issues-올리기)) |
-| `python3 scripts/harness/known-issues.py news·part` | 지난 확인 이후 바뀐 것 요약 / 내 파트 저장 |
+| `python3 scripts/harness/known-issues.py news·part` | 지난 확인 이후 바뀐 것 요약 / 내 파트 저장. `news`·`drift`는 `--quiet`(알릴 것이 없으면 출력 없음)·`--timeout`(main 받기 제한 시간), `news`는 `--no-update`(확인 시점을 옮기지 않음) 옵션이 있다 |
 | `python3 scripts/harness/known-issues.py drift` | 스펙 브랜치가 등록한 건드리는 곳 밖을 고쳤는지, 갈라진 뒤 main에서 내 파일이 먼저 바뀌었는지 |
 | `python3 scripts/harness/known-issues.py paths·overlap` | design ③ 경로 뽑기 / "🚧 진행 중 작업" 표와 건드릴 파일 겹침 확인 |
-| `python3 scripts/harness/main-news.py` | 지난 확인 이후 main에 올라온 커밋이 내 작업에 주는 영향과 받는 명령 (`--all`: 내 브랜치가 뒤처진 만큼 전부, 확인 시점은 그대로). 공용 파일 목록은 스크립트의 `SHARED` ([0010](../decisions/0010-main-news.md)) |
-| `python3 scripts/harness/contract-check.py` | 앱이 부르는 `/api` 경로가 백엔드에 있는지 (`--all`: 앱이 안 쓰는 API도) |
+| `python3 scripts/harness/main-news.py` | 지난 확인 이후 main에 올라온 커밋이 내 작업에 주는 영향과 받는 명령 (`--all`: 내 브랜치가 뒤처진 만큼 전부, 확인 시점은 그대로). 공용 파일 목록은 스크립트의 `SHARED` ([0010](../decisions/0010-main-news.md)). 그 밖의 옵션: `--quiet`, `--no-fetch`(origin/main을 새로 받지 않음), `--no-update`(확인 시점을 옮기지 않음), `--timeout` |
+| `python3 scripts/harness/contract-check.py` | 앱이 부르는 `/api` 경로가 백엔드에 있는지 (`--all`: 앱이 안 쓰는 API도, `--dump`: 백엔드 API 목록을 JSON으로) |
 
 ## 4. 막혔을 때
 

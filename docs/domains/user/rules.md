@@ -61,7 +61,7 @@
 | 규칙 | 값 | 코드 위치 | 상태 |
 |---|---|---|---|
 | 확인 | 현재 비밀번호 필요 | `WithdrawRequest` | ✅ |
-| 다른 도메인 데이터 | 같은 트랜잭션에서 review·reward·dday·reading 리스너가 먼저 삭제 | `UserWithdrawnEvent` | ✅ |
+| 다른 도메인 데이터 | 같은 트랜잭션에서 review·reward·dday·reading·reminder 리스너가 먼저 삭제 | `UserWithdrawnEvent` | ✅ |
 | 로그인·재설정 제한 기록 | 같은 트랜잭션에서 그 이메일의 기록을 모든 IP에 대해 삭제. 탈퇴 뒤 같은 이메일로 다시 시도하면 새로 기록 | `LoginAttemptLimiter.deleteAllOf` | ✅ |
 
 ## 6. 관리자

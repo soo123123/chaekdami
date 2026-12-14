@@ -18,6 +18,6 @@
 - 사용법: [conventions/harness.md](../conventions/harness.md)
 
 ## 영향
-- Claude Code에만 적용된다. Cursor는 `.cursor/rules`만 쓴다.
+- Claude Code에만 적용된다. Cursor는 `.cursor/rules`만 쓴다. (Cursor 규칙은 [0013](./0013-remove-cursor-rules.md)에서 없앴다)
 - H1은 알려주기만 한다. contract-check 불일치가 0건이 되면 막는 방식으로 올릴지 정한다.
 - 스펙 000 설계서의 "다음 스펙 후보(004 skills, 005 hooks, 006 독서 인증)" 번호는 예약이 아니었다. 스펙 번호는 만든 순서대로 붙인다.

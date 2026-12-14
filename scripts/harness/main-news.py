@@ -28,7 +28,7 @@ SHARED = (
     "frontend/src/utils/", "frontend/package.json", "frontend/package-lock.json", "frontend/app.json",
     "backend/build.gradle", "backend/src/main/resources/",
     "backend/src/main/java/com/chaekdami/config/", "backend/src/main/java/com/chaekdami/global/",
-    "AGENTS.md", "CLAUDE.md", ".claude/", ".cursor/", "scripts/harness/",
+    "AGENTS.md", "CLAUDE.md", ".claude/", "scripts/harness/",
 )
 _BE = "backend/src/%s/java/com/chaekdami/%s/"
 PARTS = [(p, _BE % (kind, d)) for kind in ("main", "test")
