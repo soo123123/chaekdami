@@ -1,4 +1,4 @@
-> 기준: main (이 문서는 main에서만 고친다) · 최종 확인: 2026-12-09 · 담당: BE1
+> 기준: main (이 문서는 main에서만 고친다) · 최종 확인: 2026-12-15 · 담당: BE1
 
 # 문제 · 할 일 · 질문
 
@@ -55,6 +55,8 @@
 | <a id="issue-limit-9"></a>ISSUE-LIMIT-9 | BE2 | 낮음 | 열림 | 상점 구매 중복 방지는 앱이 보낸 `ownedQuantity`와 서버의 보유 개수를 비교한다 (스펙 016) | 방어권 자동 차감과 겹치면 ① 자동 차감 뒤 예전 화면에서 구매하면 한 번 409가 난다 (다시 조회하면 살 수 있고 재화는 차감되지 않음) ② 구매가 처리된 뒤 자동 차감으로 개수가 원래대로 돌아오면 다시 보낸 요청을 막지 못한다 | `ShopService.purchase` | [reward/rules](./domains/reward/rules.md) | 016 | 스펙 016 requirements "범위 밖"의 한계. 여러 기기에서 개수가 우연히 같아지는 경우는 TODO-47(단일 기기 로그인)로 사라질 예정이라 제외 (일반 회원은 스펙 018, PR 69로 해결. 관리자는 여러 기기 허용). PR 57로 main에 들어옴 (2026-11-26). 도메인 문서 ⚠️ 표시는 PR 61로 추가 (reward/rules 5장). 캡스톤 기간에는 알려진 한계로 두고, 이후 구매 요청마다 고유 키(멱등 키)를 받는 방식으로 해결 예정 (BE2, 2026-12-05) |
 | <a id="issue-bug-39"></a>ISSUE-BUG-39 | FE2 | 낮음 | 진행 중 | 부스터 위젯의 탭바 화면 목록(`TAB_BAR_PATHS`)에 랭킹이 없다 | 랭킹 화면에서 위젯이 하단 탭을 가릴 수 있다 | 앱 `BoosterFloatingWidget` | — | — | 2026-12-07 코드·docs 정리 점검. 코드로 확인, 화면 재현은 안 함. PR 121(2026-12-07): `TAB_BAR_PATHS`에 랭킹 추가, 웹 목 서버로 탭바 위에서 멈추는 것 확인 |
 | <a id="issue-bug-40"></a>ISSUE-BUG-40 | FE2 | 낮음 | 진행 중 | D-day 목표 삭제가 웹에서는 확인 창 없이 실행된다 | 웹에서 삭제를 누르면 바로 지워진다 | 앱 `DdayScreen` | — | — | 2026-12-07 코드·docs 정리 점검. 코드로 확인, 웹 실행은 안 함. PR 121(2026-12-07): 웹에서 `window.confirm` 확인 뒤 삭제, 웹 목 서버로 취소·확인 확인 |
+| <a id="issue-bug-41"></a>ISSUE-BUG-41 | FE1 (+BE1) | 낮음 | 열림 | 독서 종료 화면의 시간 수정은 1분부터 받고, 저장 전 확인도 0보다 큰지만 본다 | 서버는 3분 미만 세션을 거부한다. 3분 미만으로 고치면 저장 요청을 보낸 뒤에야 실패한다 | 앱 `ReadingRecordFields.tsx`, `useReadingEnd.ts` `getInputError` | [reading/rules](./domains/reading/rules.md#3-독서-세션) | — | — |
+| <a id="issue-bug-42"></a>ISSUE-BUG-42 | BE3 (+백엔드 공통) | 낮음 | 열림 | 로그인·재설정 제한은 "이메일 + 클라이언트 IP"로 세고, IP는 `request.getRemoteAddr()`로 읽는다. 전달 헤더를 믿는 설정(`server.forward-headers-strategy`)이 없다 | 운영 서버는 nginx 뒤라 모든 요청의 IP가 같아 보인다. 제한이 사실상 이메일 단위가 되어, 다른 곳에서 실패한 시도 때문에 본인 로그인도 함께 막힐 수 있다 | `ClientAddress.java`, `LoginAttemptLimiter`, `application.properties` | [user/rules](./domains/user/rules.md#3-로그인비밀번호-재설정-제한) | — | nginx가 `X-Forwarded-For`를 넘기는지도 확인 필요 (저장소에 nginx 설정 없음) |
 
 ## 2. ⏳ 할 일
 
@@ -89,7 +91,7 @@
 | <a id="todo-23"></a>TODO-23 | BE1 | 독서 인증 429 임시 규칙 되돌리기 | 열림 | Gemini가 임시 API라 사용 한도 초과(429)면 `PASSED`(`ai_skipped`), 사진 인증 보상에서는 제외. 정식 AI API로 바꿀 때 둘 다 다시 정한다 | `GeminiRetryPolicy`, `CertificationVerifier`, `Certification.isRewardable` |
 | <a id="todo-24"></a>TODO-24 | BE1 (+FE1) | AI 장애를 앱에 따로 알리기 | 열림 | AI 장애(시간 초과·다시 시도 실패)도 글자 부족과 같은 `UNVERIFIED`로 와서 앱은 "다시 찍어주세요"만 보여준다 | `GeminiPageTextExtractor`, 앱 `useReadingEnd` |
 | <a id="todo-36"></a>TODO-36 | 공통 | 출시 준비 정리 | 진행 중 | 비밀번호 재설정 주소 기본값이 `localhost`. 앱 이름·번들 ID 정리 필요. 로그인·통계의 진행 로그와 안 쓰는 템플릿 화면·파일은 삭제함 (PR 50, 2026-11-28). 앱 시작 때 사용자 정보를 남기던 로그(`home.tsx`)도 삭제함 (PR 28). 템플릿 명령 `reset-project`와 스크립트·README 안내도 삭제함 (PR 65, 2026-11-29). 남은 것: 재설정 주소 기본값(서버), 앱 이름·번들 ID(팀 결정). 지금 `app.json`의 `name`이 `frontend`라 iOS 알림·알림 권한 창에 앱 이름이 "frontend"로 보이고, `ios.bundleIdentifier`가 없어 iOS 개발 빌드 때마다 물어본다 (iOS 시뮬레이터 확인, 2026-11-29) | `application.properties`, 앱 `app.json` |
-| <a id="todo-37"></a>TODO-37 | 공통 | main 보호와 자동 검사(CI), 작업 도구 정리 | 열림 | main 보호와 CI 없음. PR 없는 직접 push가 있었음. known-issues 예외를 먼저 정해야 함. Cursor 규칙에 push 규칙, issue-log 스킬에 노션 `완료일` 칸도 추가 | GitHub 설정, `.cursor/rules`, `.claude/skills` |
+| <a id="todo-37"></a>TODO-37 | 공통 | main 보호와 자동 검사(CI) | 열림 | main 보호와 CI 없음. PR 없는 직접 push가 있었음. known-issues 예외를 먼저 정해야 함. (Cursor 규칙은 [0013](./decisions/0013-remove-cursor-rules.md)에서 없앴고, issue-log 스킬에는 노션 `완료일` 칸이 들어감) | GitHub 설정 |
 | <a id="todo-38"></a>TODO-38 | 백엔드 공통 | 핵심 로직 테스트 보강 | 진행 중 | BE3 몫(user·review)은 완료 (2026-11-25, `test/be3-core-tests`). BE2 몫(reward 상점 상품 넣기·랭킹 대상·세션·닉네임 읽기)은 PR 85로 main 병합 (2026-11-30, 테스트 14개). BE1 몫이 남음: 인증·통계·독서 기록 등 테스트가 없는 서비스가 있다는 보고 (TODO-21과 별개) | `backend/src/test` |
 | <a id="todo-39"></a>TODO-39 | FE1·FE2·BE1·BE2·BE3 | 스펙 001·003·004 실기기 확인 | 진행 중 | 001은 실기기 확인 완료 (BE2, 2026-12-05: 8.1·8.3·8.4·8.5 통과. 8.1의 다시 들어가기는 앱에 길이 없어 8.5 다시 시도로 확인). 003·004 tasks에 4건·6건 남음. 004 5.1(사진 통과 → 완료 화면 +20 EXP)은 BE2가 실기기·공유 DB에서 확인함 (2026-12-05: 44분 독서 + 부스터 + 사진 = 44 + 30 + 20 = 94 EXP). tasks 체크는 담당 BE1이 함. 끝나면 스펙을 done으로 | [specs](./specs/README.md) |
 | <a id="todo-43"></a>TODO-43 | BE2 | 주간 랭킹 서버 보강 (스펙 005, PR 35) | 진행 중 | ①② 해결 (PR 35, 2026-11-26 병합): 합계 0인 사용자를 집계에서 제외, H2에서 집계 쿼리 테스트 추가. ④ 해결 (PR 60, 2026-11-28 병합): 내 순위 계산이 다른 주 기록까지 읽던 쿼리를 회원표에서 세도록 수정. 남은 것: ③ 집계용 인덱스가 없음 — `reading_sessions.ended_at`, `reward_transactions`(`type`, `created_at`. 지금은 `user_id`만) (제안) | `RankingService`, `ReadingSessionTimeQueryRepository`, `RewardTransactionRepository` | ③ BE2 몫: `reward_transactions (type, created_at)` 인덱스 추가 (PR 96, main에 병합 2026-12-05. `ddl-auto=update`라 서버 시작 때 만들어짐). `reading_sessions (ended_at)`은 BE1 테이블이라 BE1에 제안 (2026-12-04). `(user_id, ended_at)`은 기존 `(user_id, started_at)`로 충분해 만들지 않음. 공유 DB(PostgreSQL)에 `idx_reward_transactions_type_created_at` 생성 확인 (BE2, 2026-12-06) |
@@ -100,6 +102,7 @@
 | <a id="todo-62"></a>TODO-62 | FE2 | FE2 안 쓰는 코드·이미지 삭제 | 열림 | 안 쓰는 이미지(`home/level-clock`·`shop-exp-1`·`shop-shield-1`, `shop/level-clock`), 나오지 않는 연속 일수 "+N일" 분기, 낡은 주석(`useReadingComplete`·`ReviewDetailScreen`·`reviewApi`) | 앱 `features/fe2`, `assets/images` | 2026-12-07 코드·docs 정리 점검 |
 | <a id="todo-63"></a>TODO-63 | FE2 | FE2 경로·중복 코드 정리 | 열림 | 경로 문자열 직접 사용(`ROUTES` 미사용), 레벨 화면 라우트 2개, `app/home.tsx`에 화면 구현, 마이페이지가 API를 직접 호출, 확인 창 함수 4벌, 서버 오류 문구 추출 중복, 보상·퀘스트 타입 재선언, 퀘스트를 제목 문자열로 찾음 | 앱 `features/fe2`, `src/app` | 2026-12-07 코드·docs 정리 점검 |
 | <a id="todo-64"></a>TODO-64 | FE2 | FE2 큰 화면 분리와 색상 통합 | 열림 | 700~1,570줄 화면 7개, 화면마다 색상 상수를 따로 선언 | 앱 `features/fe2/screens` | 2026-12-07 코드·docs 정리 점검. 큰 작업 |
+| <a id="todo-72"></a>TODO-72 | 백엔드 공통 | 운영 nginx 설정 확인과 저장소 기록 | 열림 | 서버는 사진을 10MB(요청 12MB)까지 받지만 운영 nginx 설정이 저장소에 없어 요청 크기 제한(nginx 기본 1MB)을 모른다. 앱은 사진을 긴 변 1280px JPEG로 줄여 보내 보통 1MB보다 작다 | 운영 서버 nginx, `application.properties`, [deliverables/deployment](./deliverables/deployment.md) | ISSUE-BUG-42 확인과 함께 |
 
 ## 3. ❓ 질문
 
